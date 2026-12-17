@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dude, Where's My Game?</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <h1>Dude, Where's My Game?</h1>
+  <nav id="tabs" hidden>
+    <button id="tabSearch" class="tab active">Search</button>
+    <button id="tabInstalled" class="tab">Installed <span id="installedCount"></span></button>
+  </nav>
+  <input id="search" type="search" placeholder="Search games or repos" autofocus>
+  <select id="platform"><option value="">All platforms</option></select>
+  <label><input id="unverified" type="checkbox" checked> Include unverified</label>
+  <span id="count"></span>
+</header>
+<main id="results"></main>
+<aside id="panel" hidden></aside>
+<footer>Cover art from <a href="https://www.igdb.com" target="_blank" rel="noopener">IGDB.com</a>, owned by its respective owners. Takedown requests or corrections: <a href="https://github.com/OldManGame/dwmg/issues" target="_blank" rel="noopener">open an issue</a>.</footer>
+<script src="data.js"></script>
+<script src="installed.js"></script>
+<script src="app.js"></script>
+<script src="nav.js"></script>
+</body>
+</html>

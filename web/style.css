@@ -1,0 +1,43 @@
+body { font-family: system-ui, sans-serif; margin: 0; background: #111; color: #eee; }
+header { position: sticky; top: 0; z-index: 2; display: flex; gap: 8px; flex-wrap: wrap; align-items: center; padding: 8px 12px; background: #1c1c1c; }
+h1 { font-size: 1.1rem; margin: 0 8px 0 0; }
+input, select { font-size: 1rem; padding: 6px; background: #2a2a2a; color: #eee; border: 1px solid #444; border-radius: 4px; }
+input[type="search"] { flex: 1 1 200px; min-width: 0; box-sizing: border-box; }
+label { font-size: 0.9rem; }
+main { padding: 12px; display: grid; gap: 12px; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+@media (min-width: 700px) { main { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+@media (min-width: 1100px) { main { grid-template-columns: repeat(6, minmax(0, 1fr)); } }
+.empty { grid-column: 1 / -1; color: #aaa; padding: 24px; }
+.card { display: block; color: inherit; text-decoration: none; background: #1c1c1c; border-radius: 6px; overflow: hidden; }
+.card:hover, .card:focus { outline: 2px solid #8ab4ff; }
+.art { aspect-ratio: 2 / 3; background: #222; }
+.art img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.tile { width: 100%; height: 100%; box-sizing: border-box; display: flex; align-items: center; justify-content: center; padding: 10px; text-align: center; font-weight: 600; color: #fff; }
+.card-body { padding: 6px 8px 8px; }
+.card-title { font-size: 0.9rem; font-weight: 600; overflow-wrap: anywhere; }
+.chip { display: inline-block; font-size: 0.7rem; padding: 1px 6px; margin: 4px 4px 0 0; border-radius: 8px; background: #26324a; color: #8ab4ff; }
+.badge { display: inline-block; font-size: 0.7rem; padding: 1px 6px; margin: 4px 4px 0 0; border-radius: 8px; background: #5a4a10; color: #ffd866; }
+.dead { background: #5a1a1a; color: #ff9a9a; }
+#panel { position: fixed; top: 0; right: 0; bottom: 0; z-index: 3; width: min(440px, 100%); overflow-y: auto; box-sizing: border-box; padding: 12px; background: #181818; border-left: 1px solid #333; }
+#panel[hidden] { display: none; }
+#panel .art { width: 50%; margin: 8px auto; border-radius: 6px; overflow: hidden; }
+#panel h2 { margin: 8px 0; font-size: 1.2rem; }
+.close { float: right; font-size: 1rem; padding: 4px 10px; background: #2a2a2a; color: #eee; border: 1px solid #444; border-radius: 4px; cursor: pointer; }
+.version { margin: 12px 0; padding: 8px; background: #1c1c1c; border-radius: 6px; }
+.repo { position: relative; margin: 8px 0; overflow-wrap: anywhere; }
+.repo a { display: inline-block; margin: 4px 6px 0 0; padding: 3px 10px; font-size: 0.85rem; color: #8ab4ff; text-decoration: none; background: #26324a; border: 1px solid #3b4a6b; border-radius: 4px; }
+.repo a.repo-name { display: inline; margin: 0; padding: 0; font-size: inherit; color: inherit; background: none; border: 0; }
+.repo a:not(.repo-name):hover { background: #31426a; }
+.repo a.installed { color: #8fe0a4; background: #1d4d2b; border-color: #2f7a45; }
+.repo a.installed:hover { background: #266a3a; }
+.repo + .repo { margin-top: 18px; padding-top: 14px; border-top: 1px solid #2c2c2c; }
+.help { display: inline-block; width: 1.3em; height: 1.3em; line-height: 1.3em; text-align: center; font-size: 0.75rem; color: #aaa; border: 1px solid #666; border-radius: 50%; cursor: help; }
+.help:hover::after, .help:focus::after { content: attr(data-tip); position: absolute; left: 0; top: 1.8em; z-index: 5; width: max-content; max-width: 100%; box-sizing: border-box; padding: 6px 8px; font-size: 0.8rem; line-height: 1.3; text-align: left; color: #eee; background: #000; border: 1px solid #555; border-radius: 4px; white-space: normal; }
+.badge.installed { background: #1d4d2b; color: #8fe0a4; }
+.tab { font-size: 0.95rem; padding: 6px 12px; background: #2a2a2a; color: #eee; border: 1px solid #444; border-radius: 4px; }
+.tab.active { background: #26467a; }
+.chip.installed { background: #1d4d2b; color: #8fe0a4; }
+.card { scroll-margin-top: 100px; }
+body.nav-active :focus { outline: 3px solid #ffd866; outline-offset: 2px; }
+footer { padding: 16px 12px 24px; font-size: 0.8rem; color: #888; }
+footer a { color: #8ab4ff; }

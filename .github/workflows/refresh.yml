@@ -1,0 +1,59 @@
+name: refresh
+
+on:
+  schedule:
+    - cron: "23 5 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      TWITCH_CLIENT_ID: ${{ secrets.TWITCH_CLIENT_ID }}
+      TWITCH_CLIENT_SECRET: ${{ secrets.TWITCH_CLIENT_SECRET }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/cache@v4
+        with:
+          path: |
+            data/cache
+            data/repo_ids.json
+            site/art
+          key: dwmg-cache-${{ github.run_id }}
+          restore-keys: dwmg-cache-
+      - run: python -I fetch.py
+      - run: python -I build.py
+      - run: python -I fetch_readmes.py
+      - run: python -I igdb_lookup.py
+      - run: python -I build.py --public
+      - run: python -I mirror_art.py
+      - name: Assemble site
+        run: |
+          cp web/app.js web/nav.js web/style.css site/
+          sed '/installed.js/d' web/index.html > site/index.html
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

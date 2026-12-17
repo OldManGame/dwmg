@@ -1,0 +1,8 @@
+__pycache__/
+data/raw/
+data/cache/
+data/*.json
+!data/repo_ids.json
+queue.md
+web/data.js
+site/

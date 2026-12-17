@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DWMG review</title>
+<style>
+body { font-family: system-ui, sans-serif; margin: 0; background: #111; color: #eee; }
+header { position: sticky; top: 0; z-index: 1; display: flex; gap: 8px; flex-wrap: wrap; align-items: center; padding: 8px 12px; background: #1c1c1c; }
+input, select, button { font-size: 0.95rem; padding: 5px 8px; background: #2a2a2a; color: #eee; border: 1px solid #444; border-radius: 4px; cursor: pointer; }
+input[type=search] { flex: 1; min-width: 140px; cursor: text; }
+button.primary { background: #26467a; }
+button.danger { background: #6a2424; }
+.item { margin: 10px 12px; padding: 10px; background: #1c1c1c; border-radius: 6px; }
+.item.done { opacity: 0.45; }
+.title { font-weight: 600; font-size: 1.05rem; }
+.current { color: #8ab4ff; margin-left: 8px; font-size: 0.9rem; }
+.repo { margin-top: 8px; padding-top: 8px; border-top: 1px solid #333; }
+.repo a { color: #8ab4ff; }
+.meta { color: #aaa; font-size: 0.85rem; margin: 2px 0; }
+.readme { color: #ccc; font-size: 0.85rem; margin: 4px 0; }
+.actions { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 6px; align-items: center; }
+.tag { font-size: 0.75rem; padding: 1px 6px; border-radius: 8px; background: #3a3a3a; margin-right: 4px; }
+#status { color: #ffd866; }
+.tab.active { background: #26467a; }
+.candidates { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 8px; }
+.candidate { width: 150px; padding: 6px; background: #262626; border-radius: 6px; font-size: 0.8rem; }
+.candidate.chosen { outline: 2px solid #5cb85c; }
+.candidate img { width: 100%; aspect-ratio: 3 / 4; object-fit: cover; border-radius: 4px; background: #333; }
+.candidate a { color: #8ab4ff; }
+.problem { color: #ff8a8a; font-size: 0.85rem; margin-top: 4px; }
+.hidden { display: none; }
+</style>
+</head>
+<body>
+<header>
+  <strong>DWMG review</strong>
+  <button id="tabPlatform" class="tab active">Platforms</button>
+  <button id="tabAll" class="tab">All games</button>
+  <button id="tabArt" class="tab">Art</button>
+  <input id="filter" type="search" placeholder="Filter by title or repo">
+  <span id="platformControls">
+    <span id="reviewFilters">
+      <label><input id="undecidedOnly" type="checkbox" checked> undecided only</label>
+      <label><input id="guessedOnly" type="checkbox"> guessed only</label>
+    </span>
+    <button id="rebuild" class="primary">Rebuild</button>
+  </span>
+  <span id="artControls" class="hidden">
+    <label><input id="artUndecidedOnly" type="checkbox" checked> undecided only</label>
+    <label><input id="artShowAuto" type="checkbox"> include auto matches</label>
+    <label><input id="artShowNone" type="checkbox" checked> include no-candidate</label>
+    <button id="applyArt" class="primary">Apply (lookup + rebuild)</button>
+  </span>
+  <button id="publish" class="primary">Publish</button>
+  <span id="count"></span> <span id="status"></span>
+</header>
+<main id="list"></main>
+<main id="artList" class="hidden"></main>
+<script>
+let state = { items: [], decisions: {}, platforms: [] };
+let allState = { items: [] };
+const ALL_TAB_LIMIT = 100;
+
+function element(tag, className, text) {
+  const node = document.createElement(tag);
+  if (className) node.className = className;
+  if (text) node.textContent = text;
+  return node;
+}
+
+async function post(path, body) {
+  const response = await fetch(path, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+  return response.json();
+}
+
+async function load() {
+  state = await (await fetch("/api/items")).json();
+  render();
+}
+
+function repoDecision(repo) {
+  return state.decisions[repo.id] || {};
+}
+
+function itemDecided(item) {
+  return item.repos.some((repo) => repoDecision(repo).platform || repoDecision(repo).hidden);
+}
+
+async function decide(repoId, change) {
+  const result = await post("/api/decide", { repo: repoId, ...change });
+  if (result.error) { document.getElementById("status").textContent = result.error; return; }
+  state.decisions = result.decisions;
+  document.getElementById("status").textContent = "saved (click Rebuild to apply)";
+  render();
+}
+
+function renderRepo(item, repo, isPrimary) {
+  const box = element("div", "repo");
+  const link = element("a", "", repo.name);
+  link.href = "https://github.com/" + repo.name;
+  link.target = "_blank";
+  link.rel = "noopener";
+  box.append(link, element("span", "tag", "tier " + repo.tier));
+  repo.signals.forEach((signal) => box.append(element("span", "tag", signal)));
+  if (repo.topics.length) box.append(element("div", "meta", "topics: " + repo.topics.join(", ")));
+  if (repo.description) box.append(element("div", "meta", repo.description));
+  if (repo.readme) box.append(element("div", "readme", repo.readme));
+  const decision = repoDecision(repo);
+  const actions = element("div", "actions");
+  if (decision.hidden) actions.append(element("span", "tag", "hidden"));
+  if (decision.platform) actions.append(element("span", "tag", "platform set: " + decision.platform));
+  if (isPrimary) {
+    if (item.guessed) {
+      const accept = element("button", "primary", "Accept guess: " + item.platform);
+      accept.onclick = () => decide(repo.id, { platform: item.platform });
+      actions.append(accept);
+    }
+    ["pc", "mobile"].forEach((platform) => {
+      const quick = element("button", "", platform);
+      quick.onclick = () => decide(repo.id, { platform });
+      actions.append(quick);
+    });
+    const select = element("select");
+    select.append(new Option("other platform...", ""));
+    state.platforms.forEach((platform) => select.append(new Option(platform, platform)));
+    select.onchange = () => select.value && decide(repo.id, { platform: select.value });
+    actions.append(select);
+  }
+  const hide = element("button", "danger", "Hide repo");
+  hide.onclick = () => decide(repo.id, { hide: true });
+  actions.append(hide);
+  if (decision.hidden || decision.platform) {
+    const undo = element("button", "", "Undo");
+    undo.onclick = () => decide(repo.id, {});
+    actions.append(undo);
+  }
+  box.append(actions);
+  return box;
+}
+
+function matchesFilter(item, text) {
+  const haystack = (item.title + " " + item.repos.map((repo) => repo.name).join(" ")).toLowerCase();
+  return !text || haystack.includes(text);
+}
+
+function render() {
+  const text = document.getElementById("filter").value.trim().toLowerCase();
+  const allTab = activeTab === "all";
+  const undecidedOnly = !allTab && document.getElementById("undecidedOnly").checked;
+  const guessedOnly = !allTab && document.getElementById("guessedOnly").checked;
+  const items = allTab ? allState.items : state.items;
+  const list = document.getElementById("list");
+  list.replaceChildren();
+  let shown = 0;
+  items.forEach((item) => {
+    const decided = itemDecided(item);
+    if ((undecidedOnly && decided) || (guessedOnly && !item.guessed) || !matchesFilter(item, text)) return;
+    shown += 1;
+    if (allTab && shown > ALL_TAB_LIMIT) return;
+    const card = element("div", "item" + (decided ? " done" : ""));
+    const head = element("div", "title", item.title);
+    head.append(element("span", "current", item.guessed ? "guessed: " + item.platform : "platform: " + item.platform));
+    card.append(head);
+    item.repos.forEach((repo, index) => card.append(renderRepo(item, repo, index === 0)));
+    list.append(card);
+  });
+  const shownText = allTab ? "showing " + Math.min(shown, ALL_TAB_LIMIT) + " of " + shown : String(shown);
+  document.getElementById("count").textContent = allTab ? shownText + " (" + items.length + " game-versions)" : shownText + " of " + items.length;
+}
+
+let artState = { items: [], decisions: {} };
+let activeTab = "platform";
+
+function artDecided(item) {
+  return item.id in artState.decisions;
+}
+
+async function decideArt(versionId, change) {
+  const result = await post("/api/igdb-decide", { id: versionId, ...change });
+  if (result.error) { document.getElementById("status").textContent = result.error; return; }
+  artState.decisions = result.decisions;
+  document.getElementById("status").textContent = "saved (click Apply to update statuses and covers)";
+  renderArt();
+}
+
+function renderCandidate(item, candidate) {
+  const box = element("div", "candidate" + (candidate.id === item.chosen ? " chosen" : ""));
+  const image = element("img");
+  image.loading = "lazy";
+  image.src = "https://images.igdb.com/igdb/image/upload/t_cover_big/" + candidate.image_id + ".jpg";
+  const name = element("div", "", candidate.name + (candidate.year ? " (" + candidate.year + ")" : ""));
+  const link = element("a", "", "igdb page");
+  link.href = "https://www.igdb.com/games/" + candidate.slug;
+  link.target = "_blank";
+  link.rel = "noopener";
+  const use = element("button", "primary", "Use this");
+  use.onclick = () => decideArt(item.id, { igdb: candidate.id });
+  box.append(image, name, element("div", "meta", candidate.platforms.join(", ")), link, element("div"), use);
+  return box;
+}
+
+function renderArtItem(item) {
+  const card = element("div", "item" + (artDecided(item) ? " done" : ""));
+  const head = element("div", "title", item.title);
+  head.append(element("span", "current", item.platform + " | " + item.status));
+  card.append(head);
+  const repoLine = element("div", "meta");
+  item.repos.forEach((repoName) => {
+    const link = element("a", "", repoName + " ");
+    link.href = "https://github.com/" + repoName;
+    link.target = "_blank";
+    link.rel = "noopener";
+    repoLine.append(link);
+  });
+  card.append(repoLine);
+  if (item.problem) card.append(element("div", "problem", item.problem));
+  const candidates = element("div", "candidates");
+  item.candidates.forEach((candidate) => candidates.append(renderCandidate(item, candidate)));
+  card.append(candidates);
+  const actions = element("div", "actions");
+  const reference = element("input");
+  reference.placeholder = "IGDB id or igdb.com/games URL";
+  const useReference = element("button", "primary", "Use this IGDB game");
+  useReference.onclick = () => reference.value.trim() && decideArt(item.id, { igdb: reference.value.trim() });
+  const noArt = element("button", "danger", "No IGDB art");
+  noArt.onclick = () => decideArt(item.id, { igdb: null });
+  actions.append(reference, useReference, noArt);
+  if (artDecided(item)) {
+    const decision = artState.decisions[item.id];
+    actions.append(element("span", "tag", "decision: " + (decision === null ? "no art" : decision)));
+    const undo = element("button", "", "Undo");
+    undo.onclick = () => decideArt(item.id, { clear: true });
+    actions.append(undo);
+  }
+  card.append(actions);
+  return card;
+}
+
+function renderArt() {
+  const text = document.getElementById("filter").value.trim().toLowerCase();
+  const undecidedOnly = document.getElementById("artUndecidedOnly").checked;
+  const showAuto = document.getElementById("artShowAuto").checked;
+  const showNone = document.getElementById("artShowNone").checked;
+  const list = document.getElementById("artList");
+  list.replaceChildren();
+  let shown = 0;
+  artState.items.forEach((item) => {
+    const queued = item.status === "review" || item.status === "decided" || (item.status === "auto" && showAuto) || (item.status === "none" && showNone);
+    const haystack = (item.title + " " + item.repos.join(" ")).toLowerCase();
+    if (!queued || (undecidedOnly && artDecided(item)) || (text && !haystack.includes(text))) return;
+    shown += 1;
+    if (shown <= 100) list.append(renderArtItem(item));
+  });
+  document.getElementById("count").textContent = "showing " + Math.min(shown, 100) + " of " + shown + " (" + artState.items.length + " looked up)";
+}
+
+async function loadArt() {
+  artState = await (await fetch("/api/igdb-queue")).json();
+  renderArt();
+}
+
+async function showTab(tab) {
+  activeTab = tab;
+  const art = tab === "art";
+  document.getElementById("list").classList.toggle("hidden", art);
+  document.getElementById("platformControls").classList.toggle("hidden", art);
+  document.getElementById("reviewFilters").classList.toggle("hidden", tab === "all");
+  document.getElementById("artList").classList.toggle("hidden", !art);
+  document.getElementById("artControls").classList.toggle("hidden", !art);
+  document.getElementById("tabPlatform").classList.toggle("active", tab === "platform");
+  document.getElementById("tabAll").classList.toggle("active", tab === "all");
+  document.getElementById("tabArt").classList.toggle("active", art);
+  document.getElementById("status").textContent = "";
+  if (art) loadArt();
+  else if (tab === "all") await loadAll();
+  else render();
+}
+
+async function loadAll() {
+  const response = await fetch("/api/all-items");
+  if (!response.ok) {
+    allState = { items: [] };
+    document.getElementById("status").textContent = "server has no /api/all-items: restart review.py";
+    render();
+    return;
+  }
+  const result = await response.json();
+  allState = { items: result.items };
+  state.decisions = result.decisions;
+  state.platforms = result.platforms;
+  render();
+}
+
+document.getElementById("tabPlatform").onclick = () => showTab("platform");
+document.getElementById("tabAll").onclick = () => showTab("all");
+document.getElementById("tabArt").onclick = () => showTab("art");
+["artUndecidedOnly", "artShowAuto", "artShowNone"].forEach((id) => { document.getElementById(id).onchange = renderArt; });
+document.getElementById("applyArt").onclick = async () => {
+  const status = document.getElementById("status");
+  status.textContent = "looking up and rebuilding...";
+  const result = await post("/api/igdb-apply", {});
+  status.textContent = result.ok ? "applied" : "failed: " + result.output;
+  await loadArt();
+};
+document.getElementById("publish").onclick = async () => {
+  if (!confirm("Commit and push overrides.json and igdb_decisions.json to GitHub, and rebuild the public site?")) return;
+  const status = document.getElementById("status");
+  status.textContent = "publishing...";
+  const result = await post("/api/publish", {});
+  status.textContent = result.ok ? "published: site rebuild started" : "publish failed: " + result.output;
+};
+document.getElementById("filter").oninput = () => (activeTab === "art" ? renderArt() : render());
+document.getElementById("undecidedOnly").onchange = render;
+document.getElementById("guessedOnly").onchange = render;
+document.getElementById("rebuild").onclick = async () => {
+  const status = document.getElementById("status");
+  status.textContent = "rebuilding...";
+  const result = await post("/api/rebuild", {});
+  status.textContent = result.ok ? "rebuilt" : "build failed: " + result.output;
+  await load();
+  if (activeTab === "all") await loadAll();
+};
+load();
+</script>
+</body>
+</html>
