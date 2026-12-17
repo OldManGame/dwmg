@@ -66,8 +66,8 @@ def fetch_quiver_project(slug):
 def fetch_quiver_projects(apps):
     cache_path = CACHE_DIR / "qprojects.json"
     seed_path = SNAPSHOT_DIR / "qprojects.json"
-    cache_source = cache_path if cache_path.exists() else seed_path
-    cached = {project["id"]: project for project in json.loads(cache_source.read_text(encoding="utf-8")) if "id" in project}
+    cache_source = next((path for path in (cache_path, seed_path) if path.exists()), None)
+    cached = {project["id"]: project for project in json.loads(cache_source.read_text(encoding="utf-8")) if "id" in project} if cache_source else {}
     slug_by_project = {}
     for app in apps:
         slug_by_project.setdefault(app["projectId"], app["slug"])
