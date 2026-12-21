@@ -1,9 +1,41 @@
-// Prototype stand-in: the Android app will set window.DWMG_INSTALLED (same shape) before app.js loads.
-// One record per installed game-version id, with the tool that installed it and the repo it came from; via null = installed by hand.
-window.DWMG_INSTALLED = [
-  { id: "288316523", via: "Obtainium", repo: "doukutsu-rs/doukutsu-rs" },
-  { id: "493336672", via: "Quiver", repo: "linkzenic/Shipwright-Ports" },
-  { id: "568064888", via: "Recomp Launcher", repo: "mstan/MinishCapRecomp" },
-  { id: "806652195", via: "Obtainium", repo: "linkzenic/2ship2harkinian-Ports" },
-  { id: "1443510263", via: null, repo: "CheffCorleOne/wolf2009-sp" },
-];
+// Matches the Android app's installed packages to game-versions (app only; the public site leaves this file out).
+// packages: [{ id, installer, signers: [sha256] }]; result: [{ id, via, repo }], one record per matched package.
+const DWMGInstalled = (() => {
+  const INSTALLER_NAMES = {
+    "io.github.kalasyan.recompa": "Recompa",
+    "dev.imranr.obtainium": "Obtainium",
+    "com.tanookistudios.decompbuddy": "Decomp Buddy",
+    "com.droiddeck.launcher": "DroidDeck",
+  };
+
+  function buildIndex(data) {
+    const claimsByPackage = new Map();
+    data.gameVersions.forEach((version) => version.repos.forEach((repoKey) => {
+      const repo = data.repos[repoKey];
+      Object.entries(repo.packages || {}).forEach(([packageId, signers]) => {
+        if (!claimsByPackage.has(packageId)) claimsByPackage.set(packageId, []);
+        claimsByPackage.get(packageId).push({ versionId: version.id, repo: repo.name, signers });
+      });
+    }));
+    return claimsByPackage;
+  }
+
+  // Forks often share a package id, so the signer picks the fork. Without a signer match the repo is only named when
+  // it is the id's sole user and has no known signer, and ids used by several games (org.libsdl.app) are dropped.
+  function matchPackage(claims, installed) {
+    const signed = claims.filter((claim) => claim.signers.some((signer) => installed.signers.includes(signer)));
+    const candidates = signed.length ? signed : claims;
+    if (new Set(candidates.map((claim) => claim.versionId)).size > 1) return null;
+    const repoKnown = candidates.length === 1 && (signed.length > 0 || candidates[0].signers.length === 0);
+    return { id: candidates[0].versionId, via: INSTALLER_NAMES[installed.installer] || null, repo: repoKnown ? candidates[0].repo : null };
+  }
+
+  function match(claimsByPackage, packages) {
+    const listed = packages.filter((installed) => claimsByPackage.has(installed.id));
+    return listed.map((installed) => matchPackage(claimsByPackage.get(installed.id), installed)).filter(Boolean);
+  }
+
+  return { buildIndex, match };
+})();
+
+if (typeof module !== "undefined") module.exports = DWMGInstalled;

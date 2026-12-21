@@ -34,15 +34,19 @@ jobs:
             site/art
           key: dwmg-cache-${{ github.run_id }}
           restore-keys: dwmg-cache-
+      - run: node --test test/*.test.js
+      - run: python -I test/dual_screen_test.py
       - run: python -I fetch.py
       - run: python -I build.py
       - run: python -I fetch_readmes.py
       - run: python -I igdb_lookup.py
+      - run: python -I igdb_meta.py
       - run: python -I build.py --public
       - run: python -I mirror_art.py
       - name: Assemble site
         run: |
-          cp web/app.js web/nav.js web/style.css site/
+          cp web/app.js web/nav.js web/style.css web/platforms.js web/search.js web/suggest.js site/
+          cp web/igdb_meta.js site/ || echo "no igdb_meta.js"
           sed '/installed.js/d' web/index.html > site/index.html
       - uses: actions/upload-pages-artifact@v3
         with:

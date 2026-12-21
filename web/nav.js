@@ -1,7 +1,7 @@
 // Controller/keyboard navigation. Arrow keys (the d-pad arrives as these) move focus spatially;
 // face and shoulder buttons come from the Gamepad API, with keyboard equivalents for testing on a PC.
 const GAMEPAD_BUTTONS = { activate: 0, back: 1, toggleUnverified: 2, focusSearch: 3, previousTab: 4, nextTab: 5 };
-const FOCUSABLE_SELECTOR = ".card, header input, header select, header button, #panel button, #panel a, #panel .help";
+const FOCUSABLE_SELECTOR = ".card, header input, header select, header button, #hero button, #hero .card, #dualHint button, #suggestions a, #panel button, #panel input, #panel a, #panel .help";
 const ARROW_DIRECTIONS = { ArrowUp: "up", ArrowDown: "down", ArrowLeft: "left", ArrowRight: "right" };
 const ACTIVATION_DEBOUNCE_MS = 250;
 const CROSS_AXIS_WEIGHT = 3;
@@ -10,6 +10,7 @@ let lastActivationTime = 0;
 let returnFocusHref = null;
 let gamepadPolling = false;
 let previousPressed = [];
+let typingInSearch = false;
 
 function isVisible(node) {
   const box = node.getBoundingClientRect();
@@ -45,7 +46,8 @@ function moveFocus(direction) {
   const candidates = focusCandidates();
   const current = candidates.includes(document.activeElement) ? document.activeElement : null;
   if (!current) {
-    if (candidates.length) focusNode(candidates[0]);
+    const firstCard = candidates.find((candidate) => candidate.matches(".card"));
+    if (candidates.length) focusNode(firstCard || candidates[0]);
     return;
   }
   const origin = boxCenter(current);
@@ -68,6 +70,7 @@ function isTextInput(node) {
 
 function shouldNavigate(target, key) {
   if (!isTextInput(target)) return true;
+  if (!typingInSearch) return true;
   if (key === "ArrowUp" || key === "ArrowDown") return true;
   const caretAtStart = target.selectionStart === 0 && target.selectionEnd === 0;
   const caretAtEnd = target.selectionStart === target.value.length && target.selectionEnd === target.value.length;
@@ -80,8 +83,16 @@ function activateFocused() {
   lastActivationTime = now;
   const focused = document.activeElement;
   if (!focused || focused === document.body) return;
-  if (isTextInput(focused)) moveFocus("down");
-  else focused.click();
+  if (isTextInput(focused)) {
+    if (typingInSearch) leaveTextInput();
+    else typingInSearch = true;
+  } else focused.click();
+}
+
+function leaveTextInput() {
+  typingInSearch = false;
+  document.activeElement.blur();
+  moveFocus("down");
 }
 
 function goBack() {
@@ -89,8 +100,7 @@ function goBack() {
   if (!panel.hidden) {
     window.location.hash = "";
   } else if (isTextInput(document.activeElement)) {
-    document.activeElement.blur();
-    moveFocus("down");
+    leaveTextInput();
   }
 }
 
@@ -104,6 +114,7 @@ function switchTab(offset) {
 function focusSearch() {
   const panel = document.getElementById("panel");
   if (!panel.hidden) return;
+  typingInSearch = true;
   document.getElementById("search").focus();
 }
 
@@ -131,7 +142,10 @@ document.addEventListener("keydown", (event) => {
     return;
   }
   if (isTextInput(target)) {
-    if (event.key === "Enter") goBack();
+    if (event.key === "Enter") {
+      if (typingInSearch) goBack();
+      else typingInSearch = true;
+    } else if (event.key.length === 1) typingInSearch = true;
     return;
   }
   if (event.key === "[") switchTab(-1);
@@ -140,7 +154,25 @@ document.addEventListener("keydown", (event) => {
   else if (event.key === "u") toggleUnverified();
 });
 
-document.addEventListener("pointerdown", () => document.body.classList.remove("nav-active"));
+document.addEventListener("pointerdown", (event) => {
+  document.body.classList.remove("nav-active");
+  if (isTextInput(event.target)) typingInSearch = true;
+});
+
+document.addEventListener("focusout", (event) => {
+  if (isTextInput(event.target)) typingInSearch = false;
+});
+
+document.addEventListener("click", (event) => {
+  const panel = document.getElementById("panel");
+  if (panel.hidden || !event.target.isConnected || panel.contains(event.target) || event.target.closest(".card, #artButton")) return;
+  window.location.hash = "";
+});
+
+document.addEventListener("click", (event) => {
+  const card = event.target.closest("a.card");
+  if (card) returnFocusHref = card.getAttribute("href");
+}, true);
 
 window.addEventListener("hashchange", () => {
   const panel = document.getElementById("panel");
@@ -154,7 +186,7 @@ window.addEventListener("hashchange", () => {
   }
   if (returnFocusHref) {
     const card = document.querySelector('a.card[href="' + returnFocusHref + '"]');
-    if (card && document.body.classList.contains("nav-active")) focusNode(card);
+    if (card && document.body.classList.contains("nav-active")) setTimeout(() => focusNode(card), 50);
     returnFocusHref = null;
   }
 });
@@ -184,3 +216,6 @@ window.addEventListener("gamepadconnected", () => {
   gamepadPolling = true;
   requestAnimationFrame(pollGamepads);
 });
+
+const initialCard = document.querySelector(".card");
+if (initialCard) initialCard.focus({ preventScroll: true });

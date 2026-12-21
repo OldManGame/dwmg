@@ -8,6 +8,9 @@ from concurrent.futures import ThreadPoolExecutor
 from datetime import date
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).parent))  # -I leaves the script folder off the path
+from dual_screen import fetch_dual_screen
+
 sys.stdout.reconfigure(encoding="utf-8")
 
 ROOT = Path(__file__).parent
@@ -108,6 +111,7 @@ def fetch_gaft():
         projects.append({
             "slug": fields.get("slug") or path.split("/")[1],
             "title": fields.get("title"),
+            "description": fields.get("description"),
             "category": fields.get("category"),
             "project": fields.get("project_page"),
             "source": fields.get("source"),
@@ -148,6 +152,7 @@ def main():
     write_json(output_dir, "rl-pc-catalog.json", fetch_json(RECOMP_LAUNCHER_URL))
     write_json(output_dir, "gaft.json", fetch_gaft())
     write_json(output_dir, "obtainium-pack.json", fetch_obtainium_pack())
+    write_json(output_dir, "dual-screen.json", fetch_dual_screen(fetch_text))
     print(f"ports {len(recompa['ports'])}, quiver apps {len(quiver_apps)}")
 
 

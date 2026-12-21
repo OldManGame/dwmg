@@ -6,3 +6,4 @@ data/*.json
 queue.md
 web/data.js
 site/
+web/igdb_meta.js

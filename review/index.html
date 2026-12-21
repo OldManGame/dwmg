@@ -190,6 +190,7 @@ function renderCandidate(item, candidate) {
   image.loading = "lazy";
   image.src = "https://images.igdb.com/igdb/image/upload/t_cover_big/" + candidate.image_id + ".jpg";
   const name = element("div", "", candidate.name + (candidate.year ? " (" + candidate.year + ")" : ""));
+  if (candidate.image_id === item.current) name.append(element("div", "tag", "current cover"));
   const link = element("a", "", "igdb page");
   link.href = "https://www.igdb.com/games/" + candidate.slug;
   link.target = "_blank";
@@ -246,7 +247,7 @@ function renderArt() {
   list.replaceChildren();
   let shown = 0;
   artState.items.forEach((item) => {
-    const queued = item.status === "review" || item.status === "decided" || (item.status === "auto" && showAuto) || (item.status === "none" && showNone);
+    const queued = item.status === "check" || item.status === "review" || item.status === "decided" || (item.status === "auto" && showAuto) || (item.status === "none" && showNone);
     const haystack = (item.title + " " + item.repos.join(" ")).toLowerCase();
     if (!queued || (undecidedOnly && artDecided(item)) || (text && !haystack.includes(text))) return;
     shown += 1;

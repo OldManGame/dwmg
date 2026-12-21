@@ -16634,5 +16634,1366 @@
 "fork_of": null,
 "description": "Clean-room x86-64 to ARM64 recompilation runtime (Lazy JIT + Self-Build AOT) for Watch_Dogs on Android",
 "topics": []
+},
+"081944/hardcorpsurport": {
+"id": 1499374139,
+"full_name": "081944/HardCorpsURPort",
+"fork_of": null,
+"description": "Hard Corps: Uprising Android ARM64 static recompilation port with native Vulkan renderer (bring your own Xbox 360 game data).",
+"topics": []
+},
+"2jet2set/jet2": {
+"id": 1477430780,
+"full_name": "2Jet2Set/Jet2",
+"fork_of": null,
+"description": "Jet Set Radio Future for PC, Mac, Linux and Android: a source port from a 100% byte-matching decompilation, with 64-player multiplayer",
+"topics": [
+"android",
+"decompilation",
+"jet-set-radio",
+"jet-set-radio-future",
+"jsrf",
+"multiplayer",
+"sega",
+"steam-deck",
+"xbox",
+"game-preservation",
+"linux",
+"macos",
+"original-xbox",
+"pc-port",
+"source-port"
+]
+},
+"abdicobos/divaextendrecomp": {
+"id": 1478115004,
+"full_name": "abdiCobos/DivaExtendRecomp",
+"fork_of": null,
+"description": "Static recompilation of Hatsune Miku: Project DIVA extend (PSP) to native Windows. No game files included: bring your own copy. / Recompilaci\u00f3n est\u00e1tica a Windows nativo; necesitas tu propia copia del juego.",
+"topics": []
+},
+"afsenovilla/tombi-decomp": {
+"id": 638464462,
+"full_name": "afsenovilla/Tombi-Decomp",
+"fork_of": null,
+"description": "A matching decompilation of Tombi! (known as Tomba! in North America and Ore! Tomba in Japan) for the original PlayStation. The goal is C source code that compiles, with the game's original toolchain, into byte-identical machine code.",
+"topics": [
+"decompilation"
+]
+},
+"aidrum/bejeweled-2-enhanced": {
+"id": 1484345501,
+"full_name": "aidrum/bejeweled-2-enhanced",
+"fork_of": null,
+"description": "An enhanced Bejeweled 2 iOS decompilation ported to MonoGame for Android and iOS.",
+"topics": [
+"bejeweled",
+"bejeweled-2",
+"cross-platform",
+"monogame",
+"popcap",
+"bejeweled-2-enhanced"
+]
+},
+"aidrum/candy-flick-decomp": {
+"id": 1457909668,
+"full_name": "aidrum/candy-flick-decomp",
+"fork_of": null,
+"description": "Om Nom Candy Flick decompilation and port to Unity 6.4 Android.",
+"topics": [
+"cut-the-rope",
+"om-nom-candy-flick"
+]
+},
+"alexandercorp287/the-suffering-android": {
+"id": 1502594394,
+"full_name": "alexandercorp287/The-Suffering-Android",
+"fork_of": null,
+"description": "Unofficial Android arm64 port of The Suffering (Xbox static recompilation). Second part: https://github.com/alexandercorp287/The-Suffering2-Android",
+"topics": [
+"android",
+"game-port",
+"static-recompilation",
+"xbox",
+"the-suffering"
+]
+},
+"alexandercorp287/the-suffering2-android": {
+"id": 1503344843,
+"full_name": "alexandercorp287/The-Suffering2-Android",
+"fork_of": null,
+"description": "Unofficial Android arm64 port of The Suffering: Ties That Bind (Xbox static recompilation). First part: https://github.com/alexandercorp287/The-Suffering-Android",
+"topics": []
+},
+"alihantoleuov23-cell/brc-android-port-touch": {
+"id": 1498276513,
+"full_name": "alihantoleuov23-cell/brc-android-port-touch",
+"fork_of": "cyberhead-dev/brc-android-port",
+"description": "Feature-rich fork of brc-android-port with customizable touch controls, hybrid camera, resolution scaler, save manager (PC/Dallas import), live cheats, custom music, and WIP mod/CrewBoom support.",
+"topics": [
+"android",
+"arm64",
+"bomb-rush-cyberfunk",
+"modding",
+"port",
+"touch-controls",
+"unity"
+]
+},
+"am2r-android/am2r-autopatcher-android": {
+"id": 1301841392,
+"full_name": "PatchDev-AM2ARM/AM2R-Autopatcher-Android",
+"fork_of": null,
+"description": "Android app tool that patches AM2R 1.1.zip into modern android (legacy)",
+"topics": [
+"am2r",
+"anbernic-rg-ds",
+"android",
+"arm64",
+"ayaneo-pocket-ds",
+"ayn-thor",
+"retroid-dual-screen",
+"retroid-pocket-nova"
+]
+},
+"anhot11/mk3-mobile": {
+"id": 1414994077,
+"full_name": "anhot11/mk3-mobile",
+"fork_of": null,
+"description": "Ultimate Mortal Kombat 3 native Android port with GitHub Actions APK builder",
+"topics": []
+},
+"atsb/burgerdoom": {
+"id": 630791245,
+"full_name": "atsb/BurgerDoom",
+"fork_of": "BodbDearg/phoenix_doom",
+"description": "A faithful port of the original Doom 3DO code.",
+"topics": [
+"3do",
+"doom",
+"3dodoom",
+"doom3do"
+]
+},
+"aziib/annomutationem-androidport": {
+"id": 1501540206,
+"full_name": "aziib/annomutationem-androidport",
+"fork_of": null,
+"description": "",
+"topics": []
+},
+"aziib/rivercitygirls1-androidport": {
+"id": 1501316998,
+"full_name": "aziib/rivercitygirls1-androidport",
+"fork_of": null,
+"description": "Android Port of River City Girls 1 Recompiled From PC Build",
+"topics": []
+},
+"biigdrong/borderlands2-mobile": {
+"id": 1470203569,
+"full_name": "biigdrong/borderlands2-mobile",
+"fork_of": null,
+"description": "Borderlands 2 (Switch) running natively on Android: playable at a locked 60 FPS, clean picture, low power, touch + gyro controls",
+"topics": [
+"adreno",
+"android-port",
+"borderlands",
+"borderlands2",
+"game-port",
+"nintendo-switch",
+"nvn",
+"switch-homebrew",
+"vulkan",
+"hle-emulation"
+]
+},
+"blashtedpc/uno-2006-xbox-360-recompilation": {
+"id": 1484292069,
+"full_name": "BlashtedPC/Uno-2006-Xbox-360-Recompilation",
+"fork_of": null,
+"description": "Originally developed by Carbonated Games, the Xbox Live Arcade classic UNO (2006) returns as a native PC experience. Play online or locally and relive the Xbox 360 social experience with the RexLiveless Guide.",
+"topics": [
+"gaming",
+"recompilation",
+"xbox360"
+]
+},
+"boothollyup/hhport-rngd": {
+"id": 1502579422,
+"full_name": "BootHollyUp/HHPort-RNGD",
+"fork_of": null,
+"description": "Unofficial native Android engine port for Command & Conquer: Renegade. Public beta. Requires your own PC game files. Tested on Galaxy S26. Gamepad recommended (GXTrust tested).",
+"topics": [
+"android",
+"arm64",
+"community-project",
+"game-engine",
+"native-android",
+"source-port"
+]
+},
+"btr-rj/hdremixenhanced": {
+"id": 1501383316,
+"full_name": "BTr-RJ/HDRemixEnhanced",
+"fork_of": null,
+"description": "Super Street Fighter 2 Turbo HD Remix Enhanced -  Native recompilation for Windows, Linux and Android - With Full online features revived (2-6 players Lobbies, Ranked with Elo leaderboards, Tournament modes) using EOS - Epic Online Services",
+"topics": []
+},
+"burnermanx/emotionalsense-metro": {
+"id": 1490012814,
+"full_name": "burnermanx/emotionalsense-metro",
+"fork_of": null,
+"description": "Static recompilation of DJMAX Portable Clazziquai Edition & Black Square (PSP)",
+"topics": []
+},
+"caderbyshire/virtua-racing-vita": {
+"id": 1484038095,
+"full_name": "caderbyshire/virtua-racing-vita",
+"fork_of": null,
+"description": "Virtua Racing Linked for PS Vita. Build the Model 1 port from your own arcade dumps and race with up to eight cabinets.",
+"topics": [
+"homebrew",
+"model1",
+"multiplayer",
+"playstation-vita",
+"psvita",
+"sega",
+"static-recompilation",
+"virtua-racing",
+"vita",
+"vita-homebrew"
+]
+},
+"catdevgame/z-axis": {
+"id": 1463469873,
+"full_name": "catdevgame/z-axis",
+"fork_of": null,
+"description": "The Z-Axis Collection: Aggressive Inline, Dave Mirra Freestyle BMX 2 and BMX XXX as readable source on one engine, built from your own discs.",
+"topics": []
+},
+"ch1ppyone/floigan-bros-recomp": {
+"id": 1497917349,
+"full_name": "ch1ppyone/floigan-bros-recomp",
+"fork_of": null,
+"description": "Floigan Bros. Episode 1 \u2014 native Apple Silicon and Windows port powered by dreamcomp",
+"topics": []
+},
+"chadalak1/ffx-dual": {
+"id": 1484468084,
+"full_name": "CHADALAK1/FFX-Dual",
+"fork_of": null,
+"description": "",
+"topics": []
+},
+"chakeyy/p5r-android": {
+"id": 1434543856,
+"full_name": "Chakeyy/p5r-android",
+"fork_of": "Brandon04Gonzalez/p5r-android",
+"description": "Persona 5 Royal for Android (NCE + NVN-to-Vulkan): optimized fork that runs your own 1.0.0 dump (no game files or keys included)",
+"topics": []
+},
+"chromirked/crash2recomp-android": {
+"id": 1368884396,
+"full_name": "chromirked/Crash2Recomp-Android",
+"fork_of": "Zumbo06/Crash2Recomp",
+"description": "Native Android ARM64 port of Crash Bandicoot 2 using PSXRecomp; bring your own SCUS-94154 disc.",
+"topics": []
+},
+"cm586x/re1-remake-recomp-android": {
+"id": 1495726989,
+"full_name": "CM586x/RE1-Remake-Recomp-Android",
+"fork_of": null,
+"description": "Native ARM64 static recompilation of Resident Evil HD Remaster for Android, powered by a custom Vulkan backend and SDL2.",
+"topics": []
+},
+"codepdbh/openaok-android-evolved": {
+"id": 1498425451,
+"full_name": "codepdbh/openaok-android-evolved",
+"fork_of": "Zaydme/openaok",
+"description": "Fork de OpenAoK que prioriza Android / Android-first OpenAoK fork: Age of Empires II (1999) con controles t\u00e1ctiles. Sin archivos del juego / no game files.",
+"topics": [
+"age-of-empires-2",
+"android",
+"arm64",
+"openaok",
+"rts"
+]
+},
+"dariusatuffjr/openwse2": {
+"id": 1467418651,
+"full_name": "dariusaTUFFjr/openwse2",
+"fork_of": null,
+"description": "Clean-room Android port & AOT recompiler for Mount & Blade: Warband WSE2",
+"topics": [
+"android",
+"aot-recompilation",
+"mount-and-blade",
+"mount-and-blade-warband",
+"recompilation",
+"wse2"
+]
+},
+"darkmatter-productions/openq4": {
+"id": 1149948783,
+"full_name": "DarkMatter-Productions/openQ4",
+"fork_of": null,
+"description": "openQ4: the modern way to play QUAKE 4. An open-source Quake4 source port on a modernized idTech4 engine, with Vulkan and OpenGL renderers, for Windows, Linux, Steam Deck and macOS.",
+"topics": [
+"fps",
+"idtech4",
+"quake",
+"quake4",
+"source-port",
+"idtech",
+"opengl",
+"quake-engine",
+"quake-game",
+"vulkan",
+"game-engine",
+"steam-deck",
+"sdl3",
+"doom3",
+"first-person-shooter",
+"fps-game",
+"id-software",
+"linux-gaming",
+"macos-gaming",
+"retro-gaming"
+]
+},
+"davydovdaniil4406-prog/sm3-android-staticrecomp": {
+"id": 1496760148,
+"full_name": "davydovdaniil4406-prog/sm3-android-staticrecomp",
+"fork_of": null,
+"description": "Spider man 3 recomp static android",
+"topics": []
+},
+"dimobox-official/dimobox-hr-recompilated": {
+"id": 1499052419,
+"full_name": "Dimobox-official/Dimobox-HR-recompilated",
+"fork_of": null,
+"description": "Hard Reset Redux \u043e\u0442 Dimobox \u2022 Android ARM64, \u041f\u041a, VR (OpenXR), Linux \u0438 macOS. \u0421\u0431\u043e\u0440\u043a\u0438, \u0438\u0441\u0445\u043e\u0434\u043d\u0438\u043a\u0438, \u043f\u0440\u0438\u043c\u0435\u0440\u044b \u043c\u043e\u0434\u043e\u0432 \u0438 \u0433\u0430\u0439\u0434 \u0441 \u043f\u0440\u043e\u043c\u043f\u0442\u0430\u043c\u0438 \u0434\u043b\u044f \u0418\u0418. \u0414\u043b\u044f \u043a\u0430\u043c\u043f\u0430\u043d\u0438\u0438 \u043d\u0443\u0436\u043d\u0430 \u043e\u0440\u0438\u0433\u0438\u043d\u0430\u043b\u044c\u043d\u0430\u044f \u0438\u0433\u0440\u0430.",
+"topics": []
+},
+"dpusceddu/blackvr": {
+"id": 1448788434,
+"full_name": "dpusceddu/BlackVR",
+"fork_of": null,
+"description": "Virtual Reality port of Black (Criterion Games, 2006) for Meta Quest, Steam Frame & PCVR",
+"topics": [
+"fps",
+"game-mod",
+"meta-quest",
+"openxr",
+"pcvr",
+"quest",
+"static-recompilation",
+"steam-frame",
+"steamvr",
+"virtual-reality",
+"vr",
+"vulkan",
+"xbox",
+"ps2"
+]
+},
+"eendor/purble-place-android-recomp": {
+"id": 1499518322,
+"full_name": "eendor/purble-place-android-recomp",
+"fork_of": null,
+"description": "Unofficial Android static recompilation of Purble Place for ARM64 and ARMv7",
+"topics": []
+},
+"eka2l1/eka2l1": {
+"id": 126290485,
+"full_name": "EKA2L1/EKA2L1",
+"fork_of": null,
+"description": "A Symbian OS/N-Gage emulator",
+"topics": [
+"symbian",
+"emulator",
+"cpp17",
+"emulation",
+"games",
+"emulates",
+"n-gage",
+"hacktoberfest"
+]
+},
+"ekosaputro14/dnfduel-android": {
+"id": 1484457987,
+"full_name": "EkoSaputro14/dnfduel-android",
+"fork_of": null,
+"description": "DNF Duel (Nintendo Switch) native Android port",
+"topics": []
+},
+"elkiro1311/ffpr-recompiled": {
+"id": 1499929903,
+"full_name": "ElKiro1311/ffpr-recompiled",
+"fork_of": null,
+"description": "FFPR Recomp: an unofficial Android port of the six Final Fantasy Pixel Remasters (PC), recompiled on the device from your own copies. No game files included.",
+"topics": [
+"android",
+"cranelift",
+"dxvk",
+"game-port",
+"recompilation",
+"vulkan"
+]
+},
+"elliott-groves/peanuts-native": {
+"id": 1457187585,
+"full_name": "elliott-groves/peanuts-native",
+"fork_of": "igawa6/peanuts-native",
+"description": "",
+"topics": []
+},
+"erickmendes22/elden-ring-daedalus-android": {
+"id": 1502704438,
+"full_name": "erickmendes22/Elden-Ring-Daedalus-Android",
+"fork_of": null,
+"description": "",
+"topics": []
+},
+"erikomis/punisher-recomp": {
+"id": 1502743577,
+"full_name": "erikomis/punisher-recomp",
+"fork_of": null,
+"description": "The Punisher (Xbox, 2005) statically recompiled to native macOS/arm64 with Metal, built on xboxrecomp. Android/Vulkan next. No game data included.",
+"topics": []
+},
+"espi0207/mewdroid-duo": {
+"id": 1503473995,
+"full_name": "espi0207/mewdroid-duo",
+"fork_of": "platypus03-afk/mewgenics-android",
+"description": "Play Mewgenics on Android: any phone, tablet or handheld. One screen works fine; dual-screen devices like the AYN Thor also get an optional second screen with your cards, turn order and cats. Unofficial port, fork of zwaetschge/mewgenics-android. Bring your own copy of the game.",
+"topics": [
+"android",
+"ayn-thor",
+"dual-screen",
+"mewgenics",
+"recompilation",
+"android-port",
+"game-port",
+"handheld"
+]
+},
+"exojosh/aynthorsecondscreen": {
+"id": 1323458518,
+"full_name": "exojosh/AynThorSecondScreen",
+"fork_of": null,
+"description": "Second Screen Helper Mod for Minecraft that moves HUD content and various other features to the bottom screen of a dual screen android device.",
+"topics": [
+"ayn-thor",
+"minecraft",
+"minecraft-clientside"
+]
+},
+"fable2recomp/fable-return-to-albion": {
+"id": 944248124,
+"full_name": "Fable2Recomp/Fable-Return-to-Albion",
+"fork_of": null,
+"description": "A Fable 2 & 3 Remake",
+"topics": []
+},
+"finalfade1/battles-of-prince-of-persia-android": {
+"id": 1503898997,
+"full_name": "finalfade1/battles-of-prince-of-persia-android",
+"fork_of": null,
+"description": "Unofficial Android port of Battles of Prince of Persia for Nintendo DS. Touch controls, five screen layouts, quick saves and foldable support. Requires your own European AB2P ROM.",
+"topics": [
+"android",
+"foldables",
+"ndsrecomp",
+"nintendo-ds",
+"prince-of-persia",
+"static-recompilation",
+"strategy-game",
+"touch-controls"
+]
+},
+"fridinator1/fswlauncher": {
+"id": 1487689831,
+"full_name": "FridiNaTor1/FSWLauncher",
+"fork_of": null,
+"description": "A port and Launcher project for both Full Spectrum Warrior, and Full Spectrum Warrior: Ten Hammers.",
+"topics": []
+},
+"fungalspores/silent-hill-downpour-android": {
+"id": 1504675572,
+"full_name": "fungalspores/silent-hill-downpour-android",
+"fork_of": null,
+"description": "Silent Hill: Downpour (Xbox 360) native static recompilation port for Android \u2014 ReXGlue SDK, Vulkan, Turnip drivers, dynamic resolution, achievements. Telegram: https://t.me/FSpores",
+"topics": [
+"android",
+"downpour",
+"game-port",
+"recomp",
+"recompa",
+"rexglue",
+"silent-hill",
+"static-recompilation",
+"turnip",
+"vulkan",
+"xbox360"
+]
+},
+"gabrielofavero/ilomilo-mobile-recompilation": {
+"id": 1473899543,
+"full_name": "gabrielofavero/ilomilo-mobile-recompilation",
+"fork_of": null,
+"description": "",
+"topics": []
+},
+"git.eden-emu.dev/wick3dphant0m/banananative": {
+"dead": true
+},
+"gmmelo127/nun5-recomp": {
+"id": 1436132162,
+"full_name": "gmmelo127/NUN5-Recomp",
+"fork_of": null,
+"description": "Projeto independente dedicado \u00e0 recompila\u00e7\u00e3o de Naruto: Ultimate Ninja 5, originalmente lan\u00e7ado para PlayStation 2, para execu\u00e7\u00e3o em PC, utilizando como base a ferramenta PS2 Web Recomp.",
+"topics": []
+},
+"greenstrangerjr/aljibaxc-recomp": {
+"id": 1503290071,
+"full_name": "GreenStrangerJr/AljibaXC-Recomp",
+"fork_of": null,
+"description": "Castlevania: The Dracula X Chronicles on Windows, Linux and Android. Recompiled from the PSP original, with true 60 fps.",
+"topics": []
+},
+"guillaumemonet/fears-java": {
+"id": 1468096508,
+"full_name": "guillaumemonet/fears-java",
+"fork_of": null,
+"description": "Portage Java / jMonkeyEngine 3.9 de Fears (Amiga AGA, 1995) : moteur r\u00e9\u00e9crit depuis l'assembleur 68k, rendu 3D, donn\u00e9es extraites des disquettes d'origine",
+"topics": [
+"68k",
+"amiga",
+"fps",
+"game-port",
+"java",
+"jmonkeyengine",
+"retro-gaming",
+"reverse-engineering"
+]
+},
+"hufurfufur/64xgp2": {
+"id": 1499145259,
+"full_name": "hufurfufur/64xGP2",
+"fork_of": null,
+"description": "Unofficial ARM64 Android port/recompilation of MicroProse's Grand Prix 2 (1996), inspired by x86GP2. Bring your own game files.",
+"topics": []
+},
+"hyperboyfx/sadx-gx-android": {
+"id": 1494004300,
+"full_name": "HyperboyFx/sadx-gx-android",
+"fork_of": null,
+"description": "Unofficial Android launcher for the GameCube version of Sonic Adventure DX, built on the Dolphin emulator. No game files included: pick your own disc image and press Start. Preconfigured for low-end phones.",
+"topics": []
+},
+"igawa6/eden-duo": {
+"id": 1390186879,
+"full_name": "igawa6/eden-duo",
+"fork_of": null,
+"description": "",
+"topics": []
+},
+"ikadmium/hdfury-recomp": {
+"id": 1476304658,
+"full_name": "iKadmium/hdfury-recomp",
+"fork_of": null,
+"description": "",
+"topics": []
+},
+"ivanprestef2/vrallyr3comp": {
+"id": 1501343381,
+"full_name": "Ivanprestef2/VRallyR3comp",
+"fork_of": null,
+"description": "A native recompilation of VRally3 (GBA) for Windows, Android, and Linux, with improvements.",
+"topics": []
+},
+"jenchenua/twilight-princess-hd-recomp": {
+"id": 1494113014,
+"full_name": "jenchenUA/Twilight-Princess-HD-Recomp",
+"fork_of": "0r1as/Twilight-Princess-HD-Recomp",
+"description": "Fork of 0r1as/Twilight-Princess-HD-Recomp with an Android port (AYN Thor, Odin 3): builds the game on the device from your own dump. No game data included.",
+"topics": [
+"android",
+"recompa",
+"recompilation",
+"wii-u"
+]
+},
+"jonathandc64/soulbrandt": {
+"id": 1284347398,
+"full_name": "JonathanDC64/Soulbrandt",
+"fork_of": null,
+"description": "Soulbrandt: Demon's Souls, running natively on PC",
+"topics": []
+},
+"jrsegrist/blast-decorps": {
+"id": 1436314584,
+"full_name": "Jrsegrist/Blast-Decorps",
+"fork_of": null,
+"description": "A matching decompilation of Blast Corps (N64), and a native Windows port built from it.",
+"topics": []
+},
+"juggymcnutty/port-ex-machina": {
+"id": 1382537450,
+"full_name": "JuggyMcNutty/port-ex-machina",
+"fork_of": null,
+"description": "Deus Ex on Linux, Windows, Android, PortMaster's handhelds and the Xbox 360, on our own engine and launcher.",
+"topics": [
+"deus-ex",
+"game-port",
+"handheld",
+"linux-gaming",
+"trimui-smart-pro",
+"unreal-engine-1",
+"vulkan",
+"xbox-360",
+"android",
+"portmaster",
+"windows"
+]
+},
+"lancesweatpants/strikers-quest-mr": {
+"id": 1414881174,
+"full_name": "LanceSweatpants/Strikers-Quest-MR",
+"fork_of": null,
+"description": "Super Mario Strikers running natively on Meta Quest 3 as mixed reality: a hologram pitch on your table, big screen, stadium VR, and online 1v1 with room codes. Free alpha. No game files included.",
+"topics": [
+"android",
+"decompilation",
+"gamecube",
+"meta-quest",
+"mixed-reality",
+"openxr",
+"quest3"
+]
+},
+"lovish-batya/diablo-2-resurrected-recomp-android": {
+"id": 1492928330,
+"full_name": "lovish-batya/diablo-2-resurrected-recomp-android",
+"fork_of": null,
+"description": "Diablo II: Resurrected (Switch release) on Android, prepared on the phone from your own files. Android-only fork based on jhaizhou-ops/d2r-mobile 2.3.8. No game content included.",
+"topics": [
+"android",
+"arm64",
+"diablo-2",
+"game-port",
+"vulkan"
+]
+},
+"luhaouyu/silenthill2-port": {
+"id": 1506045141,
+"full_name": "luhaouyu/SilentHill2-Port",
+"fork_of": null,
+"description": "Silent Hill 2: Restless Dreams \u2014 Native Android ARM64 Port (Releases)",
+"topics": []
+},
+"machinebreak/mk9-lauta": {
+"id": 1451585481,
+"full_name": "machinebreak/mk9-lauta",
+"fork_of": null,
+"description": "MK9 by Lauta: Mortal Kombat Komplete Edition nativo en PC, con online y rollback. Gratis. No incluye archivos del juego.",
+"topics": [
+"fighting-game",
+"mk9",
+"mortal-kombat",
+"mortal-kombat-9",
+"online-multiplayer",
+"pc-port",
+"rollback-netcode",
+"static-recompilation",
+"windows",
+"xbox-360"
+]
+},
+"mesho3d/re2ds": {
+"id": 1428082817,
+"full_name": "mesho3d/RE2DS",
+"fork_of": null,
+"description": "A modified Dolphin emulator for Resident Evil 2 USA (GHAE08) on AYN Thor, with a live map and inventory on the second screen.",
+"topics": []
+},
+"mflr0/arkeyan-launcher": {
+"id": 1339899873,
+"full_name": "mflr0/Arkeyan-Launcher",
+"fork_of": null,
+"description": "Play Skylanders natively on Windows PC, macOS and Linux: native ports of the Xbox 360 games, built from your own disc. No emulator.",
+"topics": [
+"dear-imgui",
+"launcher",
+"sdl3",
+"skylanders",
+"static-recompilation",
+"xbox-360",
+"linux",
+"macos",
+"steam-deck",
+"windows",
+"android"
+]
+},
+"mininxd/mc3d-remix-android": {
+"id": 1466246111,
+"full_name": "mininxd/MC3D-Remix-Android",
+"fork_of": null,
+"description": "Midnight Club 3 DUB Edition Remix xbox cassics",
+"topics": [
+"android",
+"recompiled-games",
+"xbox"
+]
+},
+"moattic/dutyfree2000": {
+"id": 1492963407,
+"full_name": "MoAttic/DutyFree2000",
+"fork_of": null,
+"description": "[UNSTABLE] TimeSplitters (2000) for the PlayStation 2, restored, modernized, and upscaled targeting Windows, Linux, and Android. Built from the decompilation.",
+"topics": [
+"c",
+"game-preservation",
+"native-port",
+"playstation-2",
+"ps2",
+"recompilation",
+"sdl3",
+"static-recompilation",
+"timesplitters",
+"vulkan"
+]
+},
+"moattic/monkeywars": {
+"id": 1490000845,
+"full_name": "MoAttic/MonkeyWars",
+"fork_of": null,
+"description": "Turok: Rage Wars (1999) for the Nintendo 64, restored, modernized, and upscaled targeting Windows, Linux, and Android. Built from the decompilation.",
+"topics": [
+"c",
+"game-preservation",
+"n64",
+"native-port",
+"nintendo-64",
+"recompilation",
+"sdl3",
+"turok",
+"turok-rage-wars",
+"vulkan"
+]
+},
+"moonshadow898/feeding-frenzy-2-android-edition": {
+"id": 1497203923,
+"full_name": "moonshadow898/Feeding-Frenzy-2-android-edition",
+"fork_of": null,
+"description": "Independent Android port by Moonshadow. Touch controls, widescreen gameplay, customizable layouts & three HUD styles.",
+"topics": []
+},
+"musouslime/severed-chains-android-lavitz-edition": {
+"id": 1423535291,
+"full_name": "MusouSlime/Severed-Chains-Android-Lavitz-Edition",
+"fork_of": "Legend-of-Dragoon-Modding/Severed-Chains",
+"description": "Legend of Dragoon decompiled, reverse engineered, and ported to PC/Mac/Linux/Steam Deck",
+"topics": []
+},
+"netherfiles/revelations2android": {
+"id": 1500448868,
+"full_name": "netherfiles/revelations2android",
+"fork_of": null,
+"description": "Resident Evil Revelations 2 \u2014 jogo completo (todos os epis\u00f3dios e DLCs) recompilado estaticamente do Xbox 360 para Android ARM64 com ReXGlue e Vulkan.",
+"topics": [
+"arm64",
+"recomp",
+"recompilation",
+"residentevil",
+"static",
+"xbox360",
+"revelations-2"
+]
+},
+"nicekaleido/thor_raider_2": {
+"id": 1501898294,
+"full_name": "NiceKaleido/Thor_Raider_2",
+"fork_of": null,
+"description": "",
+"topics": []
+},
+"noxiousgit/sporecreatures-recomp": {
+"id": 1497755413,
+"full_name": "NoxiousGit/SporeCreatures-Recomp",
+"fork_of": null,
+"description": "Native Android ARM64 static recompilation and portable builder for Spore Creatures.",
+"topics": [
+"android",
+"arm64",
+"static-recompilation",
+"armv6",
+"ghidra",
+"llvm",
+"reverse-engineering"
+]
+},
+"olivergrosche/simearth-port": {
+"id": 1502577305,
+"full_name": "olivergrosche/simearth-port",
+"fork_of": null,
+"description": "Unofficial reimplementation of SimEarth (Maxis 1990) for Windows and Android tablets, made for touch. Needs your own copy of the game.",
+"topics": [
+"android",
+"decompilation",
+"game-port",
+"maxis",
+"reverse-engineering",
+"simearth",
+"touch",
+"webassembly",
+"windows"
+]
+},
+"onlyusemefeet/cub-spiele.com": {
+"id": 1454747326,
+"full_name": "ONLYUSEmeFEET/Cub-Spiele.Com",
+"fork_of": null,
+"description": "Cub Spiele.Com \u2014 Cycle-Accurate Sharp SM8521 (Tiger GameCom / Game.Com) Handheld Emulator for Windows, macOS, Android & Web with Competitive Hardcore Mode, Online Leaderboards & Multi-Player High Score Vault",
+"topics": [
+"electron",
+"emulator",
+"gamecom",
+"hardcore-mode",
+"high-scores",
+"nvram",
+"online-leaderboards",
+"retro-gaming",
+"typescript",
+"windows-x64",
+"handheld-emulator",
+"sharp-sm8521",
+"sm8521",
+"stn-lcd",
+"tiger-game-com",
+"android",
+"macos"
+]
+},
+"owallzz/moonsprout": {
+"id": 1472120384,
+"full_name": "owallzz/moonsprout",
+"fork_of": null,
+"description": "Native PC port of Pikmin 2 for Linux, Windows and macOS, built on the projectPiki decomp. Bring your own disc.",
+"topics": [
+"decompilation",
+"gamecube",
+"native-port",
+"pc-port",
+"pikmin"
+]
+},
+"peepums-de/dqm-dwm-recomp": {
+"id": 1502794241,
+"full_name": "peepums-de/dqm-dwm-recomp",
+"fork_of": null,
+"description": "Dragon Warrior Monsters (GBC) recompiled to run natively on Android and Windows, with HD Enhanced and HD-2D displays. Bring your own ROM.",
+"topics": [
+"android",
+"dragon-quest-monsters",
+"dragon-warrior-monsters",
+"game-boy-color",
+"hd-2d",
+"recompilation"
+]
+},
+"petexy/golden-fist-launcher": {
+"id": 1405390299,
+"full_name": "Petexy/Golden-Fist-Launcher",
+"fork_of": null,
+"description": "Native port of Tekken Tag Tournament 2 Wii U Edition by static recompilation with the possibility to add new characters and mod the game easily. No files included.",
+"topics": [
+"mod",
+"port",
+"static-recomp",
+"static-recompilation",
+"tekken",
+"tekken-7",
+"tekken-8",
+"tekken7",
+"tekken8",
+"tekkentag"
+]
+},
+"plastiquewind/batmanarkhamasylumrecomp": {
+"id": 1499651605,
+"full_name": "Plastiquewind/BatmanArkhamAsylumRecomp",
+"fork_of": null,
+"description": "Native Android ARM64 port of Batman: Arkham Asylum (Steam PC build): static recompilation, Win32/D3D9 host, DXVK on Turnip. Bring your own game.",
+"topics": []
+},
+"potatorecomp/godhand-ps2recomp": {
+"id": 1497490969,
+"full_name": "PotatoRecomp/GodHand-PS2Recomp",
+"fork_of": null,
+"description": "Experimental Windows x64 recompilation of God Hand (SLUS_215.03) using PS2-ELFRecomp.",
+"topics": []
+},
+"potatorecomp/hctp-ps2recomp": {
+"id": 1497302293,
+"full_name": "PotatoRecomp/HCTP-PS2Recomp",
+"fork_of": null,
+"description": "An unofficial native PC (Windows x64) and Android (ARM64) port of WWE SmackDown! Here Comes the Pain (PS2) via static recompilation.",
+"topics": []
+},
+"prdnid/fs2-android": {
+"id": 1492479696,
+"full_name": "PrdnID/FS2-Android",
+"fork_of": null,
+"description": "Unofficial FIFA Street 2 (Xbox) port for Android, built and tuned on the Pixel 7a (Mali-G710). Vulkan, arm64. Bring your own ISO.",
+"topics": [
+"android",
+"arm-64-linux",
+"fifa-street",
+"game-port",
+"mali",
+"sdl3",
+"static-recompilation",
+"vulkan",
+"xbox"
+]
+},
+"prdnid/nsv3-android": {
+"id": 1502641481,
+"full_name": "PrdnID/NSV3-Android",
+"fork_of": null,
+"description": "Unofficial Android port of NBA Street V3 (Xbox) using static recompilation (XboxXBE-Recomp), Vulkan, and SDL3. Now playable. No game files included; requires your own legitimate disc of the supported region.",
+"topics": [
+"android",
+"game-port",
+"nba-street-v3",
+"sdl3",
+"static-recompilation",
+"vulkan",
+"xbox"
+]
+},
+"qilin1066/wiiparty--qilinrecomp": {
+"id": 1490643840,
+"full_name": "Qilin1066/WiiParty--QilinRecomp",
+"fork_of": null,
+"description": "Native port of Wii Party by static recompilation, with a Vulkan renderer and support for the North American release.",
+"topics": []
+},
+"rakuensoftware/vagrant": {
+"id": 1444010803,
+"full_name": "RakuenSoftware/vagrant",
+"fork_of": null,
+"description": "",
+"topics": []
+},
+"rcerrejon/swordandpoker2recomp": {
+"id": 1501789157,
+"full_name": "rcerrejon/SwordAndPoker2Recomp",
+"fork_of": null,
+"description": "SwordAndPoker2Recomp",
+"topics": []
+},
+"re4leonmeow/divamixplus": {
+"id": 1504797256,
+"full_name": "RE4LeonMeow/DivaMixPlus",
+"fork_of": null,
+"description": "Hatsune Miku Project Diva Mega39/Mega Mix on Android with tons of features.",
+"topics": []
+},
+"robotdevl1/cab603": {
+"id": 1491198453,
+"full_name": "robotdevl1/Cab603",
+"fork_of": null,
+"description": "Native PC port of Sega's Model 3 racers: Daytona USA 2: Power Edition and Scud Race Plus. The PowerPC code is recompiled on your machine from your own ROMs; Vulkan renderer, true widescreen up to 32:9, LAN linked play. Clean-room, MIT. Linux, Windows, Android.",
+"topics": [
+"arcade",
+"cpp",
+"daytona-usa",
+"emulation",
+"game-port",
+"powerpc",
+"recompiler",
+"sdl3",
+"sega-model3",
+"vulkan",
+"widescreen",
+"scud-race"
+]
+},
+"rockman1216-svg/megamanac-xboxrecomp": {
+"id": 1502555177,
+"full_name": "rockman1216-svg/MegamanAC-XboxRecomp",
+"fork_of": null,
+"description": "This is a recompilation of Mega Man Anniversary Collection from the Xbox",
+"topics": []
+},
+"saschb2b/open-work-work": {
+"id": 1479654753,
+"full_name": "saschb2b/open-work-work",
+"fork_of": null,
+"description": "Open-source reimplementation of the Warcraft III engine in C. Plays Reign of Chaos and The Frozen Throne (campaigns, skirmish, LAN) from your own copy of the game on Linux, Windows, Android, the Steam Deck and other handhelds.",
+"topics": [
+"c",
+"game-engine",
+"linux",
+"opengl",
+"reimplementation",
+"sdl2",
+"steam-deck",
+"warcraft3"
+]
+},
+"si-klyde/nostalre-launcher": {
+"id": 1432112787,
+"full_name": "si-klyde/nostalre-launcher",
+"fork_of": null,
+"description": "nostalRE for PC and Android: rAthena servers, the Android app and the scripts that package them for offline play",
+"topics": [
+"android",
+"kotlin",
+"offline",
+"ragnarok-online",
+"rathena"
+]
+},
+"sirtobygirl/chronicle-dual-screen": {
+"id": 1449070245,
+"full_name": "SirTobyGirl/Chronicle-Dual-Screen",
+"fork_of": "TheMoonPeople/Chronicle",
+"description": "AYN Thor dual-screen mod for Chronicle (Dark Cloud port by TheMoonPeople): a live, touch-driven item page on the lower screen",
+"topics": []
+},
+"sirtobygirl/chronicle2-dual-screen": {
+"id": 1498512121,
+"full_name": "SirTobyGirl/Chronicle2-Dual-Screen",
+"fork_of": null,
+"description": "AYN Thor dual-screen Android port of ChronicleTwo (fork of TheMoonPeople/ChronicleTwo)",
+"topics": [
+"android",
+"ayn-thor",
+"dark-cloud-2",
+"dual-screen"
+]
+},
+"solessfir/gothiclauncher": {
+"id": 1358899395,
+"full_name": "Solessfir/GothicLauncher",
+"fork_of": "Try/OpenGothic",
+"description": "Reimplementation of Gothic for Android.",
+"topics": [
+"android",
+"gothic",
+"gothic1",
+"gothic2",
+"archolos"
+]
+},
+"somecomputerguy/paintsplash": {
+"id": 1496633987,
+"full_name": "SomeComputerGuy/paintsplash",
+"fork_of": null,
+"description": "Work-in-progress Android port of Paper Mario: Color Splash for dual-screen handhelds (static recompilation). No game files included.",
+"topics": []
+},
+"somefosterkid/nitro-native": {
+"id": 1454893057,
+"full_name": "somefosterkid/Nitro-Native",
+"fork_of": null,
+"description": "Decompiled Nintendo DS games rebuilt as native apps. Bring your own ROM.",
+"topics": []
+},
+"stedmana/lanternborne": {
+"id": 1475943580,
+"full_name": "stedmana/Lanternborne",
+"fork_of": "ducvd89/Bloodborne-Android",
+"description": "Bloodborne on Android, tuned for the AYN Thor: a fork of Bloodborne-Android with Lantern Engine work",
+"topics": []
+},
+"steinpdh/ocarina-native": {
+"id": 1499992066,
+"full_name": "steinpdh/ocarina-native",
+"fork_of": null,
+"description": "The Legend of Zelda: Ocarina of Time for Nintendo Switch 2, running natively on Android handhelds from your own copy of the game",
+"topics": []
+},
+"sxdot/gt4-specii-revisited": {
+"id": 1495381890,
+"full_name": "sxdot/GT4-SpecII-Revisited",
+"fork_of": null,
+"description": "Gran Turismo 4 Spec II support built on GT4 Revisited.",
+"topics": []
+},
+"takeshi998/srb2k-android": {
+"id": 1389747361,
+"full_name": "Takeshi998/SRB2K-Android",
+"fork_of": "Ayaanyx7/SRB2K-Android",
+"description": "SRB2 Kart Public",
+"topics": []
+},
+"team-hippodrome/diaulos": {
+"id": 1474675860,
+"full_name": "team-hippodrome/diaulos",
+"fork_of": null,
+"description": "PC port of an of the Sequel of a 3D Monster Battling Simulator, with transfer pak support and enhancements.",
+"topics": []
+},
+"thebabyhippo303/beyblade-vforce-gamecube-recomp": {
+"id": 1501446779,
+"full_name": "thebabyhippo303/BeyBlade-VForce-GameCube-Recomp",
+"fork_of": null,
+"description": "BeyBlade VForce: Super Tournament Battle | GameCube Recomp",
+"topics": []
+},
+"thebabyhippo303/sagas-bk-bk2-recomp-rebuilt-on-the-new-dev-stack-to-feed-the-other-ports-made-with-it-": {
+"id": 1503165480,
+"full_name": "thebabyhippo303/SAGAS-BK-BK2-RECOMP-Rebuilt-on-the-new-Dev-Stack-to-feed-the-other-ports-made-with-it-",
+"fork_of": null,
+"description": "Linux, Windows, Android. Template for others",
+"topics": []
+},
+"theplayer14/project-eleven-recomp": {
+"id": 1297851868,
+"full_name": "ThePlayer14/project-eleven-recomp",
+"fork_of": null,
+"description": "11eyes CrossOver PC recompilation using ReXGlue",
+"topics": [
+"eleveneyes",
+"recomp",
+"rexglue-recomp",
+"xbox360-recomp"
+]
+},
+"theurbanninja1993-sketch/army-men-sarges-heroes-recomp": {
+"id": 1435952975,
+"full_name": "theurbanninja1993-sketch/army-men-sarges-heroes-recomp",
+"fork_of": null,
+"description": "Unofficial Dreamcast Army Men: Sarge's Heroes native Linux port. Modern controls, mouse camera, and widescreen. Windows version coming soon.",
+"topics": []
+},
+"thewwworm/cursedlands": {
+"id": 1399579523,
+"full_name": "TheWWWorm/CursedLands",
+"fork_of": null,
+"description": "UE5 engine for Evil Islands/\u041f\u0440\u043e\u043a\u043b\u044f\u0442\u044b\u0435 \u0417\u0435\u043c\u043b\u0438",
+"topics": [
+"reverse-engineering",
+"evilislands",
+"evil-islands"
+]
+},
+"thewwworm/demiurges": {
+"id": 1412173421,
+"full_name": "TheWWWorm/Demiurges",
+"fork_of": null,
+"description": "Godot engine for Etherlords/\u0414\u0435\u043c\u0438\u0443\u0440\u0433\u0438 1-2",
+"topics": [
+"etherlords"
+]
+},
+"thomasgroch/alexkiddrecomp": {
+"id": 1502549344,
+"full_name": "thomasgroch/AlexKiddRecomp",
+"fork_of": "CowKillers/alex-kidd-in-miracle-world-dx-nx2android",
+"description": "Alex Kidd Recomp por Thomas Dev. Port Linux com Vulkan, controles e RecompLauncher, baseado no trabalho de CowKillers.",
+"topics": []
+},
+"timboat/demons-souls-recomp": {
+"id": 1440988244,
+"full_name": "timboat/demons-souls-recomp",
+"fork_of": null,
+"description": "Native Windows port of Demon's Souls (PS3, BLUS-30443) via ps3recomp static recompilation. Bring your own disc image; no game files included.",
+"topics": [
+"demons-souls",
+"pc-port",
+"ps3",
+"ps3recomp",
+"recompilation"
+]
+},
+"tokeneffortports/pacificrecompiled": {
+"id": 1499672755,
+"full_name": "tokeneffortports/PacificRecompiled",
+"fork_of": null,
+"description": "Pacific Rim: The Video Game (Xbox 360) running natively on Windows, Linux / Steam Deck and Android through static recompilation, with a native Vulkan renderer. No game files included.",
+"topics": []
+},
+"trygentic/damnationx": {
+"id": 1410603031,
+"full_name": "trygentic/damnationx",
+"fork_of": null,
+"description": "Release builds of DamnationX, a DevilutionX-based Diablo port with HD art, online lobby and Diablo II sound packs",
+"topics": []
+},
+"twinportgames/twinport-sisyphus": {
+"id": 1504128508,
+"full_name": "twinportgames/twinport-sisyphus",
+"fork_of": null,
+"description": "PuzzleScript player for gamepad handhelds, with a notebook on the second screen of dual-screen devices",
+"topics": [
+"android",
+"puzzlescript",
+"retroid-pocket"
+]
+},
+"twinportgames/twinport-voidstranger": {
+"id": 1504133738,
+"full_name": "twinportgames/twinport-voidstranger",
+"fork_of": null,
+"description": "Plays Void Stranger from your own Steam copy on Android handhelds, with a companion screen on dual-screen devices",
+"topics": [
+"android",
+"gamemaker",
+"retroid-pocket"
+]
+},
+"typingturtle/red_three": {
+"id": 1465998391,
+"full_name": "TypingTurtle/red_three",
+"fork_of": "gminustwo/red_two",
+"description": "Static Recomp for Rebel Strike",
+"topics": []
+},
+"ultraharbor12-bit/project-recode": {
+"id": 1498541412,
+"full_name": "UltraHarbor12-bit/Project-ReCode",
+"fork_of": null,
+"description": "Digimon World Re:Digitize Decode (Native Static Recompilation Port)",
+"topics": []
+},
+"unknuwprojects/battlerealms-zen-port-android": {
+"id": 1492122862,
+"full_name": "UnknuwProjects/BattleRealms-Zen-Port-Android",
+"fork_of": null,
+"description": "Battle Realms: Zen Edition for Android",
+"topics": []
+},
+"unknuwprojects/speedkings-port-android": {
+"id": 1505251361,
+"full_name": "UnknuwProjects/SpeedKings-Port-Android",
+"fork_of": null,
+"description": "Unofficial Android port of Speed Kings (original Xbox), statically recompiled to ARM64. Full Bahasa Indonesia, touch controls, gyro, gamepad.",
+"topics": [
+"android",
+"static-recompilation",
+"xbox",
+"speed-kings"
+]
+},
+"vpinball/vpinball": {
+"id": 65589448,
+"full_name": "vpinball/vpinball",
+"fork_of": null,
+"description": "Visual Pinball - An open source pinball table editor and simulator.",
+"topics": [
+"pinball",
+"pinball-simulation",
+"visualpinball"
+]
+},
+"wbalmung/rugrats-search-for-reptar-recomp": {
+"id": 1450871364,
+"full_name": "wbalmung/Rugrats-Search-for-Reptar-Recomp",
+"fork_of": null,
+"description": "A native PC port of Rugrats: Search for Reptar for the PS1.",
+"topics": []
+},
+"wndwsqrrl/tigerwoods05-recomp": {
+"id": 1478346425,
+"full_name": "Wndwsqrrl/TigerWoods05-recomp",
+"fork_of": null,
+"description": "Native Windows, Linux and Android port of Tiger Woods PGA TOUR 2005 (Original Xbox) via static recompilation. Bring your own copy.",
+"topics": []
+},
+"wootbeer/endorfundecomp": {
+"id": 1496990468,
+"full_name": "wootbeer/endorfundecomp",
+"fork_of": null,
+"description": "Endorfun Decomp and Port",
+"topics": []
+},
+"wootbeer/gvrecomp": {
+"id": 1476711147,
+"full_name": "wootbeer/gvrecomp",
+"fork_of": null,
+"description": "GunValkyrie Recomp and Port",
+"topics": []
+},
+"wootbeer/maddashrecomp": {
+"id": 1464793053,
+"full_name": "wootbeer/maddashrecomp",
+"fork_of": null,
+"description": "Mad Dash Racing Xbox Recomp PC and Android Port",
+"topics": []
+},
+"wootbeer/paxdino": {
+"id": 1414674062,
+"full_name": "wootbeer/PaxDino",
+"fork_of": null,
+"description": "Turok: Rage Wars Recomp and Modern PC / Android Port",
+"topics": []
+},
+"wyattabuntjer/ayn-thor-wow-launcher": {
+"id": 1410644759,
+"full_name": "wyattabuntjer/AYN-Thor-WoW-Launcher",
+"fork_of": null,
+"description": "Play any flavor of World of Warcraft on your AYN Thor!",
+"topics": []
+},
+"xhyn-ph/project-raccoon": {
+"id": 1487842698,
+"full_name": "XHYN-PH/project-raccoon",
+"fork_of": "Snap888/resident-evil-2-android",
+"description": "Resident Evil 2 (Project Raccoon) \u2014 Native Android ARM64 recompilation runtime with switchable DXVK 1.9.2/2.6.9-gplall, ADPF & AOT-first support",
+"topics": []
+},
+"xhyn-ph/tlou-ae": {
+"id": 1449267226,
+"full_name": "XHYN-PH/TLOU-AE",
+"fork_of": "erickmendes22/tlou-remastered-android",
+"description": "Native Windows PC port of The Last of Us Remastered (PS4, CUSA00552). Runs the game\u2019s own x86-64 code on a custom runtime, with PS4 system libraries reimplemented and a Vulkan renderer based on shadPS4. Includes a launcher. No game files included: you need your own copy.",
+"topics": []
+},
+"yeticarus/zelda3-android": {
+"id": 729560143,
+"full_name": "yeticarus/zelda3-android",
+"fork_of": "Waterdish/zelda3-android",
+"description": "A port of Zelda3 to Android, with touchscreen support",
+"topics": []
+},
+"zeebxteam/zeebx-emu": {
+"id": 1361393542,
+"full_name": "ZeebxTeam/zeebx-emu",
+"fork_of": null,
+"description": "The Definitive Zeebo Emulator",
+"topics": [
+"emulation",
+"emulator",
+"zeebo",
+"aee",
+"brew"
+]
+},
+"zenit2893-cmyk/call-of-duty-3-pc-editon": {
+"id": 1388205164,
+"full_name": "zenit2893-cmyk/Call-of-Duty-3-PC-Editon",
+"fork_of": null,
+"description": "Unofficial native Windows PC port of Call of Duty 3 (Xbox 360) via static recompilation. Bring your own game. EN \u00b7 RU \u00b7 UK.",
+"topics": [
+"pc-port",
+"powershell",
+"rexglue",
+"static-recompilation",
+"xbox-360"
+]
+},
+"zuancrisp/eden-emulator": {
+"id": 1439583273,
+"full_name": "ZuanCrisp/Eden-Emulator",
+"fork_of": null,
+"description": "The Eden Nintendo Switch 1 Emulator",
+"topics": []
 }
 }

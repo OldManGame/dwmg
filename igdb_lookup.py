@@ -21,7 +21,9 @@ QUEUE_PATH = ROOT / "data" / "igdb_queue.json"
 SECONDS_BETWEEN_REQUESTS = 0.3
 CANDIDATE_LIMIT = 10
 SHOWN_CANDIDATES = 6
-QUEUE_ORDER = ["review", "none", "auto", "decided"]
+WRONG_COVERS = {"1277354501"}  # Pokémon Emerald: Recompa supplies a ROM hack's cover
+IGDB_IMAGE = re.compile(r"images\.igdb\.com/.*/([A-Za-z0-9_-]+)\.\w+$")
+QUEUE_ORDER = ["check", "review", "none", "auto", "decided"]
 ALLOWED_GAME_TYPES = {0, 8, 9, 10, 11}  # main game, remake, remaster, expanded game, port
 SEARCH_FIELDS = "name,slug,game_type,first_release_date,version_parent,platforms.name,cover.image_id"
 PARENTHESES = re.compile(r"\s*[\(\[][^)\]]*[\)\]]")
@@ -51,9 +53,9 @@ def get_token():
     return client_id, json.load(urllib.request.urlopen(request, timeout=30))["access_token"]
 
 
-def igdb_request(client_id, token, body):
+def igdb_request(client_id, token, body, endpoint="games"):
     request = urllib.request.Request(
-        "https://api.igdb.com/v4/games", data=body.encode(), method="POST",
+        "https://api.igdb.com/v4/" + endpoint, data=body.encode(), method="POST",
         headers={"Client-ID": client_id, "Authorization": "Bearer " + token, "Accept": "application/json"})
     for attempt in range(4):
         try:
@@ -113,17 +115,37 @@ def load_json(path, default):
     return json.loads(path.read_text(encoding="utf-8")) if path.exists() else default
 
 
-def versions_needing_lookup(web_data, previous_matches):
-    """Versions with no IGDB art, plus those whose IGDB art already came from an earlier match (so reruns keep them)."""
-    return [version for version in web_data["gameVersions"]
-            if "images.igdb.com" not in version.get("art", "") or version["id"] in previous_matches]
+def current_image(version):
+    match = IGDB_IMAGE.search(version.get("art", ""))
+    return match.group(1) if match else None
+
+
+def versions_to_check(web_data):
+    """Ids whose IGDB cover needs a human look: another platform of the same game shows the same cover, or it is known to be wrong."""
+    flagged = set(WRONG_COVERS)
+    for umbrella in web_data["umbrellas"]:
+        versions = [web_data["gameVersions"][index] for index in umbrella["versions"]]
+        images = [current_image(version) for version in versions]
+        flagged |= {version["id"] for version, image in zip(versions, images) if image and images.count(image) > 1}
+    return flagged
+
+
+def versions_needing_lookup(web_data, previous_matches, decisions, to_check):
+    """Versions with no IGDB art, plus those already matched (so reruns keep them), decided by hand, or needing a check."""
+    kept = set(previous_matches) | set(decisions) | to_check
+    return [version for version in web_data["gameVersions"] if not current_image(version) or version["id"] in kept]
+
+
+def cover_cache_key(image_id):
+    return "cover:" + image_id
 
 
 def main():
     web_data = load_web_data()
-    versions = versions_needing_lookup(web_data, load_json(MATCHES_PATH, {}))
     cache = load_json(CACHE_PATH, {})
     decisions = load_json(DECISIONS_PATH, {})
+    to_check = versions_to_check(web_data)
+    versions = versions_needing_lookup(web_data, load_json(MATCHES_PATH, {}), decisions, to_check)
     queries = sorted({search_query(version["title"]) for version in versions if search_query(version["title"])})
     pending = [query for query in queries if query not in cache]
     print("versions to look up:", len(versions), "| distinct queries:", len(queries), "| to fetch:", len(pending))
@@ -154,13 +176,29 @@ def main():
         save_cache()
         print("fetched decided games:", len(pending_decisions))
 
+    pending_covers = sorted({current_image(version) for version in versions if version["id"] in to_check and current_image(version)
+                             and cover_cache_key(current_image(version)) not in cache})
+    if pending_covers:
+        client_id, token = get_token()
+        for image_id in pending_covers:
+            found = igdb_request(client_id, token, f'fields {SEARCH_FIELDS}; where cover.image_id = "{image_id}"; limit 1;')
+            cache[cover_cache_key(image_id)] = [slim_candidate(game) for game in found]
+            time.sleep(SECONDS_BETWEEN_REQUESTS)
+        save_cache()
+        print("fetched games behind current covers:", len(pending_covers))
+
     matches, queue = {}, []
-    counts = {"auto": 0, "decided": 0, "review": 0, "none": 0}
+    counts = {"check": 0, "auto": 0, "decided": 0, "review": 0, "none": 0}
     repos_by_version = {version["id"]: version["repos"] for version in web_data["gameVersions"]}
     for version in versions:
         candidates = cache.get(search_query(version["title"]), [])
         status, chosen, shown = choose_match(version["title"], candidates)
         problem = None
+        image_id = current_image(version)
+        needs_check = version["id"] in to_check and version["id"] not in decisions
+        if needs_check:
+            current = cache.get(cover_cache_key(image_id), []) if image_id else []
+            shown = current + [candidate for candidate in shown if candidate not in current]
         if version["id"] in decisions:
             decision = decisions[version["id"]]
             chosen = find_decided(decision, candidates, cache) if decision is not None else None
@@ -171,12 +209,16 @@ def main():
                 problem, chosen, status = f"IGDB game {decision} has no cover", None, "none"
             if chosen and chosen not in shown:
                 shown = [chosen] + shown
-        counts[status] += 1
         if status in ("auto", "decided"):
             matches[version["id"]] = {"title": version["title"], "igdb_id": chosen["id"], "name": chosen["name"],
                                       "image_id": chosen["image_id"], "status": status}
+        elif version["id"] in decisions and decisions[version["id"]] is None:
+            matches[version["id"]] = {"title": version["title"], "image_id": None, "status": "decided"}
+        if needs_check:
+            status = "check"
+        counts[status] += 1
         queue.append({"id": version["id"], "title": version["title"], "platform": version["platform"], "repos": repos_by_version[version["id"]],
-                      "status": status, "chosen": chosen["id"] if chosen else None, "problem": problem, "candidates": shown})
+                      "status": status, "chosen": chosen["id"] if chosen else None, "problem": problem, "current": image_id, "candidates": shown})
     MATCHES_PATH.write_text(json.dumps(matches, ensure_ascii=False, indent=1, sort_keys=True), encoding="utf-8")
     queue.sort(key=lambda item: (QUEUE_ORDER.index(item["status"]), item["title"].lower()))
     QUEUE_PATH.write_text(json.dumps(queue, ensure_ascii=False), encoding="utf-8")

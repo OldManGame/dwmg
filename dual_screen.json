@@ -1,0 +1,111 @@
+{
+ "tools": [
+  "ajhockey88/ajhockey88.github.io", "ajhockey88/thordirstat", "alpha-minus/game-twin", "azijnwater/voimathor", "baggio94/sleepmanager",
+  "boxxy-emu/boxxy", "brianjr03/command-panel", "chimeragaming/pixelnavigator", "chinw3/thorsport", "denissteinhorst/thor-back-button-hero",
+  "dimitriuz/zedex", "dylosama/thorreader", "esko997/thortracker", "fabianzettl/armadalive", "hiramrg/delphis", "igawa6/eden-duo-companions",
+  "intercontinentalmassacre/gameplay", "itsretropup/flycast", "jestylabs/jesty-thor-fix", "joecorrell/dualscreen-launcher",
+  "jonjon2005/thor-speedrunsplits", "lidor30/pokedaisy", "magiobus/thortranslate", "mkaflowski/multishot", "nerf-herder-29/walkthor",
+  "pokemmocompanion/pokemmo-companion", "rexmont/pixel-guide-android", "somecomputerguy/cia3dsnds-android", "srbenjamin1/squareds", "stormpanda/better-dual-screen-assistant",
+  "stormpanda/megingiard", "thor-wayfinder/thor-wayfinder", "tsutsen/bluejay", "xade93/thornote"
+ ],
+ "ports": [
+  {"repo": "am2r-android/am2r-autopatcher-android", "title": "AM2R: Another Metroid 2 Remake", "platform": "pc"},
+  {"repo": "chadalak1/ffx-dual", "title": "Final Fantasy X", "platform": "pc"},
+  {"repo": "dizax-git/shipwright-android-dual-screen-bleeding-edge", "title": "The Legend of Zelda: Ocarina of Time", "platform": "n64"},
+  {"repo": "doctor-utsugi/smz3-universe", "title": "Super Metroid and A Link to the Past Crossover (SMZ3)", "platform": "snes"},
+  {"repo": "emerytech/bloodborne-android", "title": "Bloodborne", "platform": "ps4"},
+  {"repo": "erpiopio/legacy-of-goku-ii-android", "title": "Dragon Ball Z: The Legacy of Goku II", "platform": "gba"},
+  {"repo": "harmssi/thor-aok", "title": "Age of Empires II: The Age of Kings", "platform": "pc"},
+  {"repo": "harmssi/thor-d3", "title": "Diablo 3 Eternal Collection", "platform": "switch"},
+  {"repo": "harmssi/thor-heroes3", "title": "Heroes of Might and Magic III", "platform": "pc"},
+  {"repo": "harmssi/thor-kknd2", "title": "KKND2: Krossfire", "platform": "pc"},
+  {"repo": "plus-cloud/omorids", "title": "OMORI", "platform": "pc"},
+  {"repo": "retro-recomp/n.o.v.a.-hd-reborn", "title": "N.O.V.A. HD", "platform": "mobile"},
+  {"repo": "rom-hackz/generals-zero-hour-ayn-thor", "title": "Command & Conquer: Generals - Zero Hour", "platform": "pc"},
+  {"repo": "silasmayes/pokeplatinum-thor", "title": "Pokémon Platinum", "platform": "nds"},
+  {"repo": "simonbrtrnd/augustus-thor", "title": "Caesar III", "platform": "pc"},
+  {"repo": "sirtobygirl/chronicle-dual-screen", "title": "Dark Cloud", "platform": "ps2"},
+  {"repo": "sirtobygirl/chronicle2-dual-screen", "title": "Dark Cloud 2", "platform": "ps2"},
+  {"repo": "somecomputerguy/paintsplash", "title": "Paper Mario: Color Splash", "platform": "wiiu"},
+  {"repo": "wyattabuntjer/ayn-thor-wow-launcher", "title": "World of Warcraft Forever", "platform": "pc"},
+  {"repo": "yakalmighty/might-and-magic-7-duo", "title": "Might and Magic VII: For Blood and Honor", "platform": "pc"}
+ ],
+ "options": [
+  {"repo": "elliott-groves/peanuts-native", "kind": "port", "platform": "switch", "games": {"Super Smash Bros. Ultimate": ""}},
+  {"repo": "erpiopio/buusfury-thor", "kind": "port", "platform": "gba", "games": {
+   "Dragon Ball Z: The Legacy of Goku": "", "Dragon Ball Z: The Legacy of Goku II": "", "Dragon Ball Z: Buu's Fury": ""}},
+  {"repo": "harmssi/thor-conquer", "kind": "port", "platform": "pc", "games": {"Command & Conquer: Red Alert": "Touch command deck"}},
+  {"repo": "harmssi/thor-conquer", "kind": "port", "platform": "dos", "games": {"Command & Conquer: Tiberian Dawn": "Touch command deck"}},
+  {"repo": "maddex712/wiids", "kind": "port", "platform": "wii", "games": {
+   "Mario Kart Wii": "Overhead course map, standings, held items and timer",
+   "New Super Mario Bros. Wii": "Course progress, Star Coins, score, stored item and world route",
+   "Super Mario Galaxy": "Counters, 3D planet view and flat map",
+   "Super Smash Bros. Brawl": "Match information and battle records",
+   "Animal Crossing: City Folk": "Wii Remote trackpad, town map and pockets"}},
+  {"repo": "maddex712/wiids", "kind": "port", "platform": "gc", "games": {
+   "Super Mario Sunshine": "Area map, postcard, episode Shines and counters",
+   "Mario Kart: Double Dash!!": "Course maps, live position, standings and timers",
+   "Pokémon XD: Gale of Darkness": "Field and battle menus, party and items",
+   "Pokémon Colosseum": "Area map, battle status, commands, party and items"}},
+
+  {"repo": "joecorrell/eden-ds", "app": "Eden DS", "kind": "emulator", "platform": "switch", "games": {
+   "The Legend of Zelda: Breath of the Wild": "Inventory, map, quests, equipment and runes",
+   "Mario Kart 8 Deluxe": "Standings, track map, item slots and coins"}},
+  {"repo": "iosue-iulianus/retro-ds", "app": "RetroDS", "kind": "emulator", "platform": "snes", "games": {
+   "The Legend of Zelda: A Link to the Past": "World map with pins, dungeon maps and item menu",
+   "Super Metroid": "Area map and equipment page", "Super Mario World": "", "Super Mario World 2: Yoshi's Island": "", "Final Fantasy VI": ""}},
+  {"repo": "iosue-iulianus/retro-ds", "app": "RetroDS", "kind": "emulator", "platform": "ps1", "games": {
+   "Castlevania: Symphony of the Night": "Castle map and the game's own menu"}},
+  {"repo": "iosue-iulianus/hakux-ds", "app": "RetroDX", "kind": "emulator", "platform": "xbox", "games": {
+   "ESPN NFL 2K5": "Live playbook and pre-snap controls"}},
+  {"repo": "mesho3d/re2ds", "app": "RE2DS", "kind": "emulator", "platform": "gc", "games": {"Resident Evil 2": "Live map and inventory"}},
+
+  {"repo": "andreyvelsk/skyrimwebmonitor", "kind": "companion", "platform": "pc", "games": {"The Elder Scrolls V: Skyrim": ""}},
+  {"repo": "averageconsumer/kanto-gear", "kind": "companion", "platform": "gb", "games": {"Pokémon Red": "", "Pokémon Blue": "", "Pokémon Yellow": ""}},
+  {"repo": "averageconsumer/kanto-gear", "kind": "companion", "platform": "gbc", "games": {"Pokémon Gold": "", "Pokémon Silver": "", "Pokémon Crystal": ""}},
+  {"repo": "averageconsumer/kanto-gear", "kind": "companion", "platform": "gba", "games": {
+   "Pokémon Ruby": "", "Pokémon Sapphire": "", "Pokémon Emerald": "", "Pokémon FireRed": "", "Pokémon LeafGreen": ""}},
+  {"repo": "brianjr03/grandtheftcompanion", "kind": "companion", "platform": "pc", "games": {"Grand Theft Auto IV": "", "Grand Theft Auto V": ""}},
+  {"repo": "cybranfox/ffxii-thor-companion", "kind": "companion", "platform": "pc", "games": {"Final Fantasy XII: The Zodiac Age": ""}},
+  {"repo": "edjones01/fnvds", "kind": "companion", "platform": "pc", "games": {"Fallout: New Vegas": ""}},
+  {"repo": "exojosh/aynthorsecondscreen", "kind": "companion", "platform": "pc", "games": {"Minecraft": ""}},
+  {"repo": "gamersmood/sa-companion", "kind": "companion", "platform": "mobile", "games": {"Grand Theft Auto: San Andreas": ""}},
+  {"repo": "harmssi/thor-ffix", "kind": "companion", "platform": "pc", "games": {"Final Fantasy IX": ""}},
+  {"repo": "harmssi/thor-pipboy", "kind": "companion", "platform": "pc", "games": {"Fallout 4": ""}},
+  {"repo": "hung-eggie-do-covergo/stardew-thor-dual-screen", "kind": "companion", "platform": "pc", "games": {"Stardew Valley": ""}},
+  {"repo": "joecorrell/ayn-thor-dualscreen-mods", "kind": "companion", "platform": "pc", "games": {"Stardew Valley": ""}},
+  {"repo": "kalenjohnson/chrono-duo", "kind": "companion", "platform": "mobile", "games": {"Chrono Trigger": ""}},
+  {"repo": "pazukishin/pokeemeraldthorcompanion", "kind": "companion", "platform": "gba", "games": {"Pokémon Emerald": ""}},
+  {"repo": "phyrophyro/thor-xiv-companion", "kind": "companion", "platform": "pc", "games": {"Final Fantasy XIV": ""}},
+  {"repo": "sibiryakovsa/sephiriacompanion", "kind": "companion", "platform": "pc", "games": {"Sephiria": ""}},
+  {"repo": "skifchara/terraria-dualscreen-companion", "kind": "companion", "platform": "mobile", "games": {"Terraria": ""}},
+  {"repo": "space001000/zomboidds", "kind": "companion", "platform": "pc", "games": {"Project Zomboid": ""}},
+  {"repo": "waillio-pers/mhp3thorcompanion", "kind": "companion", "platform": "psp", "games": {"Monster Hunter Portable 3rd": ""}}
+ ],
+ "titles": {
+  "Crash Bandicoot: The Huge Adventure": ["Crash Bandicoot XS"],
+  "Donkey Kong Country 2": ["Donkey Kong Country 2: Diddy Kong's Quest"],
+  "Donkey Kong Country 3": ["Donkey Kong Country 3: Dixie Kong's Double Trouble!"],
+  "Fire Emblem: Fuuin no Tsurugi": ["Fire Emblem: The Binding Blade"],
+  "Oracle of Ages": ["The Legend of Zelda: Oracle of Ages"],
+  "Oracle of Seasons & Ages": ["The Legend of Zelda: Oracle of Ages", "The Legend of Zelda: Oracle of Seasons"],
+  "Persona": ["Shin Megami Tensei: Persona"],
+  "Phantasy Star IV": ["Phantasy Star IV: The End of the Millennium"],
+  "Pokemon Blue": ["Pokémon Blue"],
+  "Pokemon Crystal": ["Pokémon Crystal"],
+  "Pokemon Emerald": ["Pokémon Emerald"],
+  "Pokemon FireRed": ["Pokémon FireRed"],
+  "Pokemon LeafGreen": ["Pokémon LeafGreen"],
+  "Pokemon Red": ["Pokémon Red"],
+  "Pokémon Brilliant Diamond / Luminescent Platinum": ["Pokémon Brilliant Diamond"],
+  "Pokémon FireRed and LeafGreen": ["Pokémon FireRed", "Pokémon LeafGreen"],
+  "Pokémon Ruby, Sapphire and Emerald": ["Pokémon Ruby", "Pokémon Sapphire", "Pokémon Emerald"],
+  "Pokémon Shining Pearl / Luminescent Platinum": ["Pokémon Shining Pearl"],
+  "SMK": ["Super Mario Kart"],
+  "SMRPG": ["Super Mario RPG: Legend of the Seven Stars"],
+  "The Binding of Isaac: Afterbirth+ and Repentance DLC": ["The Binding of Isaac"],
+  "The Legend of Zelda: A Link to the Past & Four Swords": ["The Legend of Zelda: A Link to the Past"],
+  "The Legend of Zelda: Tears of the Kingdom Purah Pad": ["The Legend of Zelda: Tears of the Kingdom"],
+  "The Minish Cap": ["The Legend of Zelda: The Minish Cap"]
+ }
+}

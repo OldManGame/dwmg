@@ -1,11 +1,35 @@
 const data = window.DWMG;
 const TIER_C_NOTE = "unverified Android claim";
+const OPTION_KINDS = { emulator: "emulator", companion: "companion app" };
 const MAX_PLATFORM_CHIPS = 2;
-const installedRecords = typeof window !== "undefined" && window.DWMG_INSTALLED ? window.DWMG_INSTALLED : null;
+const appBridge = window.DWMGApp || null;
+const packagesBridge = window.DWMGPackages || null;
+const installedIndex = packagesBridge ? DWMGInstalled.buildIndex(data) : null;
+let installedPackagesJson = null;
+let installedRecords = null;
+const ART_SETTINGS_HASH = "art-settings";
+let cachedArt = {};
 let activeView = "search";
+let artStatusNode = null;
 
-function installedRecord(versionId) {
-  return (installedRecords || []).find((record) => record.id === versionId);
+function loadCachedArt() {
+  cachedArt = appBridge ? JSON.parse(appBridge.cachedArt()) : {};
+}
+
+function loadInstalled() {
+  const packagesJson = packagesBridge.list();
+  if (packagesJson === installedPackagesJson) return false;
+  installedPackagesJson = packagesJson;
+  installedRecords = DWMGInstalled.match(installedIndex, JSON.parse(packagesJson));
+  return true;
+}
+
+function recordsFor(versionId) {
+  return (installedRecords || []).filter((record) => record.id === versionId);
+}
+
+function isInstalled(versionId) {
+  return recordsFor(versionId).length > 0;
 }
 
 function installedLabel(records) {
@@ -14,47 +38,106 @@ function installedLabel(records) {
 }
 
 function installedIndexes(entry) {
-  return entry.versionIndexes.filter((index) => installedRecord(data.gameVersions[index].id));
+  return entry.versionIndexes.filter((index) => isInstalled(data.gameVersions[index].id));
 }
 
 function foldText(text) {
   return text.normalize("NFKD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
 }
 
-function buildEntries() {
+const DUAL_SCREEN_KEY = "dwmg.dualScreen";
+
+function includesDualScreen() {
+  return document.getElementById("dualscreen").checked;
+}
+
+function setDualScreen(included) {
+  document.getElementById("dualscreen").checked = included;
+  try {
+    localStorage.setItem(DUAL_SCREEN_KEY, included ? "1" : "");
+  } catch (failure) {
+    // storage unavailable: the choice lasts until the page closes
+  }
+  searchIndex = null;
+  render();
+  if (window.location.hash.slice(1) !== ART_SETTINGS_HASH) renderPanel();
+}
+
+function restoreDualScreen() {
+  try {
+    document.getElementById("dualscreen").checked = Boolean(localStorage.getItem(DUAL_SCREEN_KEY));
+  } catch (failure) {
+    // storage unavailable: stays off
+  }
+}
+
+function hasPort(version) {
+  return version.repos.length > 0;
+}
+
+function isListed(version) {
+  return includesDualScreen() || hasPort(version);
+}
+
+function buildEntries(keepVersion = isListed) {
+  return allEntries()
+    .map((entry) => ({ ...entry, versionIndexes: entry.versionIndexes.filter((index) => keepVersion(data.gameVersions[index])) }))
+    .filter((entry) => entry.versionIndexes.length);
+}
+
+function allEntries() {
   const umbrellaOfVersion = new Map();
   data.umbrellas.forEach((umbrella) => umbrella.versions.forEach((index) => umbrellaOfVersion.set(index, umbrella)));
-  const entries = data.umbrellas.map((umbrella) => ({ id: umbrella.id, title: umbrella.title, art: umbrella.art, umbrella, versionIndexes: umbrella.versions }));
+  const entries = data.umbrellas.map((umbrella) => ({ id: umbrella.id, title: umbrella.title, versionIndexes: umbrella.versions }));
   data.gameVersions.forEach((version, index) => {
-    if (!umbrellaOfVersion.has(index)) entries.push({ id: version.id, title: version.title, art: version.art, umbrella: null, versionIndexes: [index] });
+    if (!umbrellaOfVersion.has(index)) entries.push({ id: version.id, title: version.title, versionIndexes: [index] });
   });
   return entries.sort((first, second) => first.title.localeCompare(second.title));
 }
 
-function versionSearchText(version) {
-  const repoNames = version.repos.map((repo) => data.repos[repo].name);
-  return foldText([version.title, ...repoNames].join(" "));
-}
-
 function isVerified(version) {
-  return version.repos.some((repo) => data.repos[repo].tier !== "C");
+  return (includesDualScreen() && Boolean(version.options)) || version.repos.some((repo) => data.repos[repo].tier !== "C");
 }
 
-function matchingVersionIndexes(entry, query, platform, includeUnverified) {
-  return entry.versionIndexes.filter((index) => {
+let searchIndex = null;
+let suggestContext = null;
+let hiddenIndex = null;
+let lastBestScore = 0;
+
+function visibleEntry(entry, platform, includeUnverified) {
+  const versionIndexes = entry.versionIndexes.filter((index) => {
     const version = data.gameVersions[index];
-    if (!includeUnverified && !isVerified(version)) return false;
-    const entryText = foldText(entry.title);
-    const matchesQuery = !query || versionSearchText(version).includes(query) || entryText.includes(query);
-    return matchesQuery && (!platform || version.platform === platform);
+    return (includeUnverified || isVerified(version)) && (!platform || version.platform === platform);
   });
+  return versionIndexes.length ? { ...entry, versionIndexes } : null;
+}
+
+function indexEntries(entries) {
+  const meta = window.DWMG_IGDB || null;
+  return DWMGSearch.buildIndex(entries, data, meta ? DWMGSearch.extrasFromMeta(entries, data, meta) : {});
+}
+
+function countHiddenGames(query, platform) {
+  if (!hiddenIndex) hiddenIndex = indexEntries(buildEntries((version) => !hasPort(version)));
+  return DWMGSearch.rank(hiddenIndex, query)
+    .filter(({ entry, score }) => score >= DWMGSearch.WEAK_BELOW && visibleEntry(entry, platform, true)).length;
+}
+
+function dualScreenHint(count, noun) {
+  const show = element("button", "chip-button", "Show");
+  show.onclick = () => setDualScreen(true);
+  return [count + " " + noun + (count === 1 ? "" : "s") + " hidden.", show];
 }
 
 function search(query, platform, includeUnverified = true) {
-  const folded = foldText(query.trim());
-  return buildEntries()
-    .map((entry) => ({ ...entry, versionIndexes: matchingVersionIndexes(entry, folded, platform, includeUnverified) }))
-    .filter((entry) => entry.versionIndexes.length > 0);
+  if (!searchIndex) {
+    const entries = buildEntries();
+    searchIndex = indexEntries(entries);
+    suggestContext = DWMGSuggest.buildContext(entries, data, window.DWMG_IGDB || null);
+  }
+  const ranked = DWMGSearch.rank(searchIndex, query);
+  lastBestScore = ranked.length ? ranked[0].score : 0;
+  return ranked.map(({ entry }) => visibleEntry(entry, platform, includeUnverified)).filter(Boolean);
 }
 
 function element(tag, className, text) {
@@ -64,8 +147,26 @@ function element(tag, className, text) {
   return node;
 }
 
-function artUrl(item) {
-  return item.art || null;
+function isIgdbArt(version) {
+  return Boolean(version.art) && version.art.includes("images.igdb.com");
+}
+
+function artUrl(version) {
+  if (!appBridge) return version.art || null;
+  return cachedArt[version.id] || (isIgdbArt(version) ? version.art : null);
+}
+
+function orderVersions(indexes) {
+  const versions = indexes.map((index) => data.gameVersions[index]);
+  return versions.sort((first, second) => isInstalled(second.id) - isInstalled(first.id)
+    || PLATFORM_ORDER.indexOf(first.platform) - PLATFORM_ORDER.indexOf(second.platform));
+}
+
+function missingArtRequests() {
+  return data.gameVersions.filter((version) => isListed(version) && !artUrl(version)).map((version) => {
+    const known = version.art && version.art.includes("cdn2.steamgriddb.com");
+    return { id: version.id, title: version.title, sgdbUrl: known ? version.art : null };
+  });
 }
 
 function tileHue(platform) {
@@ -80,27 +181,26 @@ function renderTile(title, platform) {
   return tile;
 }
 
-function renderArt(entry) {
+function renderArt(version) {
   const art = element("div", "art");
-  const platform = data.gameVersions[entry.versionIndexes[0]].platform;
-  const url = artUrl(entry);
+  const url = artUrl(version);
   if (!url) {
-    art.append(renderTile(entry.title, platform));
+    art.append(renderTile(version.title, version.platform));
     return art;
   }
   const image = element("img");
   image.loading = "lazy";
   image.alt = "";
   image.referrerPolicy = "no-referrer";
-  image.onerror = () => art.replaceChildren(renderTile(entry.title, platform));
+  image.onerror = () => art.replaceChildren(renderTile(version.title, version.platform));
   image.src = url;
   art.append(image);
   return art;
 }
 
-function renderRepo(repoKey, record) {
+function renderRepo(repoKey, records) {
   const repo = data.repos[repoKey];
-  const installedHere = record && record.repo === repo.name;
+  const installedVia = records.filter((record) => record.repo === repo.name).map((record) => record.via);
   const row = element("div", "repo");
   const nameLink = element("a", "repo-name", repo.name);
   nameLink.href = repo.links.GitHub;
@@ -115,9 +215,11 @@ function renderRepo(repoKey, record) {
   }
   if (repo.tier === "C") row.append(element("span", "badge", TIER_C_NOTE));
   if (repo.dead) row.append(element("span", "badge dead", "repo missing"));
-  row.append(element("br"));
+  const showsSecondScreen = includesDualScreen() && "secondScreen" in repo;
+  if (showsSecondScreen) row.append(...secondScreenNodes(repo.secondScreen));
+  if (!showsSecondScreen || !repo.secondScreen) row.append(element("br"));
   Object.entries(repo.links).filter(([label]) => label !== "GitHub").forEach(([label, url]) => {
-    const link = element("a", installedHere && label === record.via ? "installed" : "", label);
+    const link = element("a", installedVia.includes(label) ? "installed" : "", label);
     link.href = url;
     link.target = "_blank";
     link.rel = "noopener";
@@ -126,51 +228,259 @@ function renderRepo(repoKey, record) {
   return row;
 }
 
+function secondScreenNodes(text) {
+  return [element("span", "badge", "dual-screen"), ...(text ? [element("div", "second-screen", "Second screen: " + text)] : [])];
+}
+
+function renderOption(option) {
+  const row = element("div", "repo");
+  const nameLink = element("a", "repo-name", option.repo);
+  nameLink.href = "https://github.com/" + option.repo;
+  nameLink.target = "_blank";
+  nameLink.rel = "noopener";
+  row.append(nameLink, " ");
+  const kind = OPTION_KINDS[option.kind];
+  if (kind) row.append(element("span", "badge", kind));
+  if (option.dead) row.append(element("span", "badge dead", "repo missing"));
+  row.append(...secondScreenNodes(option.screen));
+  if (option.note) row.append(element("div", "second-screen", option.note));
+  if (option.url) {
+    const link = element("a", "", option.app + " game list");
+    link.href = option.url;
+    link.target = "_blank";
+    link.rel = "noopener";
+    row.append(link);
+  }
+  return row;
+}
+
 function renderCard(entry) {
   const card = element("a", "card");
   card.href = "#" + entry.id;
-  card.append(renderArt(entry));
+  const versions = orderVersions(entry.versionIndexes);
+  card.append(renderArt(versions.find(artUrl) || versions[0]));
   const body = element("div", "card-body");
   body.append(element("div", "card-title", entry.title));
-  const versions = entry.versionIndexes.map((index) => data.gameVersions[index]);
-  const platformVersions = (entry.allVersionIndexes || entry.versionIndexes).map((index) => data.gameVersions[index]);
-  const installedPlatforms = new Set(platformVersions.filter((version) => installedRecord(version.id)).map((version) => version.platform));
-  const platforms = [...new Set(platformVersions.map((version) => version.platform))].sort((first, second) => installedPlatforms.has(second) - installedPlatforms.has(first));
-  const shownPlatforms = platforms.length > MAX_PLATFORM_CHIPS ? platforms.slice(0, 1) : platforms;
+  const platformVersions = orderVersions(entry.allVersionIndexes || entry.versionIndexes);
+  const installedPlatforms = new Set(platformVersions.filter((version) => isInstalled(version.id)).map((version) => version.platform));
+  const platforms = [...new Set(platformVersions.map((version) => version.platform))];
+  const shownPlatforms = platforms.length > MAX_PLATFORM_CHIPS ? platforms.slice(0, Math.max(1, installedPlatforms.size)) : platforms;
   shownPlatforms.forEach((platform) => body.append(element("span", installedPlatforms.has(platform) ? "chip installed" : "chip", platform)));
   if (shownPlatforms.length < platforms.length) body.append(element("span", "chip", platforms.length - shownPlatforms.length + " other"));
-  if (entry.umbrella && versions.length > 1) body.append(element("span", "chip", versions.length + " versions"));
-  const installedRecordsShown = versions.map((version) => installedRecord(version.id)).filter(Boolean);
+  const installedRecordsShown = versions.flatMap((version) => recordsFor(version.id));
   if (installedRecordsShown.length) body.append(element("span", "badge installed", installedLabel(installedRecordsShown)));
   if (versions.every((version) => !isVerified(version))) body.append(element("span", "badge", TIER_C_NOTE));
   card.append(body);
   return card;
 }
 
-function renderVersion(index) {
-  const version = data.gameVersions[index];
-  const block = element("div", "version");
-  const record = installedRecord(version.id);
-  block.append(element("span", record ? "chip installed" : "chip", version.platform + (version.guessed ? " (guessed)" : "")));
-  if (record) block.append(element("span", "badge installed", installedLabel([record])));
-  version.repos.forEach((repo) => block.append(renderRepo(repo, record)));
-  return block;
+function renderVersion(version) {
+  const section = element("div", "version");
+  const block = element("div", "version-body");
+  section.append(renderArt(version), block);
+  const records = recordsFor(version.id);
+  block.append(element("span", records.length ? "chip installed" : "chip", version.platform + (version.guessed ? " (guessed)" : "")));
+  if (records.length) block.append(element("span", "badge installed", installedLabel(records)));
+  version.repos.forEach((repo) => block.append(renderRepo(repo, records)));
+  if (includesDualScreen()) (version.options || []).forEach((option) => block.append(renderOption(option)));
+  return section;
+}
+
+function setArtStatus(text) {
+  if (artStatusNode) artStatusNode.textContent = text;
+}
+
+function renderArtSettings(panel) {
+  const close = element("button", "close", "Close");
+  close.onclick = () => { window.location.hash = ""; };
+  const missing = missingArtRequests();
+  const keyInput = element("input");
+  keyInput.type = "password";
+  keyInput.placeholder = appBridge.hasKey() ? "Key saved (type to replace)" : "SteamGridDB API key";
+  keyInput.autocomplete = "off";
+  const saveKey = element("button", "action", "Save key");
+  saveKey.onclick = () => {
+    if (!keyInput.value.trim()) return;
+    appBridge.setKey(keyInput.value.trim());
+    keyInput.value = "";
+    keyInput.placeholder = "Key saved (type to replace)";
+    setArtStatus("Key saved.");
+  };
+  const keyLink = element("a", "", "Get a free key");
+  keyLink.href = "https://www.steamgriddb.com/profile/preferences/api";
+  keyLink.target = "_blank";
+  keyLink.rel = "noopener";
+  artStatusNode = element("div", "art-status", missing.length + " games have no cover.");
+  const fetchButton = element("button", "action", "Fetch missing art");
+  fetchButton.onclick = () => {
+    setArtStatus("Starting...");
+    appBridge.fetchMissing(JSON.stringify(missingArtRequests()));
+  };
+  const cancelButton = element("button", "action", "Cancel");
+  cancelButton.onclick = () => appBridge.cancel();
+  const clearButton = element("button", "action", "Clear fetched art");
+  clearButton.onclick = () => {
+    appBridge.clearArt();
+    loadCachedArt();
+    render();
+    setArtStatus("Fetched art cleared.");
+  };
+  const note = element("p", "art-note", "Covers are downloaded once from SteamGridDB to this device only, using your own key. Without a key, only covers the catalog already points at are downloaded. Art belongs to its artists and owners.");
+  panel.replaceChildren(close, element("h2", "", "Fetch missing art"), note, keyInput, saveKey, keyLink, artStatusNode, fetchButton, cancelButton, clearButton);
 }
 
 function renderPanel() {
   const panel = document.getElementById("panel");
-  const entry = buildEntries().find((candidate) => candidate.id === decodeURIComponent(window.location.hash.slice(1)));
+  artStatusNode = null;
+  if (appBridge && window.location.hash.slice(1) === ART_SETTINGS_HASH) {
+    renderArtSettings(panel);
+    panel.hidden = false;
+    panel.scrollTop = 0;
+    return;
+  }
+  const entry = allEntries().find((candidate) => candidate.id === decodeURIComponent(window.location.hash.slice(1)));
   if (!entry) {
     panel.hidden = true;
     return;
   }
   const close = element("button", "close", "Close");
   close.onclick = () => { window.location.hash = ""; };
-  panel.replaceChildren(close, renderArt(entry), element("h2", "", entry.title));
-  const installedFirst = [...entry.versionIndexes].sort((first, second) => Boolean(installedRecord(data.gameVersions[second].id)) - Boolean(installedRecord(data.gameVersions[first].id)));
-  installedFirst.forEach((index) => panel.append(renderVersion(index)));
+  panel.replaceChildren(close, element("h2", "", entry.title));
+  orderVersions(entry.versionIndexes).filter(isListed).forEach((version) => panel.append(renderVersion(version)));
+  const optionCount = entry.versionIndexes.reduce((total, index) => total + (data.gameVersions[index].options || []).length, 0);
+  if (optionCount && !includesDualScreen()) {
+    const hint = element("div", "dual-hint");
+    hint.append(...dualScreenHint(optionCount, "dual-screen option"));
+    panel.append(hint);
+  }
   panel.hidden = false;
   panel.scrollTop = 0;
+}
+
+const RECENT_KEY = "dwmg.recent";
+const MAX_RECENT = 8;
+const MAX_HERO_CHIPS = 8;
+const MIN_FRANCHISE_GAMES = 3;
+const MAX_INSTALLED_SHOWN = 6;
+
+function loadRecent() {
+  try {
+    return JSON.parse(localStorage.getItem(RECENT_KEY)) || [];
+  } catch (failure) {
+    return [];
+  }
+}
+
+function saveRecent(query) {
+  const text = query.trim();
+  if (!text) return;
+  const recent = [text, ...loadRecent().filter((item) => item.toLowerCase() !== text.toLowerCase())].slice(0, MAX_RECENT);
+  try {
+    localStorage.setItem(RECENT_KEY, JSON.stringify(recent));
+  } catch (failure) {
+    // storage unavailable: recents are optional
+  }
+}
+
+function clearRecent() {
+  try {
+    localStorage.removeItem(RECENT_KEY);
+  } catch (failure) {
+    // storage unavailable
+  }
+}
+
+function franchiseChips() {
+  const meta = window.DWMG_IGDB;
+  if (!meta || !suggestContext) return [];
+  const counts = new Map();
+  suggestContext.linked.forEach(({ games }) => {
+    new Set(games.flatMap((game) => game[5].map((position) => meta.strings[position]))).forEach((name) => counts.set(name, (counts.get(name) || 0) + 1));
+  });
+  const ranked = [...counts].filter(([, count]) => count >= MIN_FRANCHISE_GAMES).sort((first, second) => second[1] - first[1] || first[0].localeCompare(second[0]));
+  const chosen = [];
+  ranked.forEach(([name]) => {
+    const words = new Set(DWMGSearch.normalizedTokens(name));
+    const overlaps = chosen.some((other) => DWMGSearch.normalizedTokens(other).every((word) => words.has(word)));
+    if (!overlaps && chosen.length < MAX_HERO_CHIPS) chosen.push(name);
+  });
+  return chosen;
+}
+
+function platformChips() {
+  const counts = new Map();
+  data.gameVersions.filter(isListed).forEach((version) => counts.set(version.platform, (counts.get(version.platform) || 0) + 1));
+  return [...counts].filter(([code]) => code !== "other").sort((first, second) => second[1] - first[1] || first[0].localeCompare(second[0])).slice(0, MAX_HERO_CHIPS).map(([code]) => code);
+}
+
+function runQuery(text) {
+  const box = document.getElementById("search");
+  box.value = text;
+  render();
+  window.scrollTo(0, 0);
+}
+
+function chipButton(label, onClick, active) {
+  const button = element("button", active ? "chip-button active" : "chip-button", label);
+  button.onclick = onClick;
+  return button;
+}
+
+function heroRow(label, nodes) {
+  const row = element("div", "hero-row");
+  row.append(element("span", "hero-label", label), ...nodes);
+  return row;
+}
+
+function renderHero() {
+  const hero = document.getElementById("hero");
+  const showing = activeView === "search" && !document.getElementById("search").value.trim();
+  hero.hidden = !showing;
+  if (!showing) return;
+  const rows = [];
+  const recent = loadRecent();
+  if (recent.length) {
+    const clear = chipButton("clear", () => { clearRecent(); renderHero(); }, false);
+    rows.push(heroRow("Recent", [...recent.map((text) => chipButton(text, () => runQuery(text), false)), clear]));
+  }
+  const franchises = franchiseChips();
+  if (franchises.length) rows.push(heroRow("Series", franchises.map((name) => chipButton(name, () => runQuery(name), false))));
+  const platformSelect = document.getElementById("platform");
+  rows.push(heroRow("Platform", platformChips().map((code) => chipButton(code, () => { platformSelect.value = platformSelect.value === code ? "" : code; render(); }, platformSelect.value === code))));
+  const installedEntries = installedRecords ? buildEntries().map((entry) => ({ ...entry, versionIndexes: installedIndexes(entry) })).filter((entry) => entry.versionIndexes.length) : [];
+  if (installedEntries.length) {
+    const shelf = element("div", "hero-shelf");
+    shelf.append(...installedEntries.slice(0, MAX_INSTALLED_SHOWN).map(renderCard));
+    rows.push(element("div", "hero-label", "Installed"), shelf);
+  }
+  hero.replaceChildren(...rows);
+}
+
+function describeGame(game) {
+  const details = [game.year, game.platforms.slice(0, 4).join(" / ")].filter(Boolean).join(", ");
+  return game.name + (details ? " (" + details + ")" : "");
+}
+
+function renderSuggestions(suggestion, query, entries, platform, includeUnverified) {
+  const container = document.getElementById("suggestions");
+  const intro = entries.length === 0
+    ? (suggestion.game ? "No port found for " + describeGame(suggestion.game) + "." : "No games match \"" + query.trim() + "\".")
+    : "Closest matches are above; you might also like:";
+  const nodes = [element("div", "suggest-intro", intro)];
+  suggestion.sections.forEach((section) => {
+    const cards = section.entries.map((entry) => visibleEntry(entry, platform, includeUnverified)).filter(Boolean).map(renderCard);
+    if (!cards.length) return;
+    const grid = element("div", "suggest-grid");
+    grid.append(...cards);
+    nodes.push(element("div", "suggest-title", section.title), grid);
+  });
+  const issue = element("a", "suggest-issue", "Not listed? Open an issue");
+  issue.href = "https://github.com/OldManGame/dwmg/issues/new?title=" + encodeURIComponent("Add: " + query.trim());
+  issue.target = "_blank";
+  issue.rel = "noopener";
+  nodes.push(issue);
+  container.replaceChildren(...nodes);
+  container.hidden = false;
 }
 
 function render() {
@@ -182,9 +492,18 @@ function render() {
   if (installedView) entries = entries.map((entry) => ({ ...entry, allVersionIndexes: entry.versionIndexes, versionIndexes: installedIndexes(entry) })).filter((entry) => entry.versionIndexes.length > 0);
   const results = document.getElementById("results");
   results.replaceChildren(...entries.map(renderCard));
-  if (entries.length === 0) results.append(element("div", "empty", installedView ? "No installed games match." : "No games match."));
+  renderHero();
+  const hiddenGames = !installedView && query.trim() && !includesDualScreen() ? countHiddenGames(query, platform) : 0;
+  const hint = document.getElementById("dualHint");
+  hint.hidden = !hiddenGames;
+  hint.replaceChildren(...(hiddenGames ? dualScreenHint(hiddenGames, "dual-screen-only game") : []));
+  const suggestions = document.getElementById("suggestions");
+  suggestions.hidden = true;
+  const wantsSuggestions = !installedView && query.trim() && (entries.length === 0 || lastBestScore < DWMGSearch.WEAK_BELOW);
+  if (wantsSuggestions) renderSuggestions(DWMGSuggest.suggest(suggestContext, query, new Set(entries.map((entry) => entry.id))), query, entries, platform, includeUnverified);
+  else if (entries.length === 0) results.append(element("div", "empty", installedView ? "No installed games match." : "No games match."));
   const versionCount = entries.reduce((total, entry) => total + entry.versionIndexes.length, 0);
-  document.getElementById("count").textContent = versionCount + " of " + data.gameVersions.length + " game-versions";
+  document.getElementById("count").textContent = versionCount + " of " + data.gameVersions.filter(isListed).length;
 }
 
 function showView(view) {
@@ -195,10 +514,20 @@ function showView(view) {
   render();
 }
 
+function updateInstalledCount() {
+  document.getElementById("installedCount").textContent = "(" + new Set(installedRecords.map((record) => record.id)).size + ")";
+}
+
 function setUpTabs() {
-  if (!installedRecords) return;
-  const installedVersionIds = new Set(installedRecords.map((record) => record.id));
-  document.getElementById("installedCount").textContent = "(" + data.gameVersions.filter((version) => installedVersionIds.has(version.id)).length + ")";
+  if (!packagesBridge) return;
+  loadInstalled();
+  updateInstalledCount();
+  window.DWMG_onResume = () => {
+    if (!loadInstalled()) return;
+    updateInstalledCount();
+    render();
+    if (window.location.hash.slice(1) !== ART_SETTINGS_HASH) renderPanel();
+  };
   document.getElementById("tabs").hidden = false;
   document.getElementById("tabSearch").onclick = () => showView("search");
   document.getElementById("tabInstalled").onclick = () => showView("installed");
@@ -210,12 +539,33 @@ function fillPlatforms() {
   platforms.forEach((platform) => select.append(new Option(platform, platform)));
 }
 
+function setUpArtButton() {
+  if (!appBridge) return;
+  const button = document.getElementById("artButton");
+  button.hidden = false;
+  button.onclick = () => { window.location.hash = ART_SETTINGS_HASH; };
+  window.DWMG_onArtProgress = (done, total) => setArtStatus("Fetching " + done + " of " + total + "...");
+  window.DWMG_onArtDone = (summary) => {
+    loadCachedArt();
+    render();
+    setArtStatus(summary);
+  };
+}
+
 if (typeof document !== "undefined") {
+  restoreDualScreen();
+  loadCachedArt();
+  setUpArtButton();
   fillPlatforms();
   setUpTabs();
   document.getElementById("search").addEventListener("input", render);
+  document.getElementById("search").addEventListener("keydown", (event) => { if (event.key === "Enter") saveRecent(event.target.value); });
+  document.addEventListener("click", (event) => {
+    if (event.target.closest("a.card")) saveRecent(document.getElementById("search").value);
+  }, true);
   document.getElementById("platform").addEventListener("change", render);
   document.getElementById("unverified").addEventListener("change", render);
+  document.getElementById("dualscreen").addEventListener("change", (event) => setDualScreen(event.target.checked));
   window.addEventListener("hashchange", renderPanel);
   render();
   renderPanel();

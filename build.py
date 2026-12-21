@@ -10,6 +10,9 @@ import urllib.parse
 from collections import Counter, defaultdict
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).parent))  # -I leaves the script folder off the path
+from dual_screen import all_options, load_curated
+
 sys.stdout.reconfigure(encoding="utf-8")
 
 ROOT = Path(__file__).parent
@@ -21,7 +24,9 @@ def load_json(directory, filename):
 
 
 def load_feeds(data_dir):
+    has_dual_screen = (data_dir / "dual-screen.json").exists()  # the 2026-12-16 snapshot predates it
     return {
+        "dual_screen": load_json(data_dir, "dual-screen.json") if has_dual_screen else {"options": [], "screens": {}},
         "recompa_ports": load_json(data_dir, "recompa.json")["ports"],
         "quiver_apps": load_json(data_dir, "quiver.json"),
         "quiver_projects": {project["id"]: project for project in load_json(data_dir, "qprojects.json")},
@@ -79,7 +84,7 @@ def assign_tiers(claims):
     tiers = {}
     for repo, signals in claims.items():
         confirmed = "recompa_apk" in signals or {"quiver_os", "quiver_verified_release"} <= signals
-        curated = bool(signals & {"gaft", "obtainium"})
+        curated = bool(signals & {"gaft", "obtainium", "dual_screen_list"})
         tiers[repo] = "A" if confirmed else "B" if curated else "C"
     return tiers
 
@@ -183,6 +188,76 @@ def collect_title_claims(feeds, scope):
             title_claims[repo].append(("buddy", game["title"], normalize_platform(game.get("console"))))
 
     return title_claims, strong_groups
+
+
+def apply_dual_screen_list(claims, title_claims, curated, options):
+    """Add hand-listed ports, and drop tools and companions that only GAFT lists: they are not games themselves."""
+    for port in curated["ports"]:
+        claims[port["repo"]].add("dual_screen_list")
+        title_claims[port["repo"]].append(("dual-screen", port["title"], port["platform"]))
+    not_games = set(curated["tools"]) | {option["repo"] for option in options}
+    for repo in not_games:
+        if claims.get(repo, set()) <= {"gaft"}:
+            claims.pop(repo, None)
+            title_claims.pop(repo, None)
+
+
+def option_version_id(title, platform):
+    return "g-" + normalize_title(title).replace(" ", "-") + "-" + platform
+
+
+def attach_options(game_versions, options):
+    """List each option under the matching game-version, creating the game-version when no port covers it."""
+    versions_by_key = {}
+    for version in sorted(game_versions, key=lambda version: -len(version["repos"])):
+        versions_by_key.setdefault((normalize_title(version["title"]), version["platform"]), version)
+    created = 0
+    for option in options:
+        key = (normalize_title(option["title"]), option["platform"])
+        if key not in versions_by_key:
+            versions_by_key[key] = {"title": option["title"], "platform": option["platform"], "repos": [], "id": option_version_id(*key)}
+            game_versions.append(versions_by_key[key])
+            created += 1
+        listed = versions_by_key[key].setdefault("options", [])
+        if any(other["repo"] == option["repo"] for other in listed):
+            continue
+        listed.append({field: value for field, value in option.items() if value and field not in ("title", "platform")})
+    print("dual-screen options:", sum(len(version.get("options", [])) for version in game_versions), "| game-versions created for them:", created)
+
+
+SECOND_SCREEN_WORDS = re.compile(r"(second|bottom|lower|both|two|dual)[- ](display|panel|screens?)|companion", re.I)
+
+
+def collect_second_screens(feeds):
+    """Lowercase repo -> what its second screen shows, or "" when a source only flags it."""
+    screens = {}
+    for port in feeds["recompa_ports"]:
+        for fork in port["forks"]:
+            if fork.get("dual_screen"):
+                screens[fork["repo"].lower()] = ""
+    for project in feeds["gaft_projects"]:
+        match = re.match(r"https?://github\.com/([^/]+/[^/#?]+)", project.get("project") or "")
+        description = project.get("description") or ""
+        if match and SECOND_SCREEN_WORDS.search(description):
+            screens[match.group(1).removesuffix(".git").lower()] = description
+    screens.update(feeds["dual_screen"]["screens"])
+    return screens
+
+
+def attach_second_screens(records, game_versions, screens, repo_ids):
+    for repo, text in screens.items():
+        name = repo_ids.get(repo, {}).get("full_name", repo).lower()
+        for record in records.values():
+            if record["name"].lower() == name:
+                record["secondScreen"] = text
+    for version in game_versions:
+        for option in version.get("options", []):
+            info = repo_ids.get(option["repo"], {})
+            if not option.get("screen") and screens.get(option["repo"]):
+                option["screen"] = screens[option["repo"]]
+            option["repo"] = info.get("full_name", option["repo"])
+            if info.get("dead"):
+                option["dead"] = True
 
 
 class UnionFind:
@@ -370,6 +445,29 @@ def collect_link_sources(feeds, scope):
         if match and match.group(1).removesuffix(".git").lower() in scope:
             sources[match.group(1).removesuffix(".git").lower()]["gaft"] = project["slug"]
     return sources
+
+
+def attach_packages(records, feeds, repo_ids):
+    """Android package ids per repo with their known signer hashes, for the app's installed-games matching."""
+    record_by_name = {record["name"].lower(): record for record in records.values()}
+
+    def add(repo, package, signer=None):
+        name = repo_ids.get(repo.lower(), {}).get("full_name", repo).lower()
+        if package and name in record_by_name:
+            signers = record_by_name[name].setdefault("packages", {}).setdefault(package, [])
+            if signer and signer not in signers:
+                signers.append(signer)
+
+    for port in feeds["recompa_ports"]:
+        for fork in port["forks"]:
+            for line in [fork] + (fork.get("former_lines") or []):
+                add(fork["repo"], line.get("package"), line.get("signer_sha256"))
+            for signer in fork.get("signers") or []:
+                if signer["decision"] == "accept":
+                    add(fork["repo"], signer.get("package"), signer["sha256"])
+    for app in feeds["recomp_launcher"]["apps"]:
+        if app.get("repo"):
+            add(app["repo"], app.get("android_package"))
 
 
 def obtainium_link(package, full_name, title):
@@ -607,7 +705,7 @@ def build_umbrellas(game_versions, overrides, repos_by_id):
         if title and len(indexes) > 1 and len(platforms) > 1:
             umbrellas[title] = {"title": game_versions[sorted(indexes)[0]]["title"], "versions": sorted(indexes), "manual": False}
     suggestions = [(umbrella["title"], [repo for index in umbrella["versions"] for repo in game_versions[index]["repos"]])
-                   for umbrella in umbrellas.values()]
+                   for umbrella in umbrellas.values() if sum(bool(game_versions[index]["repos"]) for index in umbrella["versions"]) > 1]
     for override in overrides:
         if override["type"] != "umbrella":
             continue
@@ -696,6 +794,8 @@ def write_review_items(game_versions, repo_ids, tiers, claims, guesses):
     readmes = json.loads(README_CACHE.read_text(encoding="utf-8")) if README_CACHE.exists() else {}
     items, all_items = [], []
     for version in game_versions:
+        if not version["repos"]:
+            continue
         repos = []
         for repo in version["repos"]:
             info = repo_ids.get(repo, {})
@@ -756,16 +856,11 @@ def pick_art(repos, art_by_repo):
     return None
 
 
-def attach_art(game_versions, umbrellas, art_by_repo):
+def attach_art(game_versions, art_by_repo):
     for version in game_versions:
         art = pick_art(version["repos"], art_by_repo)
         if art:
             version["art"] = art
-    for umbrella in umbrellas:
-        for index in umbrella["versions"]:
-            if "art" in game_versions[index]:
-                umbrella["art"] = game_versions[index]["art"]
-                break
     print("art coverage:", sum("art" in version for version in game_versions), "of", len(game_versions), "game-versions")
 
 
@@ -777,7 +872,8 @@ def version_key(version, repo_ids):
 def assign_ids(game_versions, umbrellas, repo_ids):
     """Stable hash ids: lowest GitHub repo id (repo name when every repo is dead); umbrellas get a 'u' prefix."""
     for version in game_versions:
-        version["id"] = version_key(version, repo_ids)
+        if version["repos"]:
+            version["id"] = version_key(version, repo_ids)
     for umbrella in umbrellas:
         keys = [game_versions[index]["id"] for index in umbrella["versions"]]
         numeric_keys = [int(key) for key in keys if key.isdigit()]
@@ -791,27 +887,21 @@ IGDB_MATCHES_PATH = ROOT / "data" / "igdb_matches.json"
 IGDB_COVER_URL = "https://images.igdb.com/igdb/image/upload/t_cover_big/{}.jpg"
 
 
-def recompute_umbrella_art(game_versions, umbrellas):
-    for umbrella in umbrellas:
-        umbrella.pop("art", None)
-        for index in umbrella["versions"]:
-            if "art" in game_versions[index]:
-                umbrella["art"] = game_versions[index]["art"]
-                break
-
-
-def apply_igdb_matches(game_versions, umbrellas):
-    """Covers found by igdb_lookup.py (keyed by version id) replace non-IGDB art."""
+def apply_igdb_matches(game_versions):
+    """Covers found by igdb_lookup.py (keyed by version id) replace non-IGDB art; hand decisions replace any art, and a "no art" decision drops an IGDB cover."""
     if not IGDB_MATCHES_PATH.exists():
         return
     matches = json.loads(IGDB_MATCHES_PATH.read_text(encoding="utf-8"))
     applied = 0
     for version in game_versions:
         match = matches.get(version["id"])
-        if match and "images.igdb.com" not in version.get("art", ""):
+        has_igdb_art = "images.igdb.com" in version.get("art", "")
+        if match and not match["image_id"]:
+            if has_igdb_art:
+                del version["art"]
+        elif match and (match["status"] == "decided" or not has_igdb_art):
             version["art"] = IGDB_COVER_URL.format(match["image_id"])
             applied += 1
-    recompute_umbrella_art(game_versions, umbrellas)
     print("igdb lookup covers applied:", applied, "| art coverage now:", sum("art" in version for version in game_versions), "of", len(game_versions))
 
 
@@ -819,7 +909,7 @@ SITE_DATA_PATH = ROOT / "site" / "data.js"
 IGDB_COVER_PATTERN = re.compile(r"^https://images\.igdb\.com/igdb/image/upload/t_cover_big(?:_2x)?/([A-Za-z0-9_-]+)\.(?:jpg|webp|png)$")
 
 
-def make_public_art(game_versions, umbrellas):
+def make_public_art(game_versions):
     """Public site: only IGDB covers (served from the site's own art/ folder, see mirror_art.py); every other art source becomes a text tile."""
     kept = 0
     for version in game_versions:
@@ -829,7 +919,6 @@ def make_public_art(game_versions, umbrellas):
             kept += 1
         else:
             version.pop("art", None)
-    recompute_umbrella_art(game_versions, umbrellas)
     print("public art: IGDB covers kept", kept, "of", len(game_versions), "game-versions; others dropped")
 
 
@@ -851,17 +940,21 @@ def main():
 
     feeds = load_feeds(data_dir)
     claims = android_claims(feeds)
+    curated = load_curated()
+    options = all_options(feeds["dual_screen"], curated)
+    title_claims, _groups = collect_title_claims(feeds, set(claims))
+    apply_dual_screen_list(claims, title_claims, curated, options)
     tiers = assign_tiers(claims)
     scope = set(claims)
     print("android repos:", len(scope), "tiers:", {tier: list(tiers.values()).count(tier) for tier in "ABC"})
 
-    title_claims, strong_groups = collect_title_claims(feeds, scope)
+    _claims, strong_groups = collect_title_claims(feeds, scope)
     for repo in scope:
         title_claims.setdefault(repo, [])
     clusters_before_dedup = cluster_repos(scope, title_claims, strong_groups)
     print("game-versions before rename dedup:", len(clusters_before_dedup), "multi-repo:", sum(len(repos) > 1 for repos in clusters_before_dedup))
 
-    repo_ids = resolve_repo_ids(scope, args.offline)
+    repo_ids = resolve_repo_ids(scope | {option["repo"] for option in options}, args.offline)
     rename_groups = find_rename_duplicates(scope, repo_ids)
     clusters = cluster_repos(scope, title_claims, {**strong_groups, **{f"same-id:{index}": repos for index, repos in enumerate(rename_groups)}})
     print("game-versions after rename dedup:", len(clusters), "| rename duplicate groups:", len(rename_groups))
@@ -881,6 +974,7 @@ def main():
     for repo, known_platform, guessed_platform in mismatches[:15]:
         print("  guess mismatch:", repo, "known", known_platform, "guessed", guessed_platform)
     game_versions = build_game_versions(final_clusters, title_claims, overrides, repos_by_id, guesses)
+    attach_options(game_versions, options)
     umbrellas, umbrella_suggestions = build_umbrellas(game_versions, overrides, repos_by_id)
 
     conflicts = find_conflict_clusters(clusters_before_dedup, title_claims)
@@ -892,14 +986,18 @@ def main():
           "| umbrellas:", len(umbrellas), "auto suggestions:", len(umbrella_suggestions))
 
     art_by_repo = collect_art(feeds)
-    attach_art(game_versions, umbrellas, art_by_repo)
+    attach_art(game_versions, art_by_repo)
     records = build_repo_records(repo_ids, tiers, claims, game_versions, collect_link_sources(feeds, scope))
+    attach_second_screens(records, game_versions, collect_second_screens(feeds), repo_ids)
     assign_ids(game_versions, umbrellas, repo_ids)
-    apply_igdb_matches(game_versions, umbrellas)
+    apply_igdb_matches(game_versions)
     if args.public:
-        make_public_art(game_versions, umbrellas)
+        make_public_art(game_versions)
         write_web_data(umbrellas, game_versions, records, SITE_DATA_PATH)
         return
+    attach_packages(records, feeds, repo_ids)
+    without_package = sum(not any("packages" in records[repo] for repo in version["repos"]) for version in game_versions if version["repos"])
+    print("game-versions with a port but without a package id:", without_package, "of", sum(bool(version["repos"]) for version in game_versions))
     write_web_data(umbrellas, game_versions, records)
     write_review_items(game_versions, repo_ids, tiers, claims, guesses)
     print("final game-versions:", len(game_versions))

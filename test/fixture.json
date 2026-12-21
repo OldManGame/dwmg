@@ -1,0 +1,262 @@
+{
+ "gameVersions": [
+  {
+   "id": "1000",
+   "platform": "n64",
+   "repos": [
+    "dev0/repo0"
+   ],
+   "title": "Super Mario 64"
+  },
+  {
+   "id": "1001",
+   "platform": "n64",
+   "repos": [
+    "dev1/repo1"
+   ],
+   "title": "Paper Mario 64"
+  },
+  {
+   "id": "1002",
+   "platform": "n64",
+   "repos": [
+    "dev2/repo2"
+   ],
+   "title": "The Legend of Zelda: Ocarina of Time"
+  },
+  {
+   "id": "1003",
+   "platform": "3ds",
+   "repos": [
+    "dev3/repo3"
+   ],
+   "title": "The Legend of Zelda: Ocarina of Time 3D"
+  },
+  {
+   "id": "1004",
+   "platform": "switch",
+   "repos": [
+    "dev4/repo4"
+   ],
+   "title": "The Legend of Zelda: Breath of the Wild"
+  },
+  {
+   "id": "1005",
+   "platform": "n64",
+   "repos": [
+    "dev5/repo5"
+   ],
+   "title": "The Legend of Zelda: Majora's Mask"
+  },
+  {
+   "id": "1006",
+   "platform": "ps1",
+   "repos": [
+    "dev6/repo6"
+   ],
+   "title": "Final Fantasy VII"
+  },
+  {
+   "id": "1007",
+   "platform": "ps1",
+   "repos": [
+    "dev7/repo7"
+   ],
+   "title": "Final Fantasy VIII"
+  },
+  {
+   "id": "1008",
+   "platform": "ps2",
+   "repos": [
+    "dev8/repo8"
+   ],
+   "title": "Grand Theft Auto III"
+  },
+  {
+   "id": "1009",
+   "platform": "pc",
+   "repos": [
+    "dev9/repo9"
+   ],
+   "title": "GTA V"
+  },
+  {
+   "id": "1010",
+   "platform": "pc",
+   "repos": [
+    "dev10/repo10"
+   ],
+   "title": "Cave Story"
+  },
+  {
+   "id": "1011",
+   "platform": "pc",
+   "repos": [
+    "dev11/repo11"
+   ],
+   "title": "Sonic Mania"
+  },
+  {
+   "id": "1012",
+   "platform": "x360",
+   "repos": [
+    "dev12/repo12"
+   ],
+   "title": "Call of Duty 4: Modern Warfare"
+  },
+  {
+   "id": "1013",
+   "platform": "xbox",
+   "repos": [
+    "dev13/repo13"
+   ],
+   "title": "Star Wars: Knights of the Old Republic"
+  },
+  {
+   "id": "2000",
+   "platform": "xbox",
+   "repos": [
+    "dev100/repo100"
+   ],
+   "title": "The Elder Scrolls III: Morrowind"
+  },
+  {
+   "id": "2001",
+   "platform": "ps3",
+   "repos": [
+    "dev101/repo101"
+   ],
+   "title": "The Elder Scrolls IV: Oblivion"
+  },
+  {
+   "id": "2002",
+   "platform": "x360",
+   "repos": [
+    "dev102/repo102"
+   ],
+   "title": "Dishonored"
+  }
+ ],
+ "repos": {
+  "dev0/repo0": {
+   "name": "dev0/repo0",
+   "tier": "A",
+   "links": {
+    "GitHub": "https://github.com/dev0/repo0"
+   }
+  },
+  "dev1/repo1": {
+   "name": "dev1/repo1",
+   "tier": "A",
+   "links": {
+    "GitHub": "https://github.com/dev1/repo1"
+   }
+  },
+  "dev2/repo2": {
+   "name": "dev2/repo2",
+   "tier": "A",
+   "links": {
+    "GitHub": "https://github.com/dev2/repo2"
+   }
+  },
+  "dev3/repo3": {
+   "name": "dev3/repo3",
+   "tier": "A",
+   "links": {
+    "GitHub": "https://github.com/dev3/repo3"
+   }
+  },
+  "dev4/repo4": {
+   "name": "dev4/repo4",
+   "tier": "A",
+   "links": {
+    "GitHub": "https://github.com/dev4/repo4"
+   }
+  },
+  "dev5/repo5": {
+   "name": "dev5/repo5",
+   "tier": "A",
+   "links": {
+    "GitHub": "https://github.com/dev5/repo5"
+   }
+  },
+  "dev6/repo6": {
+   "name": "dev6/repo6",
+   "tier": "A",
+   "links": {
+    "GitHub": "https://github.com/dev6/repo6"
+   }
+  },
+  "dev7/repo7": {
+   "name": "dev7/repo7",
+   "tier": "A",
+   "links": {
+    "GitHub": "https://github.com/dev7/repo7"
+   }
+  },
+  "dev8/repo8": {
+   "name": "dev8/repo8",
+   "tier": "A",
+   "links": {
+    "GitHub": "https://github.com/dev8/repo8"
+   }
+  },
+  "dev9/repo9": {
+   "name": "dev9/repo9",
+   "tier": "A",
+   "links": {
+    "GitHub": "https://github.com/dev9/repo9"
+   }
+  },
+  "dev10/repo10": {
+   "name": "dev10/repo10",
+   "tier": "A",
+   "links": {
+    "GitHub": "https://github.com/dev10/repo10"
+   }
+  },
+  "dev11/repo11": {
+   "name": "dev11/repo11",
+   "tier": "A",
+   "links": {
+    "GitHub": "https://github.com/dev11/repo11"
+   }
+  },
+  "dev12/repo12": {
+   "name": "dev12/repo12",
+   "tier": "A",
+   "links": {
+    "GitHub": "https://github.com/dev12/repo12"
+   }
+  },
+  "dev13/repo13": {
+   "name": "dev13/repo13",
+   "tier": "A",
+   "links": {
+    "GitHub": "https://github.com/dev13/repo13"
+   }
+  },
+  "dev100/repo100": {
+   "name": "dev100/repo100",
+   "tier": "A",
+   "links": {
+    "GitHub": "https://github.com/dev100/repo100"
+   }
+  },
+  "dev101/repo101": {
+   "name": "dev101/repo101",
+   "tier": "A",
+   "links": {
+    "GitHub": "https://github.com/dev101/repo101"
+   }
+  },
+  "dev102/repo102": {
+   "name": "dev102/repo102",
+   "tier": "A",
+   "links": {
+    "GitHub": "https://github.com/dev102/repo102"
+   }
+  }
+ },
+ "umbrellas": []
+}

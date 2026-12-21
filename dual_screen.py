@@ -1,0 +1,132 @@
+"""Per-game lists of dual-screen emulators, plus second-screen notes for ports (see README "Dual-screen")."""
+import json
+import re
+from pathlib import Path
+
+CURATED_PATH = Path(__file__).parent / "dual_screen.json"
+RAW_URL = "https://raw.githubusercontent.com/"
+CONSOLE_PLATFORMS = {"GCN": "gc", "WII": "wii", "Genesis": "genesis"}
+
+
+def load_curated():
+    return json.loads(CURATED_PATH.read_text(encoding="utf-8"))
+
+
+def table_rows(markdown):
+    rows = []
+    for line in markdown.splitlines():
+        if line.startswith("| "):
+            rows.append([cell.strip() for cell in line.strip().strip("|").split(" | ")])
+    return rows
+
+
+def plain(markdown):
+    text = re.sub(r"\[([^\]]+)\]\([^)]*\)", r"\1", markdown)
+    return re.sub(r"[*`]", "", text).strip()
+
+
+def without_parentheses(title):
+    return re.sub(r"\s*\([^)]*\)", "", title).strip()
+
+
+def option(repo, app, title, platform, screen, url, note=""):
+    return {"repo": repo, "app": app, "kind": "emulator", "title": title, "platform": platform, "screen": screen, "url": url, "note": note}
+
+
+def parse_eden_duo(readme):
+    options = []
+    pattern = r"^\| \d+ \| \[([^\]]+)\]\(#([^)]+)\)[^|]*\| `[0-9A-F]+` \| ([^|]*)\|"
+    for title, anchor, game_version in re.findall(pattern, readme, re.M):
+        section = readme.split("\n## " + title + "\n", 1)[-1].split("\n## ", 1)[0] if "\n## " + title + "\n" in readme else ""
+        features = [feature.rstrip(".:") for feature in re.findall(r"^- \*\*(.+?)\*\*", section, re.M)]
+        url = "https://github.com/igawa6/eden-duo-companions#" + anchor
+        options.append(option("igawa6/eden-duo", "Eden Duo", title, "switch", ", ".join(features), url, "Needs game version " + game_version.strip()))
+    return options
+
+
+def parse_gba_duo(readme):
+    options = []
+    pattern = r"^\| \[`([^`]+)`\]\([^)]+\) \| ([^|]+) \| ([^|]+) \| ([^|]+) \|"
+    for pack, title, codes, pages in re.findall(pattern, readme, re.M):
+        platform = "gbc" if "CGB-" in codes else "gba"
+        url = "https://github.com/khumam/gba-duo-companions/tree/HEAD/" + pack
+        options.append(option("khumam/gba-duo", "GBA Duo", without_parentheses(title), platform, plain(pages), url))
+    return options
+
+
+def parse_gba_ds(wiki_page):
+    url = "https://github.com/kyannon/gba-ds/wiki/Supported-games"
+    return [option("kyannon/gba-ds", "GBA DS", without_parentheses(row[0]), "gba", plain(row[2]), url)
+            for row in table_rows(wiki_page) if len(row) > 2 and re.search(r"`\w{4}`", row[1])]
+
+
+def parse_dsnes(readme):
+    table = readme.split("| Game | Bottom screen |", 1)[1].split("\n\n", 1)[0]
+    return [option("zhelon/dsnes", "DSnes", plain(row[0]), "snes", plain(row[1]), "https://github.com/zhelon/DSnes#readme") for row in table_rows(table)]
+
+
+def parse_ppsspp_duo(readme):
+    url = "https://github.com/mkaflowski/PPSSPP-Duo#games-with-a-dual-screen-mod"
+    return [option("mkaflowski/ppsspp-duo", "PPSSPP Duo", plain(row[0]), "psp", plain(row[2]), url, "Tested with " + plain(row[3]))
+            for row in table_rows(readme) if row[0].startswith("**") and len(row) > 3]
+
+
+def parse_padport(readme):
+    url = "https://github.com/mkaflowski/PadPort#two-screens"
+    table = readme.split("| Game | RPG Maker | On the second screen |", 1)[1].split("\n\n", 1)[0]
+    return [option("mkaflowski/padport", "PadPort", plain(row[0]), "pc", plain(row[2]), url) for row in table_rows(table)]
+
+
+def parse_emulnk(index_text):
+    """Overlay themes draw on top of the game, so only full second-screen themes count."""
+    options = []
+    for game in json.loads(index_text)["games"]:
+        platform = CONSOLE_PLATFORMS.get(game["console"], game["console"].lower())
+        theme = next((theme for theme in game["themes"] if theme["type"] != "overlay"), None)
+        if theme:
+            options.append(option("emulnk/emulnk", "EmuLnk", game["name"], platform, theme["description"], "https://github.com/EmuLnk/emulnk-repo"))
+    return options
+
+
+def parse_games_list(readme):
+    """codm2000/Dual-Screen-Games: repo -> what its second screen shows. Eden Duo rows come from its own list."""
+    games = readme.split("## Companion Apps", 1)[0]
+    rows = re.findall(r"^\| \[[^\]]+\]\(https://github\.com/([^/)]+/[^/)#?]+)[^)]*\) \| [^|]+\| ([^|]+)\|", games, re.M)
+    return {repo.lower(): plain(text) for repo, text in rows if repo.lower() != "igawa6/eden-duo-companions"}
+
+
+SOURCES = [
+    ("Eden Duo", "igawa6/eden-duo-companions/HEAD/README.md", parse_eden_duo),
+    ("GBA Duo", "khumam/gba-duo-companions/HEAD/README.md", parse_gba_duo),
+    ("GBA DS", "wiki/kyannon/gba-ds/Supported-games.md", parse_gba_ds),
+    ("DSnes", "zhelon/DSnes/HEAD/README.md", parse_dsnes),
+    ("PPSSPP Duo", "mkaflowski/PPSSPP-Duo/HEAD/README.md", parse_ppsspp_duo),
+    ("PadPort", "mkaflowski/PadPort/HEAD/README.md", parse_padport),
+    ("EmuLnk", "EmuLnk/emulnk-repo/HEAD/index.json", parse_emulnk),
+]
+GAMES_LIST_PATH = "codm2000/Dual-Screen-Games/HEAD/README.md"
+
+
+def fetch_dual_screen(fetch_text):
+    options = []
+    for name, path, parse in SOURCES:
+        found = parse(fetch_text(RAW_URL + path))
+        assert found, "no games parsed for " + name + ": its list format changed"
+        print(f"dual-screen {name}: {len(found)} games")
+        options += found
+    screens = parse_games_list(fetch_text(RAW_URL + GAMES_LIST_PATH))
+    assert screens, "no games parsed for the Dual-Screen-Games list"
+    return {"options": options, "screens": screens}
+
+
+def all_options(feed, curated):
+    """Fetched and hand-listed options, one per game title."""
+    listed = []
+    for entry in curated["options"]:
+        for title, screen in entry["games"].items():
+            listed.append({"repo": entry["repo"], "app": entry.get("app", ""), "kind": entry["kind"], "title": title, "platform": entry["platform"],
+                           "screen": screen, "url": "", "note": ""})
+    for fetched in feed["options"]:
+        for title in curated["titles"].get(fetched["title"], [fetched["title"]]):
+            listed.append({**fetched, "title": title})
+    return listed
