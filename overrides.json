@@ -2,5 +2,14 @@
  {
   "type": "hide",
   "repo": 767183985
+ },
+ {
+  "type": "umbrella",
+  "title": "The Legend of Zelda: Ocarina of Time",
+  "repos": [
+   1463123080,
+   493336672,
+   1376094122
+  ]
  }
 ]
