@@ -1,0 +1,18 @@
+{
+ "igawa6/peanuts-native": {"requires": "Android 13+, Snapdragon, 12 GB RAM recommended", "devices": {"AYN Thor": "Developed and tested on it"}},
+ "kaoz625/banananative": {"requires": "Android 13+, Snapdragon, at least 12 GB RAM", "devices": {"AYN Thor": "Reported working with other games"}},
+ "whovian64/pocket-native": {"requires": "Android 11+", "devices": {"AYN Thor": "Works, both screens", "Anbernic RG DS": "Works, both screens"}},
+ "micheleyin/apricot-native": {"requires": "Android 11+", "devices": {"AYN Thor": "Developed and tested on it", "Anbernic RG DS": "Works"}},
+ "igawa6/eden-duo": {"requires": "Android 13+", "devices": {"AYN Thor": "Developed and tested on it"}},
+ "joecorrell/eden-ds": {"requires": "Android 13+", "devices": {"AYN Thor": "Made for it"}},
+ "khumam/gba-duo": {"requires": "Android 11+", "devices": {"AYN Thor": "Tested, made for it", "Retroid Pocket Duo": "Tested"}},
+ "kyannon/gba-ds": {"devices": {"AYN Thor": "Confirmed by a player", "Retroid Pocket Duo Lite": "Confirmed by a player", "Retroid Pocket Duo": "Should work", "AYANEO Pocket DS": "Should work"}},
+ "pokedaisy/pokedaisy": {"requires": "Android 8+", "devices": {"AYN Thor": "Tested, made for it", "Retroid Pocket Duo Lite": "Supported, with its own layout", "Retroid Pocket Duo": "Works, played on by players", "AYANEO Pocket DS": "Works, checked by players", "Anbernic RG DS": "Works with Swap Screens on; DS games are heavy for it", "Retroid Pocket 6": "Tested, single screen"}},
+ "emulnk/emulnk": {"requires": "Android 13+"},
+ "zhelon/dsnes": {"devices": {"AYN Thor": "Made for it"}},
+ "iosue-iulianus/retro-ds": {"devices": {"Retroid Pocket Duo": "Made on it", "AYN Thor": "Works"}},
+ "mkaflowski/ppsspp-duo": {"devices": {"AYN Thor": "Made for handhelds like it"}},
+ "mkaflowski/padport": {"requires": "Android 8+"},
+ "cmapex/dolphin-duo": {"devices": {"AYN Thor": "Made for it"}},
+ "kilroy94/dolphin-thor-portal": {"devices": {"AYN Thor": "Made for it"}}
+}

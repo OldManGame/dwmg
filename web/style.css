@@ -72,6 +72,20 @@ body.nav-active :focus { outline: 3px solid #ffd866; outline-offset: 2px; }
 .suggest-title { margin: 12px 0 6px; font-size: 0.9rem; font-weight: 600; color: #8ab4ff; }
 .suggest-grid { display: grid; gap: 10px; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); }
 .suggest-issue { display: inline-block; margin-top: 14px; color: #8ab4ff; font-size: 0.9rem; }
+.lead { background: #1d4d2b; color: #8fe0a4; }
+.facts { margin: 3px 0 2px; font-size: 0.74rem; color: #999; }
+.evidence { display: grid; grid-template-columns: 9px max-content 1fr; gap: 1px 7px; align-items: baseline; margin: 2px 0 4px; font-size: 0.82rem; }
+.evidence small { color: #999; }
+.evidence .who { margin-right: 10px; color: #aaa; }
+.dot { width: 9px; height: 9px; border-radius: 50%; background: #666; }
+.dot.good { background: #4fc26b; }
+.dot.mixed { background: #e0b13c; }
+.dot.bad { background: #e06060; }
+.dot.claim { background: #5b9bff; }
+.setting { margin: 14px 0; }
+.setting h3 { margin: 0 0 6px; font-size: 0.95rem; }
+.setting label { display: block; margin: 6px 0; font-size: 0.9rem; }
+#panel .setting input[type="checkbox"] { width: auto; margin: 0 6px 0 0; }
 #controls { position: fixed; bottom: 0; left: 0; right: 0; z-index: 4; display: flex; gap: 16px; justify-content: center; height: 22px; align-items: center; font-size: 0.72rem; color: #bbb; background: #1c1c1c; white-space: nowrap; overflow: hidden; }
 #controls[hidden] { display: none; }
 #controls b { display: inline-block; min-width: 14px; margin-right: 5px; padding: 0 3px; box-sizing: border-box; line-height: 14px; text-align: center; font-size: 0.65rem; color: #1c1c1c; background: #bbb; border-radius: 7px; }

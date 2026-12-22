@@ -1,0 +1,41 @@
+import sys
+import unittest
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).parent.parent))
+from compat import collect_reports, compact_reports, device_key, load_projects
+from releases import read_reply
+
+
+def release(tag, *names, draft=False):
+    return {"tagName": tag, "publishedAt": "2026-12-18T12:00:00Z", "isDraft": draft, "releaseAssets": {"nodes": [{"name": name} for name in names]}}
+
+
+def report(device, great, playable, broken, last_at, tag=None):
+    return {"device": device, "great": great, "playable": playable, "broken": broken, "last_at": last_at, **({"last_tag": tag} if tag else {})}
+
+
+class ReleaseTest(unittest.TestCase):
+    def test_newest_apk_missing_repo_and_failed_lookup(self):
+        reply = {"data": {"r0": {"releases": {"nodes": [release("v3", "game.zip"), release("v2", "Game.APK")]}}, "r1": None, "r2": None, "r3": {"releases": {"nodes": []}}},
+                 "errors": [{"type": "NOT_FOUND", "path": ["r1"]}, {"type": "SERVICE_UNAVAILABLE", "path": ["r2"]}]}
+        found = read_reply(["a/a", "b/b", "c/c", "d/d"], reply)
+        self.assertEqual(found, {"a/a": {"apk": {"tag": "v2", "date": "2026-12-18"}}, "b/b": {"dead": True}, "d/d": {}})
+
+
+class ReportTest(unittest.TestCase):
+    def test_spellings_merge_and_latest_report_wins(self):
+        ports = [{"forks": [{"repo": "A/B", "reports": [report("AYN Thor", 2, 1, 0, "2026-11-01T00:00:00Z", "v1"), report("AYN Thor Max", 0, 0, 1, "2026-12-01T00:00:00Z", "v2"),
+                                                        report("Moorechip Retroid Pocket 6", 4, 0, 0, "2026-11-01T00:00:00Z")]}]}]
+        labels, picker, reports = collect_reports(ports)
+        self.assertEqual((labels["aynthor"], labels["retroidpocket6"], picker), ("AYN Thor", "Retroid Pocket 6", []))
+        summary = compact_reports(reports["a/b"], {"aynthor": 0, "retroidpocket6": 1}, "v2")
+        self.assertEqual(summary, {"all": [7, 1], "by": {"0": [3, 1, "2026-12-01", 1], "1": [4, 0, "2026-11-01"]}})
+
+    def test_project_repos_are_lowercase(self):
+        self.assertTrue(all(repo == repo.lower() for repo in load_projects()))
+        self.assertEqual(device_key("AYN Odin2 Portal"), "aynodin2portal")
+
+
+if __name__ == "__main__":
+    unittest.main()

@@ -7,7 +7,10 @@ const packagesBridge = window.DWMGPackages || null;
 const installedIndex = packagesBridge ? DWMGInstalled.buildIndex(data) : null;
 let installedPackagesJson = null;
 let installedRecords = null;
-const ART_SETTINGS_HASH = "art-settings";
+const SETTINGS_HASH = "settings";
+const COMPAT_OFF_KEY = "dwmg.compatOff";
+const DEVICE_KEY = "dwmg.device";
+const deviceBridge = window.DWMGDevice || null;
 let cachedArt = {};
 let activeView = "search";
 let artStatusNode = null;
@@ -67,7 +70,7 @@ function setToggle(id, included) {
   searchIndex = null;
   hiddenIndex = null;
   render();
-  if (window.location.hash.slice(1) !== ART_SETTINGS_HASH) renderPanel();
+  if (window.location.hash.slice(1) !== SETTINGS_HASH) renderPanel();
 }
 
 function restoreToggles() {
@@ -220,6 +223,57 @@ function renderArt(version) {
   return art;
 }
 
+function readSetting(key) {
+  try {
+    return localStorage.getItem(key) || "";
+  } catch (failure) {
+    return "";
+  }
+}
+
+function writeSetting(key, value) {
+  try {
+    localStorage.setItem(key, value);
+  } catch (failure) {
+    // storage unavailable: the choice is not kept
+  }
+}
+
+function showsCompat() {
+  return !readSetting(COMPAT_OFF_KEY);
+}
+
+// Position in data.devices.keys; -1 for a device nobody has reported on, null when the device is unknown (a browser with none picked).
+function currentDevice() {
+  const key = readSetting(DEVICE_KEY) || (deviceBridge ? DWMGCompat.deviceKey(deviceBridge.name()) : "");
+  return key ? data.devices.keys.indexOf(key) : null;
+}
+
+function shortDate(isoDate) {
+  const day = new Date(isoDate + "T00:00");
+  const sameYear = day.getFullYear() === new Date().getFullYear();
+  return day.toLocaleDateString("en-US", sameYear ? { month: "short", day: "numeric" } : { month: "short", year: "numeric" });
+}
+
+function evidenceNodes(repo, app) {
+  const nodes = [];
+  const apk = (repo && repo.apk) || (app && app.apk);
+  const facts = apk ? ["Android APK", apk[0], shortDate(apk[1])] : [];
+  if (showsCompat() && app && app.requires) facts.push((facts.length ? "needs " : "Needs ") + app.requires);
+  if (facts.length) nodes.push(element("div", "facts", facts.join(" · ")));
+  if (!showsCompat()) return nodes;
+  const box = element("div", "evidence");
+  DWMGCompat.evidence(repo, app, currentDevice()).forEach((line) => {
+    const text = element("span", "", line.text);
+    const versionNote = line.current === undefined ? "" : line.current ? ", on this version" : ", on another version";
+    const detail = line.source || (line.date ? "last report " + shortDate(line.date) + versionNote : "");
+    if (detail) text.append(" ", element("small", "", detail));
+    box.append(element("span", "dot " + line.state), element("span", "who", line.who), text);
+  });
+  nodes.push(box);
+  return nodes;
+}
+
 function renderRepo(repoKey, records) {
   const repo = data.repos[repoKey];
   const installedVia = records.filter((record) => record.repo === repo.name).map((record) => record.via);
@@ -239,7 +293,8 @@ function renderRepo(repoKey, records) {
   if (repo.dead) row.append(element("span", "badge dead", "repo missing"));
   const showsSecondScreen = includesDualScreen() && "secondScreen" in repo;
   if (showsSecondScreen) row.append(...secondScreenNodes(repo.secondScreen));
-  if (!showsSecondScreen || !repo.secondScreen) row.append(element("br"));
+  row.append(...evidenceNodes(repo, data.apps[repoKey]));
+  if (!row.querySelector("div")) row.append(element("br"));
   Object.entries(repo.links).filter(([label]) => label !== "GitHub").forEach(([label, url]) => {
     const link = element("a", installedVia.includes(label) ? "installed" : "", label);
     link.href = url;
@@ -266,6 +321,7 @@ function renderOption(option) {
   if (option.dead) row.append(element("span", "badge dead", "repo missing"));
   if (includesDualScreen() && !option.single) row.append(...secondScreenNodes(option.screen));
   if (option.note) row.append(element("div", "second-screen", option.note));
+  row.append(...evidenceNodes(null, data.apps[option.repo.toLowerCase()]));
   if (option.url) {
     const link = element("a", "", option.app + " game list");
     link.href = option.url;
@@ -316,8 +372,18 @@ function renderVersion(version) {
   block.append(platformChip(version.platform + (version.guessed ? " (guessed)" : ""), records.length > 0));
   if (version.romHack) block.append(element("span", "badge", "ROM hack"));
   if (records.length) block.append(element("span", "badge installed", installedLabel(records)));
-  version.repos.forEach((repo) => block.append(renderRepo(repo, records)));
-  (version.options || []).filter((option) => includesDualScreen() || isPortOption(option)).forEach((option) => block.append(renderOption(option)));
+  const options = (version.options || []).filter((option) => includesDualScreen() || isPortOption(option));
+  const optionChoice = (option) => ({ app: data.apps[option.repo.toLowerCase()], node: renderOption(option) });
+  const repoChoices = version.repos.map((repo) => ({ repo: data.repos[repo], app: data.apps[repo], node: renderRepo(repo, records) }));
+  let ports = [...repoChoices, ...options.filter(isPortOption).map(optionChoice)];
+  let others = options.filter((option) => !isPortOption(option)).map(optionChoice);
+  if (showsCompat()) {
+    const device = currentDevice();
+    ports = DWMGCompat.order(ports, device);
+    others = DWMGCompat.order(others, device);
+    if (DWMGCompat.leadsForDevice(ports, device)) ports[0].node.querySelector(".repo-name").after(" ", element("span", "badge lead", "Most reported working on your device"));
+  }
+  block.append(...[...ports, ...others].map(({ node }) => node));
   return section;
 }
 
@@ -325,9 +391,41 @@ function setArtStatus(text) {
   if (artStatusNode) artStatusNode.textContent = text;
 }
 
-function renderArtSettings(panel) {
+function settingSection(title, ...nodes) {
+  const section = element("div", "setting");
+  section.append(element("h3", "", title), ...nodes);
+  return section;
+}
+
+function compatSetting() {
+  const toggle = element("input");
+  toggle.type = "checkbox";
+  toggle.checked = showsCompat();
+  const toggleLabel = element("label");
+  toggleLabel.append(toggle, "Show compatibility info on game pages");
+  const picker = element("select");
+  picker.append(new Option(deviceBridge ? "Automatic (" + deviceBridge.name() + ")" : "Not set", ""));
+  data.devices.picker.forEach(([position, name]) => picker.append(new Option(name, data.devices.keys[position])));
+  picker.value = readSetting(DEVICE_KEY);
+  picker.disabled = !toggle.checked;
+  picker.onchange = () => writeSetting(DEVICE_KEY, picker.value);
+  toggle.onchange = () => {
+    writeSetting(COMPAT_OFF_KEY, toggle.checked ? "" : "1");
+    picker.disabled = !toggle.checked;
+  };
+  const pickerLabel = element("label", "", "Your device: ");
+  pickerLabel.append(picker);
+  const note = element("p", "art-note", "Player reports come from Recompa. Blue notes are what a project says about a device. Neither is a promise that a game will run.");
+  return settingSection("Compatibility", toggleLabel, pickerLabel, note);
+}
+
+function renderSettings(panel) {
   const close = element("button", "close", "Close");
   close.onclick = () => { window.location.hash = ""; };
+  panel.replaceChildren(close, element("h2", "", "Settings"), compatSetting(), ...(appBridge ? [artSetting()] : []));
+}
+
+function artSetting() {
   const missing = missingArtRequests();
   const keyInput = element("input");
   keyInput.type = "password";
@@ -361,14 +459,14 @@ function renderArtSettings(panel) {
     setArtStatus("Fetched art cleared.");
   };
   const note = element("p", "art-note", "Covers are downloaded once from SteamGridDB to this device only, using your own key. Without a key, only covers the catalog already points at are downloaded. Art belongs to its artists and owners.");
-  panel.replaceChildren(close, element("h2", "", "Fetch missing art"), note, keyInput, saveKey, keyLink, artStatusNode, fetchButton, cancelButton, clearButton);
+  return settingSection("Missing covers", note, keyInput, saveKey, keyLink, artStatusNode, fetchButton, cancelButton, clearButton);
 }
 
 function renderPanel() {
   const panel = document.getElementById("panel");
   artStatusNode = null;
-  if (appBridge && window.location.hash.slice(1) === ART_SETTINGS_HASH) {
-    renderArtSettings(panel);
+  if (window.location.hash.slice(1) === SETTINGS_HASH) {
+    renderSettings(panel);
     panel.hidden = false;
     panel.scrollTop = 0;
     return;
@@ -610,7 +708,7 @@ function setUpTabs() {
     if (!loadInstalled()) return;
     updateInstalledCount();
     render();
-    if (window.location.hash.slice(1) !== ART_SETTINGS_HASH) renderPanel();
+    if (window.location.hash.slice(1) !== SETTINGS_HASH) renderPanel();
   };
   document.getElementById("tabs").hidden = false;
   document.getElementById("tabSearch").onclick = () => showView("search");
@@ -623,11 +721,9 @@ function fillPlatforms() {
   platforms.forEach((platform) => select.append(new Option(platform, platform)));
 }
 
-function setUpArtButton() {
+function setUpSettings() {
+  document.getElementById("settingsButton").onclick = () => { window.location.hash = SETTINGS_HASH; };
   if (!appBridge) return;
-  const button = document.getElementById("artButton");
-  button.hidden = false;
-  button.onclick = () => { window.location.hash = ART_SETTINGS_HASH; };
   window.DWMG_onArtProgress = (done, total) => setArtStatus("Fetching " + done + " of " + total + "...");
   window.DWMG_onArtDone = (summary) => {
     loadCachedArt();
@@ -639,7 +735,7 @@ function setUpArtButton() {
 if (typeof document !== "undefined") {
   restoreToggles();
   loadCachedArt();
-  setUpArtButton();
+  setUpSettings();
   fillPlatforms();
   renderTagline();
   setUpTabs();

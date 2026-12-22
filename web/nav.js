@@ -1,7 +1,7 @@
 // Controller/keyboard navigation. Arrow keys (the d-pad arrives as these) move focus spatially;
 // face and shoulder buttons come from the Gamepad API, with keyboard equivalents for testing on a PC.
 const GAMEPAD_BUTTONS = { activate: 0, back: 1, toggleUnverified: 2, focusSearch: 3, previousTab: 4, nextTab: 5 };
-const FOCUSABLE_SELECTOR = ".card, header input, header select, header button, #hero button, #dualHint button, #suggestions a, #panel button, #panel input, #panel a, #panel .help";
+const FOCUSABLE_SELECTOR = ".card, header input, header select, header button, #hero button, #dualHint button, #suggestions a, #panel button, #panel input, #panel select, #panel a, #panel .help";
 const ARROW_DIRECTIONS = { ArrowUp: "up", ArrowDown: "down", ArrowLeft: "left", ArrowRight: "right" };
 const ACTIVATION_DEBOUNCE_MS = 250;
 const CROSS_AXIS_WEIGHT = 3;
@@ -94,7 +94,7 @@ function moveFocus(direction) {
     if (candidate === current) return;
     const target = boxCenter(candidate);
     const vertical = direction === "up" || direction === "down";
-    if (vertical && candidate.closest("#dualHint, .hero-row")) target.x = origin.x; // these rows span the page: up/down must not skip them, and lands on their first button
+    if (vertical && candidate.closest("#dualHint, .hero-row, .setting")) target.x = origin.x; // these rows span the page: up/down must not skip them, and lands on their first button
     const score = directionScore(origin, target, direction);
     if (score !== null && score < bestScore) {
       best = candidate;
@@ -181,6 +181,11 @@ document.addEventListener("keydown", (event) => {
     moveFocus(direction);
     return;
   }
+  if (event.key === "Enter" && target.type === "checkbox") { // browsers only toggle checkboxes with Space
+    event.preventDefault();
+    activateFocused();
+    return;
+  }
   if (event.key === "Enter" || event.key === " ") lastActivationTime = Date.now();
   if (event.key === "Escape" || (event.key === "Backspace" && !isTextInput(target))) {
     event.preventDefault();
@@ -217,7 +222,7 @@ document.addEventListener("focusout", (event) => {
 
 document.addEventListener("click", (event) => {
   const panel = document.getElementById("panel");
-  if (panel.hidden || !event.target.isConnected || panel.contains(event.target) || event.target.closest(".card, #artButton")) return;
+  if (panel.hidden || !event.target.isConnected || panel.contains(event.target) || event.target.closest(".card, #settingsButton")) return;
   window.location.hash = "";
 });
 
@@ -247,8 +252,7 @@ let controllerPresent = false;
 
 // The page only sees a controller after its first button press; the app can tell right away.
 function detectController() {
-  const bridge = window.DWMGController;
-  controllerPresent = Boolean(bridge && bridge.connected()) || [...navigator.getGamepads()].some(Boolean);
+  controllerPresent = Boolean(deviceBridge && deviceBridge.hasController()) || [...navigator.getGamepads()].some(Boolean);
   document.body.classList.toggle("has-controls", controllerPresent);
   updateControls();
 }

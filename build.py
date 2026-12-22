@@ -11,7 +11,9 @@ from collections import Counter, defaultdict
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent))  # -I leaves the script folder off the path
+from compat import attach_compat
 from dual_screen import all_options, load_curated
+from releases import check_releases
 
 sys.stdout.reconfigure(encoding="utf-8")
 
@@ -83,7 +85,7 @@ def android_claims(feeds):
 def assign_tiers(claims):
     tiers = {}
     for repo, signals in claims.items():
-        confirmed = "recompa_apk" in signals or {"quiver_os", "quiver_verified_release"} <= signals
+        confirmed = bool(signals & {"recompa_apk", "github_apk"}) or {"quiver_os", "quiver_verified_release"} <= signals
         curated = bool(signals & {"gaft", "obtainium", "dual_screen_list"})
         tiers[repo] = "A" if confirmed else "B" if curated else "C"
     return tiers
@@ -849,7 +851,7 @@ def build_repo_records(repo_ids, tiers, claims, game_versions, link_sources):
                 record["dead"] = True
                 record["links"].pop("Obtainium", None)
             records[repo] = record
-    return records
+    return records, aliases
 
 REVIEW_PATH = ROOT / "data" / "review.json"
 DUAL_SCREEN_QUEUE_PATH = ROOT / "data" / "dual_screen_queue.json"
@@ -997,8 +999,8 @@ def make_public_art(game_versions):
     print("public art: IGDB covers kept", kept, "of", len(game_versions), "game-versions; others dropped")
 
 
-def write_web_data(umbrellas, game_versions, records, path=WEB_DATA_PATH):
-    payload = {"umbrellas": umbrellas, "gameVersions": game_versions, "repos": records}
+def write_web_data(umbrellas, game_versions, records, compat, path=WEB_DATA_PATH):
+    payload = {"umbrellas": umbrellas, "gameVersions": game_versions, "repos": records, **compat}
     text = "window.DWMG = " + json.dumps(payload, sort_keys=True, separators=(",", ":")) + ";\n"
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(text, encoding="utf-8")
@@ -1023,6 +1025,10 @@ def main():
         claims.pop(item["repo"], None)  # held back until reviewed: its only name is the repo's
         title_claims.pop(item["repo"], None)
     apply_dual_screen_list(claims, title_claims, curated, options)
+    releases = check_releases(set(claims) | {option["repo"].lower() for option in options if not option.get("site")}, find_gh(), args.offline)
+    for repo, signals in claims.items():
+        if releases.get(repo, {}).get("apk"):
+            signals.add("github_apk")
     tiers = assign_tiers(claims)
     scope = set(claims)
     print("android repos:", len(scope), "tiers:", {tier: list(tiers.values()).count(tier) for tier in "ABC"})
@@ -1034,6 +1040,9 @@ def main():
     print("game-versions before rename dedup:", len(clusters_before_dedup), "multi-repo:", sum(len(repos) > 1 for repos in clusters_before_dedup))
 
     repo_ids = resolve_repo_ids(scope | {option["repo"] for option in options if not option.get("site")} | {item["repo"] for item in new_dual_screen}, args.offline)
+    for repo in releases:
+        if repo in repo_ids:
+            repo_ids[repo] = {**repo_ids[repo], "dead": "dead" in releases[repo]}
     rename_groups = find_rename_duplicates(scope, repo_ids)
     clusters = cluster_repos(scope, title_claims, {**strong_groups, **{f"same-id:{index}": repos for index, repos in enumerate(rename_groups)}})
     print("game-versions after rename dedup:", len(clusters), "| rename duplicate groups:", len(rename_groups))
@@ -1060,7 +1069,7 @@ def main():
     disagreements = find_title_disagreements(scope, title_claims)
     untitled = [repo for repo in scope if not any(normalize_title(title) for _s, title, _p in title_claims[repo])]
     queue = build_queue(conflicts, disagreements, untitled, umbrella_suggestions, repo_ids, overrides)
-    records = build_repo_records(repo_ids, tiers, claims, game_versions, collect_link_sources(feeds, scope))
+    records, repo_names = build_repo_records(repo_ids, tiers, claims, game_versions, collect_link_sources(feeds, scope))
     new_dual_screen = drop_renamed(new_dual_screen, records, curated, options, repo_ids)
     DUAL_SCREEN_QUEUE_PATH.write_text(json.dumps(new_dual_screen, ensure_ascii=False), encoding="utf-8")
     undecided = [item for item in new_dual_screen if item["repo"] not in curated["decisions"]]
@@ -1076,14 +1085,15 @@ def main():
     assign_ids(game_versions, umbrellas, repo_ids)
     apply_igdb_matches(game_versions)
     mark_rom_hacks(game_versions, curated)
+    compat = attach_compat(records, game_versions, feeds["recompa_ports"], releases, repo_names)
     if args.public:
         make_public_art(game_versions)
-        write_web_data(umbrellas, game_versions, records, SITE_DATA_PATH)
+        write_web_data(umbrellas, game_versions, records, compat, SITE_DATA_PATH)
         return
     attach_packages(records, feeds, repo_ids)
     without_package = sum(not any("packages" in records[repo] for repo in version["repos"]) for version in game_versions if version["repos"])
     print("game-versions with a port but without a package id:", without_package, "of", sum(bool(version["repos"]) for version in game_versions))
-    write_web_data(umbrellas, game_versions, records)
+    write_web_data(umbrellas, game_versions, records, compat)
     write_review_items(game_versions, repo_ids, tiers, claims, guesses)
     print("final game-versions:", len(game_versions))
 
