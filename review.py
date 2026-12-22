@@ -15,7 +15,11 @@ OVERRIDES_PATH = ROOT / "overrides.json"
 PAGE_PATH = ROOT / "review" / "index.html"
 IGDB_QUEUE_PATH = ROOT / "data" / "igdb_queue.json"
 IGDB_DECISIONS_PATH = ROOT / "igdb_decisions.json"
-PUBLISHED_FILES = ["overrides.json", "igdb_decisions.json"]
+DUAL_SCREEN_QUEUE_PATH = ROOT / "data" / "dual_screen_queue.json"
+DUAL_SCREEN_DECISIONS_PATH = ROOT / "dual_screen_decisions.json"
+WEB_DATA_PATH = ROOT / "web" / "data.js"
+DUAL_SCREEN_KINDS = ["companion", "emulator", "port", "tool"]
+PUBLISHED_FILES = ["overrides.json", "igdb_decisions.json", "dual_screen_decisions.json"]
 WORKFLOW_FILE = "refresh.yml"
 PORT = 8765
 PLATFORMS = [
@@ -92,6 +96,44 @@ def apply_igdb_decision(decisions, request):
     return decisions, None
 
 
+def read_dual_decisions():
+    return json.loads(DUAL_SCREEN_DECISIONS_PATH.read_text(encoding="utf-8")) if DUAL_SCREEN_DECISIONS_PATH.exists() else {}
+
+
+def apply_dual_decision(decisions, request):
+    repo = request["repo"]
+    if request.get("clear"):
+        decisions.pop(repo, None)
+        return decisions, None
+    if request.get("kind") not in DUAL_SCREEN_KINDS:
+        return decisions, "unknown kind"
+    if request["kind"] == "tool":
+        decisions[repo] = {"kind": "tool"}
+        return decisions, None
+    games = {}
+    for row in request.get("games", []):
+        titles = [title.strip() for title in row["titles"].split(";") if title.strip()]
+        if not titles and not row["platform"]:
+            continue
+        if not titles or row["platform"] not in PLATFORMS:
+            return decisions, "every row needs at least one game title and a platform"
+        known = games.setdefault(row["platform"], [])
+        known += [title for title in titles if title not in known]
+    if not games:
+        return decisions, "needs at least one game title and a platform"
+    decisions[repo] = {"kind": request["kind"], "games": games}
+    return decisions, None
+
+
+def known_games():
+    """Title -> platforms already in the index, so a decision can join the existing game."""
+    text = WEB_DATA_PATH.read_text(encoding="utf-8")
+    games = {}
+    for version in json.loads(text[text.index("{"):text.rindex("}") + 1])["gameVersions"]:
+        games.setdefault(version["title"], []).append(version["platform"])
+    return games
+
+
 def find_gh():
     on_path = shutil.which("gh")
     if on_path:
@@ -160,6 +202,9 @@ class ReviewHandler(BaseHTTPRequestHandler):
         elif self.path == "/api/igdb-queue":
             queue = json.loads(IGDB_QUEUE_PATH.read_text(encoding="utf-8")) if IGDB_QUEUE_PATH.exists() else []
             self.send_json({"items": queue, "decisions": read_igdb_decisions()})
+        elif self.path == "/api/dual-items":
+            items = json.loads(DUAL_SCREEN_QUEUE_PATH.read_text(encoding="utf-8")) if DUAL_SCREEN_QUEUE_PATH.exists() else []
+            self.send_json({"items": items, "decisions": read_dual_decisions(), "platforms": PLATFORMS, "games": known_games()})
         else:
             self.send_body(404, "text/plain", "not found")
 
@@ -179,6 +224,13 @@ class ReviewHandler(BaseHTTPRequestHandler):
                 self.send_json({"error": error}, 400)
                 return
             IGDB_DECISIONS_PATH.write_text(json.dumps(decisions, indent=1, ensure_ascii=False, sort_keys=True) + "\n", encoding="utf-8")
+            self.send_json({"decisions": decisions})
+        elif self.path == "/api/dual-decide":
+            decisions, error = apply_dual_decision(read_dual_decisions(), request)
+            if error:
+                self.send_json({"error": error}, 400)
+                return
+            DUAL_SCREEN_DECISIONS_PATH.write_text(json.dumps(decisions, indent=1, ensure_ascii=False, sort_keys=True) + "\n", encoding="utf-8")
             self.send_json({"decisions": decisions})
         elif self.path == "/api/igdb-apply":
             ok, output = run_script(str(ROOT / "igdb_lookup.py"))

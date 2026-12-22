@@ -68,6 +68,15 @@
   {"repo": "brianjr03/grandtheftcompanion", "kind": "companion", "platform": "pc", "games": {"Grand Theft Auto IV": "", "Grand Theft Auto V": ""}},
   {"repo": "cybranfox/ffxii-thor-companion", "kind": "companion", "platform": "pc", "games": {"Final Fantasy XII: The Zodiac Age": ""}},
   {"repo": "edjones01/fnvds", "kind": "companion", "platform": "pc", "games": {"Fallout: New Vegas": ""}},
+  {"repo": "enrique-paulino/dualscreendex", "kind": "companion", "platform": "gb", "games": {"Pokémon Red": "", "Pokémon Blue": "", "Pokémon Yellow": ""}},
+  {"repo": "enrique-paulino/dualscreendex", "kind": "companion", "platform": "gbc", "games": {"Pokémon Gold": "", "Pokémon Silver": "", "Pokémon Crystal": ""}},
+  {"repo": "enrique-paulino/dualscreendex", "kind": "companion", "platform": "gba", "games": {
+   "Pokémon Ruby": "", "Pokémon Sapphire": "", "Pokémon Emerald": "", "Pokémon FireRed": "", "Pokémon LeafGreen": ""}},
+  {"repo": "enrique-paulino/dualscreendex", "kind": "companion", "platform": "nds", "games": {
+   "Pokémon Platinum": "", "Pokémon: HeartGold & SoulSilver": "", "Pokémon Black Version": ""}},
+  {"repo": "enrique-paulino/dualscreendex", "kind": "companion", "platform": "3ds", "games": {"Pokémon X": ""}},
+  {"repo": "enrique-paulino/dualscreendex", "kind": "companion", "platform": "switch", "games": {
+   "Pokémon Sword": "", "Pokémon Shield": "", "Pokémon Brilliant Diamond": "", "Pokémon Shining Pearl": "", "Pokémon Scarlet & Violet": ""}},
   {"repo": "exojosh/aynthorsecondscreen", "kind": "companion", "platform": "pc", "games": {"Minecraft": ""}},
   {"repo": "gamersmood/sa-companion", "kind": "companion", "platform": "mobile", "games": {"Grand Theft Auto: San Andreas": ""}},
   {"repo": "harmssi/thor-ffix", "kind": "companion", "platform": "pc", "games": {"Final Fantasy IX": ""}},
@@ -82,7 +91,19 @@
   {"repo": "space001000/zomboidds", "kind": "companion", "platform": "pc", "games": {"Project Zomboid": ""}},
   {"repo": "waillio-pers/mhp3thorcompanion", "kind": "companion", "platform": "psp", "games": {"Monster Hunter Portable 3rd": ""}}
  ],
+ "rom_hacks": ["Pokémon Light Platinum", "Pokémon Monomyth", "Pokémon Unbound"],
+ "official": [],
  "titles": {
+  "A Link to the Past": ["The Legend of Zelda: A Link to the Past"],
+  "Oracle of Seasons": ["The Legend of Zelda: Oracle of Seasons"],
+  "BioShock Infinite: The Complete Edition": ["BioShock Infinite"],
+  "DRAGON QUEST XI S": ["DRAGON QUEST XI S: Echoes of an Elusive Age - Definitive Edition"],
+  "FINAL FANTASY (Pixel Remaster)": ["FINAL FANTASY I (Pixel Remaster)"],
+  "NieR:Automata The End of YoRHa Edition": ["NieR:Automata"],
+  "Pokémon Scarlet": ["Pokémon Scarlet & Violet"],
+  "Pokémon Violet": ["Pokémon Scarlet & Violet"],
+  "The Binding of Isaac: Afterbirth+": ["The Binding of Isaac"],
+  "The Witcher 3: Wild Hunt - Complete Edition": ["The Witcher 3: Wild Hunt"],
   "Crash Bandicoot: The Huge Adventure": ["Crash Bandicoot XS"],
   "Donkey Kong Country 2": ["Donkey Kong Country 2: Diddy Kong's Quest"],
   "Donkey Kong Country 3": ["Donkey Kong Country 3: Dixie Kong's Double Trouble!"],

@@ -26,7 +26,7 @@ def load_json(directory, filename):
 def load_feeds(data_dir):
     has_dual_screen = (data_dir / "dual-screen.json").exists()  # the 2026-12-16 snapshot predates it
     return {
-        "dual_screen": load_json(data_dir, "dual-screen.json") if has_dual_screen else {"options": [], "screens": {}},
+        "dual_screen": load_json(data_dir, "dual-screen.json") if has_dual_screen else {"options": [], "screens": {}, "listed": {}},
         "recompa_ports": load_json(data_dir, "recompa.json")["ports"],
         "quiver_apps": load_json(data_dir, "quiver.json"),
         "quiver_projects": {project["id"]: project for project in load_json(data_dir, "qprojects.json")},
@@ -116,6 +116,9 @@ TITLE_NOISE_WORDS = (
 GENERIC_PLATFORMS = {"pc", "dos"}
 
 
+PLATFORM_CODES = {canonical for _key, canonical in PLATFORM_MAP} | {"other"}
+
+
 def normalize_platform(raw_platform):
     platform_text = (raw_platform or "").lower().strip()
     if not platform_text:
@@ -202,8 +205,64 @@ def apply_dual_screen_list(claims, title_claims, curated, options):
             title_claims.pop(repo, None)
 
 
+def find_new_dual_screen(feeds, claims, title_claims, curated):
+    """Repos in GAFT or Dual-Screen-Games that nothing else identifies, reviewed or not, as review items."""
+    items = {}
+    for project in feeds["gaft_projects"]:
+        match = re.match(r"https?://github\.com/([^/]+/[^/#?]+)", project.get("project") or "")
+        repo = match.group(1).removesuffix(".git").lower() if match else None
+        if repo and claims.get(repo, set()) <= {"gaft"} and not title_claims.get(repo):
+            items[repo] = {"repo": repo, "app": project.get("title") or "", "title": "", "text": project.get("description") or "",
+                           "source": "GAFT: " + (project.get("category") or "?")}
+    for repo, entry in feeds["dual_screen"].get("listed", {}).items():
+        if repo not in claims and repo not in items:
+            items[repo] = {"repo": repo, **entry, "source": "Dual-Screen-Games: " + ("game" if entry["title"] else "companion app")}
+    return [item for repo, item in sorted(items.items()) if repo not in curated["listed"]]
+
+
+def drop_renamed(new_items, records, curated, options, repo_ids):
+    """A list may still use a repo's old name: skip those whose current name is already covered."""
+    def current_name(repo):
+        return repo_ids.get(repo, {}).get("full_name", repo).lower()
+
+    fetched = {option["repo"] for option in options if option["repo"] not in curated["decisions"]}
+    covered = {current_name(repo) for repo in curated["listed"] | fetched}
+    covered |= {record["name"].lower() for repo, record in records.items() if repo not in curated["decisions"]}
+    return [{**item, "dead": bool(repo_ids.get(item["repo"], {}).get("dead"))} for item in new_items if current_name(item["repo"]) not in covered]
+
+
 def option_version_id(title, platform):
     return "g-" + normalize_title(title).replace(" ", "-") + "-" + platform
+
+
+def option_keys(option):
+    """(title, platform) keys to try, best first. Pixel Navigator gives a family ("The Legend of Zelda") and one system for GB and GBC."""
+    system = option["platform"].replace("_", " ")
+    platforms = ["gbc", "gb"] if system == "game boy" else [option["platform"] if option["platform"] in PLATFORM_CODES else normalize_platform(system)]
+    titles = [option["title"]]
+    if option.get("family"):
+        titles += [option["family"] + ": " + option["title"], option["family"] + " " + option["title"]]
+    return [(normalize_title(title), platform) for title in titles for platform in platforms]
+
+
+def mark_rom_hacks(game_versions, curated):
+    """Hand-listed hacks, plus Pixel Navigator games that no other source lists and IGDB does not know as a regular game."""
+    matches = json.loads(IGDB_MATCHES_PATH.read_text(encoding="utf-8")) if IGDB_MATCHES_PATH.exists() else {}
+    hacks = {normalize_title(title) for title in curated["rom_hacks"]}
+    official = {normalize_title(title) for title in curated["official"]}
+    marked = []
+    for version in game_versions:
+        options = version.get("options", [])
+        if version["repos"] or any(option["kind"] == "port" for option in options):
+            continue
+        title = normalize_title(version["title"])
+        only_pixel_navigator = all(option["app"] == "Pixel Navigator" for option in options if "app" in option) and any("app" in option for option in options)
+        known = title in official or matches.get(version["id"], {}).get("status") == "auto"
+        if title in hacks or (only_pixel_navigator and not known):
+            version["romHack"] = True
+            marked.append(f"{version['title']} ({version['platform']})")
+    ROM_HACKS_PATH.write_text("\n".join(sorted(marked)) + "\n", encoding="utf-8")
+    print("rom hacks:", len(marked), "| listed in", ROM_HACKS_PATH.relative_to(ROOT).as_posix())
 
 
 def attach_options(game_versions, options):
@@ -213,15 +272,16 @@ def attach_options(game_versions, options):
         versions_by_key.setdefault((normalize_title(version["title"]), version["platform"]), version)
     created = 0
     for option in options:
-        key = (normalize_title(option["title"]), option["platform"])
+        keys = option_keys(option)
+        key = next((candidate for candidate in keys if candidate in versions_by_key), keys[0])
         if key not in versions_by_key:
-            versions_by_key[key] = {"title": option["title"], "platform": option["platform"], "repos": [], "id": option_version_id(*key)}
+            versions_by_key[key] = {"title": option["title"], "platform": key[1], "repos": [], "id": option_version_id(*key)}
             game_versions.append(versions_by_key[key])
             created += 1
         listed = versions_by_key[key].setdefault("options", [])
         if any(other["repo"] == option["repo"] for other in listed):
             continue
-        listed.append({field: value for field, value in option.items() if value and field not in ("title", "platform")})
+        listed.append({field: value for field, value in option.items() if value and field not in ("title", "platform", "title_id", "family")})
     print("dual-screen options:", sum(len(version.get("options", [])) for version in game_versions), "| game-versions created for them:", created)
 
 
@@ -241,6 +301,9 @@ def collect_second_screens(feeds):
         if match and SECOND_SCREEN_WORDS.search(description):
             screens[match.group(1).removesuffix(".git").lower()] = description
     screens.update(feeds["dual_screen"]["screens"])
+    for repo, entry in feeds["dual_screen"].get("listed", {}).items():
+        if not screens.get(repo):
+            screens[repo] = entry["text"]
     return screens
 
 
@@ -729,7 +792,7 @@ def build_queue(conflicts, disagreements, untitled, umbrella_suggestions, repo_i
 
 def write_queue(queue):
     lines = [f"# DWMG review queue ({len(queue)} items)", "",
-             "Resolve an item by adding any override that names one of its repos (ids are in data/repo_ids.json), or a `dismiss`.", ""]
+             "Resolve an item by adding any override that names one of its repos (ids are in data/repo_ids.json), or a `dismiss`. Items marked [dual-screen] are decided in the review tool's Dual-screen tab instead.", ""]
     for kind, reason, repos in queue:
         lines.append(f"- [{kind}] {reason}: " + ", ".join(repos))
     QUEUE_PATH.write_text("\n".join(lines) + "\n", encoding="utf-8")
@@ -779,6 +842,8 @@ def build_repo_records(repo_ids, tiers, claims, game_versions, link_sources):
     return records
 
 REVIEW_PATH = ROOT / "data" / "review.json"
+DUAL_SCREEN_QUEUE_PATH = ROOT / "data" / "dual_screen_queue.json"
+ROM_HACKS_PATH = ROOT / "data" / "rom_hacks.txt"
 ALL_VERSIONS_PATH = ROOT / "data" / "all_versions.json"
 README_EXCERPT_CHARS = 700
 MARKDOWN_NOISE = re.compile(r"!\[[^\]]*\]\([^)]*\)|<[^>]+>|\[!\[.*?\)\]\([^)]*\)")
@@ -943,6 +1008,10 @@ def main():
     curated = load_curated()
     options = all_options(feeds["dual_screen"], curated)
     title_claims, _groups = collect_title_claims(feeds, set(claims))
+    new_dual_screen = find_new_dual_screen(feeds, claims, title_claims, curated)
+    for item in new_dual_screen:
+        claims.pop(item["repo"], None)  # held back until reviewed: its only name is the repo's
+        title_claims.pop(item["repo"], None)
     apply_dual_screen_list(claims, title_claims, curated, options)
     tiers = assign_tiers(claims)
     scope = set(claims)
@@ -954,7 +1023,7 @@ def main():
     clusters_before_dedup = cluster_repos(scope, title_claims, strong_groups)
     print("game-versions before rename dedup:", len(clusters_before_dedup), "multi-repo:", sum(len(repos) > 1 for repos in clusters_before_dedup))
 
-    repo_ids = resolve_repo_ids(scope | {option["repo"] for option in options}, args.offline)
+    repo_ids = resolve_repo_ids(scope | {option["repo"] for option in options} | {item["repo"] for item in new_dual_screen}, args.offline)
     rename_groups = find_rename_duplicates(scope, repo_ids)
     clusters = cluster_repos(scope, title_claims, {**strong_groups, **{f"same-id:{index}": repos for index, repos in enumerate(rename_groups)}})
     print("game-versions after rename dedup:", len(clusters), "| rename duplicate groups:", len(rename_groups))
@@ -981,16 +1050,22 @@ def main():
     disagreements = find_title_disagreements(scope, title_claims)
     untitled = [repo for repo in scope if not any(normalize_title(title) for _s, title, _p in title_claims[repo])]
     queue = build_queue(conflicts, disagreements, untitled, umbrella_suggestions, repo_ids, overrides)
+    records = build_repo_records(repo_ids, tiers, claims, game_versions, collect_link_sources(feeds, scope))
+    new_dual_screen = drop_renamed(new_dual_screen, records, curated, options, repo_ids)
+    DUAL_SCREEN_QUEUE_PATH.write_text(json.dumps(new_dual_screen, ensure_ascii=False), encoding="utf-8")
+    undecided = [item for item in new_dual_screen if item["repo"] not in curated["decisions"]]
+    print("dual-screen review:", len(undecided), "undecided of", len(new_dual_screen))
+    queue += [("dual-screen", "new in " + item["source"], [item["repo"]]) for item in undecided]
     write_queue(queue)
     print("queue items:", len(queue), "| conflicts", len(conflicts), "title disagreements", len(disagreements), "untitled", len(untitled),
           "| umbrellas:", len(umbrellas), "auto suggestions:", len(umbrella_suggestions))
 
     art_by_repo = collect_art(feeds)
     attach_art(game_versions, art_by_repo)
-    records = build_repo_records(repo_ids, tiers, claims, game_versions, collect_link_sources(feeds, scope))
     attach_second_screens(records, game_versions, collect_second_screens(feeds), repo_ids)
     assign_ids(game_versions, umbrellas, repo_ids)
     apply_igdb_matches(game_versions)
+    mark_rom_hacks(game_versions, curated)
     if args.public:
         make_public_art(game_versions)
         write_web_data(umbrellas, game_versions, records, SITE_DATA_PATH)

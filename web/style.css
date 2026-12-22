@@ -41,7 +41,7 @@ main { padding: 10px; display: grid; gap: 10px; grid-template-columns: repeat(au
 .tab { font-size: 0.85rem; padding: 4px 10px; background: #2a2a2a; color: #eee; border: 1px solid #444; border-radius: 4px; }
 .tab.active { background: #26467a; }
 .chip.installed { background: #1d4d2b; color: #8fe0a4; }
-.card { scroll-margin-top: 56px; }
+.card, .dual-hint button { scroll-margin-top: 90px; }
 body.nav-active :focus { outline: 3px solid #ffd866; outline-offset: 2px; }
 .action { margin: 8px 8px 0 0; padding: 6px 12px; font-size: 0.95rem; color: #eee; background: #26467a; border: 1px solid #3b4a6b; border-radius: 4px; cursor: pointer; }
 .art-status { margin: 12px 0 4px; color: #8fe0a4; min-height: 1.2em; }

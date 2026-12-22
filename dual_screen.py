@@ -1,15 +1,34 @@
-"""Per-game lists of dual-screen emulators, plus second-screen notes for ports (see README "Dual-screen")."""
+"""Per-game lists of dual-screen emulators and multi-game native ports, plus second-screen notes for ports (see README "Dual-screen")."""
 import json
 import re
 from pathlib import Path
 
 CURATED_PATH = Path(__file__).parent / "dual_screen.json"
+DECISIONS_PATH = Path(__file__).parent / "dual_screen_decisions.json"
 RAW_URL = "https://raw.githubusercontent.com/"
 CONSOLE_PLATFORMS = {"GCN": "gc", "WII": "wii", "Genesis": "genesis"}
 
 
 def load_curated():
-    return json.loads(CURATED_PATH.read_text(encoding="utf-8"))
+    """The hand list with the review tool's decisions merged in; "listed" holds the repos the hand list alone covers."""
+    curated = json.loads(CURATED_PATH.read_text(encoding="utf-8"))
+    curated["listed"] = set(curated["tools"]) | {entry["repo"] for entry in curated["ports"] + curated["options"]}
+    curated["decisions"] = json.loads(DECISIONS_PATH.read_text(encoding="utf-8")) if DECISIONS_PATH.exists() else {}
+    return merge_decisions(curated)
+
+
+def merge_decisions(curated):
+    for repo, decision in curated["decisions"].items():
+        if decision["kind"] == "tool":
+            curated["tools"].append(repo)
+            continue
+        games = [(title, platform) for platform, titles in decision["games"].items() for title in titles]
+        if decision["kind"] == "port" and len(games) == 1:
+            curated["ports"].append({"repo": repo, "title": games[0][0], "platform": games[0][1]})
+        else:
+            curated["options"] += [{"repo": repo, "kind": decision["kind"], "platform": platform, "games": dict.fromkeys(titles, "")}
+                                   for platform, titles in decision["games"].items()]
+    return curated
 
 
 def table_rows(markdown):
@@ -35,12 +54,13 @@ def option(repo, app, title, platform, screen, url, note=""):
 
 def parse_eden_duo(readme):
     options = []
-    pattern = r"^\| \d+ \| \[([^\]]+)\]\(#([^)]+)\)[^|]*\| `[0-9A-F]+` \| ([^|]*)\|"
-    for title, anchor, game_version in re.findall(pattern, readme, re.M):
+    pattern = r"^\| \d+ \| \[([^\]]+)\]\(#([^)]+)\)[^|]*\| `([0-9A-F]+)` \| ([^|]*)\|"
+    for title, anchor, title_id, game_version in re.findall(pattern, readme, re.M):
         section = readme.split("\n## " + title + "\n", 1)[-1].split("\n## ", 1)[0] if "\n## " + title + "\n" in readme else ""
         features = [feature.rstrip(".:") for feature in re.findall(r"^- \*\*(.+?)\*\*", section, re.M)]
         url = "https://github.com/igawa6/eden-duo-companions#" + anchor
-        options.append(option("igawa6/eden-duo", "Eden Duo", title, "switch", ", ".join(features), url, "Needs game version " + game_version.strip()))
+        found = option("igawa6/eden-duo", "Eden Duo", title, "switch", ", ".join(features), url, "Needs game version " + game_version.strip())
+        options.append({**found, "title_id": title_id})
     return options
 
 
@@ -88,11 +108,75 @@ def parse_emulnk(index_text):
     return options
 
 
+def native_port(repo, app, title, platform, url, note, companion=None):
+    """companion: what its second screen shows, or None when the game has no companion ("single")."""
+    return {**option(repo, app, title, platform, companion or "", url, note), "kind": "port", "single": companion is None}
+
+
+def parse_peanuts(readme, eden_options):
+    """Peanuts Native runs the Eden Duo companions, so their descriptions are shared by title id."""
+    screens = {found["title_id"]: found["screen"] for found in eden_options}
+    url = "https://github.com/igawa6/peanuts-native#supported-games"
+    rows = re.findall(r"^\| ([^|]+) \| `([0-9A-F]{16})` \| ([^|]*) \| (Yes|No) \|", readme, re.M)
+    return [native_port("igawa6/peanuts-native", "Peanuts Native", plain(title), "switch", url, "Needs game version " + game_version.strip(),
+                        screens.get(title_id, "") if companion == "Yes" else None)
+            for title, title_id, game_version, companion in rows]
+
+
+def parse_banana(readme):
+    """Switch 2 title ids start with 04. "Nintendo Switch 2 Edition" is dropped so the game joins its other platforms."""
+    url = "https://github.com/Kaoz625/BananaNative#games"
+    rows = re.findall(r"^\| \[([^\]]+)\]\(dm/games/([0-9A-F]{16})/[^)]*\) \| ([^|]*) \| (\w+)", readme, re.M)
+    return [native_port("kaoz625/banananative", "Banana Native", re.sub(r" [-–] Nintendo Switch 2 Edition$", "", title),
+                        "switch2" if title_id.startswith("04") else "switch", url,
+                        ("" if status == "Supported" else status + ". ") + "Needs game version " + game_version.strip())
+            for title, title_id, game_version, status in rows]
+
+
+def joined_table(markdown, header_start):
+    """Rows of the table whose header starts with header_start; a row broken over several lines is joined again."""
+    lines = []
+    for line in markdown[markdown.index(header_start):].splitlines():
+        if not line.strip():
+            break
+        if line.startswith("|"):
+            lines.append(line)
+        else:
+            lines[-1] += " " + line
+    return [[cell.strip() for cell in line.strip().strip("|").split("|")] for line in lines]
+
+
+def parse_pixel_navigator(document):
+    """The list does not mark ROM hacks and files Game Boy Color games under game_boy; build.py settles both."""
+    url = "https://github.com/ChimeraGaming/PixelNavigator/blob/HEAD/Documentation/GameSupport/SupportedGames.md"
+    header, _divider, *rows = joined_table(document, "| Game ID |")
+    options = []
+    for row in rows:
+        fields = dict(zip(header, row))
+        if fields["Tracking route"] != "LIVE":
+            continue
+        title = re.sub(r" GB[AC]?$", "", plain(fields["Game"]))
+        found = option("chimeragaming/pixelnavigator", "Pixel Navigator", title, fields["System"], "Live map with your position", url,
+                       "Made for game version " + plain(fields["Declared version"]))
+        options.append({**found, "kind": "companion", "family": plain(fields["Family"])})
+    return options
+
+
 def parse_games_list(readme):
     """codm2000/Dual-Screen-Games: repo -> what its second screen shows. Eden Duo rows come from its own list."""
     games = readme.split("## Companion Apps", 1)[0]
     rows = re.findall(r"^\| \[[^\]]+\]\(https://github\.com/([^/)]+/[^/)#?]+)[^)]*\) \| [^|]+\| ([^|]+)\|", games, re.M)
     return {repo.lower(): plain(text) for repo, text in rows if repo.lower() != "igawa6/eden-duo-companions"}
+
+
+def parse_listed(readme):
+    """Every GitHub project in codm2000/Dual-Screen-Games, games and companion apps, for spotting new ones."""
+    listed = {}
+    for row in table_rows(readme):
+        link = re.match(r"\[([^\]]+)\]\(https://github\.com/([^/)]+/[^/)#?]+)", row[0])
+        if link and link.group(2).lower() != "igawa6/eden-duo-companions":
+            listed[link.group(2).lower()] = {"app": link.group(1).replace("🤖", "").strip(), "title": plain(row[1]) if len(row) > 2 else "", "text": plain(row[-1])}
+    return listed
 
 
 SOURCES = [
@@ -103,7 +187,10 @@ SOURCES = [
     ("PPSSPP Duo", "mkaflowski/PPSSPP-Duo/HEAD/README.md", parse_ppsspp_duo),
     ("PadPort", "mkaflowski/PadPort/HEAD/README.md", parse_padport),
     ("EmuLnk", "EmuLnk/emulnk-repo/HEAD/index.json", parse_emulnk),
+    ("Pixel Navigator", "ChimeraGaming/PixelNavigator/HEAD/Documentation/GameSupport/SupportedGames.md", parse_pixel_navigator),
+    ("Banana Native", "Kaoz625/BananaNative/HEAD/README.md", parse_banana),
 ]
+PEANUTS_PATH = "igawa6/peanuts-native/HEAD/README.md"
 GAMES_LIST_PATH = "codm2000/Dual-Screen-Games/HEAD/README.md"
 
 
@@ -114,9 +201,14 @@ def fetch_dual_screen(fetch_text):
         assert found, "no games parsed for " + name + ": its list format changed"
         print(f"dual-screen {name}: {len(found)} games")
         options += found
-    screens = parse_games_list(fetch_text(RAW_URL + GAMES_LIST_PATH))
+    peanuts = parse_peanuts(fetch_text(RAW_URL + PEANUTS_PATH), [found for found in options if found["app"] == "Eden Duo"])
+    assert peanuts, "no games parsed for Peanuts Native: its list format changed"
+    print(f"dual-screen Peanuts Native: {len(peanuts)} games")
+    options += peanuts
+    games_list = fetch_text(RAW_URL + GAMES_LIST_PATH)
+    screens = parse_games_list(games_list)
     assert screens, "no games parsed for the Dual-Screen-Games list"
-    return {"options": options, "screens": screens}
+    return {"options": options, "screens": screens, "listed": parse_listed(games_list)}
 
 
 def all_options(feed, curated):

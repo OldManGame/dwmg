@@ -17995,5 +17995,120 @@
 "fork_of": null,
 "description": "The Eden Nintendo Switch 1 Emulator",
 "topics": []
+},
+"ialshareef/ctr-nf-android-port": {
+"id": 1496119763,
+"full_name": "ialshareef/CTR-NF-android-port",
+"fork_of": null,
+"description": "",
+"topics": []
+},
+"igawa6/peanuts-native": {
+"id": 1455347876,
+"full_name": "igawa6/peanuts-native",
+"fork_of": null,
+"description": "",
+"topics": []
+},
+"kaoz625/banananative": {
+"id": 1471952236,
+"full_name": "Kaoz625/BananaNative",
+"fork_of": null,
+"description": "Mirror of git.eden-emu.dev/moceure/BananaNative (Banana Native: Switch 2 games native on Android, port of nxnative)",
+"topics": []
+},
+"keduzbyte/black-ptbr-android": {
+"id": 1505812013,
+"full_name": "keduzbyte/black-ptbr-android",
+"fork_of": null,
+"description": "BLACK (Xbox, 2006) PT-BR para Android arm64 - port nativo com HUD tatico BLACK, look-through, MIRA DINAMICA, AUTO RUN, 100% PT-BR; Vulkan, sem emulador",
+"topics": [
+"android",
+"arm64",
+"black",
+"game-port",
+"hud",
+"pt-br",
+"recompilation",
+"touch-controls",
+"vulkan",
+"xbox"
+]
+},
+"matthewpc12/rpf2mwk": {
+"id": 1498489726,
+"full_name": "Matthewpc12/RPF2MWK",
+"fork_of": "Dmr77680/D2N",
+"description": "D2N fork for Retroid Pocket Flip 2 and Pocket 5",
+"topics": []
+},
+"tekrantgaming/earthworm-jim-hd-recompiled": {
+"id": 1408042090,
+"full_name": "TekRantGaming/earthworm-jim-hd-recompiled",
+"fork_of": null,
+"description": "Native PC port of Earthworm Jim HD (Xbox Live Arcade) via static recompilation, with the TRG launcher",
+"topics": []
+},
+"treegecko/mxt": {
+"id": 1490577381,
+"full_name": "trEEgEcko/MxT",
+"fork_of": null,
+"description": "Native port of Manx TT Super Bike (PC). Code only, bring your own game files.",
+"topics": []
+},
+"zmathias/open-lines": {
+"id": 1459025406,
+"full_name": "ZMathias/open-lines",
+"fork_of": null,
+"description": "Reverse-engineered version of an old game called Arcade Lines.",
+"topics": []
+},
+"chimeragaming/fanmakepokemonmaps_android": {
+"id": 1328272411,
+"full_name": "ChimeraGaming/FanmakePokemonMaps_Android",
+"fork_of": null,
+"description": "A live map database built for the AYN Thor (JoiPlay).",
+"topics": []
+},
+"darkaxt/dualscreendex": {
+"id": 1328203063,
+"full_name": "Darkaxt/DualScreenDex",
+"fork_of": "enrique-paulino/DualScreenDex",
+"description": "Passive ROM-derived Pok\u00e9dex companion for GB/GBC/GBA Pok\u00e9mon games in RetroArch. Parses each ROM locally, reads SaveRAM and validated live memory, and provides dual-screen or overlay battle, map, team, area, evolution, move, and ability views\u2014without OCR, cheats, or per-hack profiles.",
+"topics": [
+"android",
+"ayn-thor",
+"dual-screen",
+"game-boy",
+"game-boy-advance",
+"game-boy-color",
+"kotlin",
+"pokedex",
+"pokemon",
+"retroarch",
+"rom-hacks"
+]
+},
+"mastercook777/heimdall-ayn-thor-assistant": {
+"id": 1315797488,
+"full_name": "mastercook777/Heimdall-AYN-Thor-Assistant",
+"fork_of": null,
+"description": "An open-source lower-screen assistant for AYN Thor.",
+"topics": []
+},
+"sofianeelhor/pkforge": {
+"id": 1303617434,
+"full_name": "sofianeelhor/PKForge",
+"fork_of": null,
+"description": "Pok\u00e9mon save editor and bank for Android",
+"topics": [
+"android",
+"ayn-thor",
+"maui",
+"pkhex",
+"pokemon",
+"save-editor",
+"skiasharp"
+]
 }
 }

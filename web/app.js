@@ -45,38 +45,55 @@ function foldText(text) {
   return text.normalize("NFKD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
 }
 
-const DUAL_SCREEN_KEY = "dwmg.dualScreen";
+// Checkbox id -> localStorage key. Both are off until turned on; ROM hacks only shows while dual-screen is on.
+const TOGGLE_KEYS = { dualscreen: "dwmg.dualScreen", romhacks: "dwmg.romHacks" };
 
 function includesDualScreen() {
   return document.getElementById("dualscreen").checked;
 }
 
-function setDualScreen(included) {
-  document.getElementById("dualscreen").checked = included;
+function includesRomHacks() {
+  return document.getElementById("romhacks").checked;
+}
+
+function setToggle(id, included) {
+  document.getElementById(id).checked = included;
+  document.getElementById("romhacksLabel").hidden = !includesDualScreen();
   try {
-    localStorage.setItem(DUAL_SCREEN_KEY, included ? "1" : "");
+    localStorage.setItem(TOGGLE_KEYS[id], included ? "1" : "");
   } catch (failure) {
     // storage unavailable: the choice lasts until the page closes
   }
   searchIndex = null;
+  hiddenIndex = null;
   render();
   if (window.location.hash.slice(1) !== ART_SETTINGS_HASH) renderPanel();
 }
 
-function restoreDualScreen() {
+function restoreToggles() {
   try {
-    document.getElementById("dualscreen").checked = Boolean(localStorage.getItem(DUAL_SCREEN_KEY));
+    Object.entries(TOGGLE_KEYS).forEach(([id, key]) => { document.getElementById(id).checked = Boolean(localStorage.getItem(key)); });
   } catch (failure) {
-    // storage unavailable: stays off
+    // storage unavailable: both stay off
   }
+  document.getElementById("romhacksLabel").hidden = !includesDualScreen();
+}
+
+function isPortOption(option) {
+  return option.kind === "port";
 }
 
 function hasPort(version) {
-  return version.repos.length > 0;
+  return version.repos.length > 0 || (version.options || []).some(isPortOption);
 }
 
 function isListed(version) {
-  return includesDualScreen() || hasPort(version);
+  return hasPort(version) || (includesDualScreen() && (includesRomHacks() || !version.romHack));
+}
+
+// What the "hidden" line counts: ROM hacks are only mentioned while dual-screen is on.
+function isHinted(version) {
+  return !isListed(version) && (includesDualScreen() || includesRomHacks() || !version.romHack);
 }
 
 function buildEntries(keepVersion = isListed) {
@@ -96,7 +113,7 @@ function allEntries() {
 }
 
 function isVerified(version) {
-  return (includesDualScreen() && Boolean(version.options)) || version.repos.some((repo) => data.repos[repo].tier !== "C");
+  return (version.options || []).some((option) => includesDualScreen() || isPortOption(option)) || version.repos.some((repo) => data.repos[repo].tier !== "C");
 }
 
 let searchIndex = null;
@@ -118,14 +135,14 @@ function indexEntries(entries) {
 }
 
 function countHiddenGames(query, platform) {
-  if (!hiddenIndex) hiddenIndex = indexEntries(buildEntries((version) => !hasPort(version)));
+  if (!hiddenIndex) hiddenIndex = indexEntries(buildEntries(isHinted));
   return DWMGSearch.rank(hiddenIndex, query)
     .filter(({ entry, score }) => score >= DWMGSearch.WEAK_BELOW && visibleEntry(entry, platform, true)).length;
 }
 
-function dualScreenHint(count, noun) {
+function hiddenHint(count, noun, toggleId) {
   const show = element("button", "chip-button", "Show");
-  show.onclick = () => setDualScreen(true);
+  show.onclick = () => setToggle(toggleId, true);
   return [count + " " + noun + (count === 1 ? "" : "s") + " hidden.", show];
 }
 
@@ -242,7 +259,7 @@ function renderOption(option) {
   const kind = OPTION_KINDS[option.kind];
   if (kind) row.append(element("span", "badge", kind));
   if (option.dead) row.append(element("span", "badge dead", "repo missing"));
-  row.append(...secondScreenNodes(option.screen));
+  if (includesDualScreen() && !option.single) row.append(...secondScreenNodes(option.screen));
   if (option.note) row.append(element("div", "second-screen", option.note));
   if (option.url) {
     const link = element("a", "", option.app + " game list");
@@ -269,6 +286,7 @@ function renderCard(entry) {
   if (shownPlatforms.length < platforms.length) body.append(element("span", "chip", platforms.length - shownPlatforms.length + " other"));
   const installedRecordsShown = versions.flatMap((version) => recordsFor(version.id));
   if (installedRecordsShown.length) body.append(element("span", "badge installed", installedLabel(installedRecordsShown)));
+  if (versions.every((version) => version.romHack)) body.append(element("span", "badge", "ROM hack"));
   if (versions.every((version) => !isVerified(version))) body.append(element("span", "badge", TIER_C_NOTE));
   card.append(body);
   return card;
@@ -280,9 +298,10 @@ function renderVersion(version) {
   section.append(renderArt(version), block);
   const records = recordsFor(version.id);
   block.append(element("span", records.length ? "chip installed" : "chip", version.platform + (version.guessed ? " (guessed)" : "")));
+  if (version.romHack) block.append(element("span", "badge", "ROM hack"));
   if (records.length) block.append(element("span", "badge installed", installedLabel(records)));
   version.repos.forEach((repo) => block.append(renderRepo(repo, records)));
-  if (includesDualScreen()) (version.options || []).forEach((option) => block.append(renderOption(option)));
+  (version.options || []).filter((option) => includesDualScreen() || isPortOption(option)).forEach((option) => block.append(renderOption(option)));
   return section;
 }
 
@@ -347,10 +366,10 @@ function renderPanel() {
   close.onclick = () => { window.location.hash = ""; };
   panel.replaceChildren(close, element("h2", "", entry.title));
   orderVersions(entry.versionIndexes).filter(isListed).forEach((version) => panel.append(renderVersion(version)));
-  const optionCount = entry.versionIndexes.reduce((total, index) => total + (data.gameVersions[index].options || []).length, 0);
+  const optionCount = entry.versionIndexes.reduce((total, index) => total + (data.gameVersions[index].options || []).filter((option) => !isPortOption(option)).length, 0);
   if (optionCount && !includesDualScreen()) {
     const hint = element("div", "dual-hint");
-    hint.append(...dualScreenHint(optionCount, "dual-screen option"));
+    hint.append(...hiddenHint(optionCount, "dual-screen option", "dualscreen"));
     panel.append(hint);
   }
   panel.hidden = false;
@@ -493,10 +512,11 @@ function render() {
   const results = document.getElementById("results");
   results.replaceChildren(...entries.map(renderCard));
   renderHero();
-  const hiddenGames = !installedView && query.trim() && !includesDualScreen() ? countHiddenGames(query, platform) : 0;
+  const hiddenGames = !installedView && query.trim() ? countHiddenGames(query, platform) : 0;
   const hint = document.getElementById("dualHint");
   hint.hidden = !hiddenGames;
-  hint.replaceChildren(...(hiddenGames ? dualScreenHint(hiddenGames, "dual-screen-only game") : []));
+  const hintParts = includesDualScreen() ? ["ROM hack", "romhacks"] : ["dual-screen-only game", "dualscreen"];
+  hint.replaceChildren(...(hiddenGames ? hiddenHint(hiddenGames, ...hintParts) : []));
   const suggestions = document.getElementById("suggestions");
   suggestions.hidden = true;
   const wantsSuggestions = !installedView && query.trim() && (entries.length === 0 || lastBestScore < DWMGSearch.WEAK_BELOW);
@@ -553,7 +573,7 @@ function setUpArtButton() {
 }
 
 if (typeof document !== "undefined") {
-  restoreDualScreen();
+  restoreToggles();
   loadCachedArt();
   setUpArtButton();
   fillPlatforms();
@@ -565,7 +585,7 @@ if (typeof document !== "undefined") {
   }, true);
   document.getElementById("platform").addEventListener("change", render);
   document.getElementById("unverified").addEventListener("change", render);
-  document.getElementById("dualscreen").addEventListener("change", (event) => setDualScreen(event.target.checked));
+  Object.keys(TOGGLE_KEYS).forEach((id) => document.getElementById(id).addEventListener("change", (event) => setToggle(id, event.target.checked)));
   window.addEventListener("hashchange", renderPanel);
   render();
   renderPanel();

@@ -38,6 +38,7 @@ button.danger { background: #6a2424; }
   <button id="tabPlatform" class="tab active">Platforms</button>
   <button id="tabAll" class="tab">All games</button>
   <button id="tabArt" class="tab">Art</button>
+  <button id="tabDual" class="tab">Dual-screen</button>
   <input id="filter" type="search" placeholder="Filter by title or repo">
   <span id="platformControls">
     <span id="reviewFilters">
@@ -52,11 +53,17 @@ button.danger { background: #6a2424; }
     <label><input id="artShowNone" type="checkbox" checked> include no-candidate</label>
     <button id="applyArt" class="primary">Apply (lookup + rebuild)</button>
   </span>
+  <span id="dualControls" class="hidden">
+    <label><input id="dualUndecidedOnly" type="checkbox" checked> undecided only</label>
+    <button id="rebuildDual" class="primary">Rebuild</button>
+  </span>
   <button id="publish" class="primary">Publish</button>
   <span id="count"></span> <span id="status"></span>
 </header>
 <main id="list"></main>
 <main id="artList" class="hidden"></main>
+<main id="dualList" class="hidden"></main>
+<datalist id="gameTitles"></datalist>
 <script>
 let state = { items: [], decisions: {}, platforms: [] };
 let allState = { items: [] };
@@ -261,11 +268,99 @@ async function loadArt() {
   renderArt();
 }
 
+let dualState = { items: [], decisions: {}, platforms: [], games: {} };
+
+async function decideDual(repo, change) {
+  const result = await post("/api/dual-decide", { repo, ...change });
+  if (result.error) { document.getElementById("status").textContent = result.error; return; }
+  dualState.decisions = result.decisions;
+  document.getElementById("status").textContent = "saved (click Rebuild to apply)";
+  renderDual();
+}
+
+function renderDualItem(item) {
+  const decision = dualState.decisions[item.repo];
+  const card = element("div", "item" + (decision ? " done" : ""));
+  const head = element("div", "title", item.app || item.repo);
+  head.append(element("span", "current", item.source + (item.dead ? " | repo missing" : "")));
+  const link = element("a", "", item.repo);
+  link.href = "https://github.com/" + item.repo;
+  link.target = "_blank";
+  link.rel = "noopener";
+  const repo = element("div", "repo");
+  repo.append(link, element("div", "readme", item.text));
+  const rows = element("div");
+  const addRow = (startTitles, startPlatform) => rows.append(dualGameRow(startTitles, startPlatform));
+  if (decision && decision.games) Object.entries(decision.games).forEach(([platform, titles]) => addRow(titles.join("; "), platform));
+  else addRow(item.title, "");
+  const more = element("button", "", "+ another platform");
+  more.onclick = () => addRow("", "");
+  const games = () => [...rows.children].map((row) => ({ titles: row.querySelector("input").value, platform: row.querySelector("select").value }));
+  const actions = element("div", "actions");
+  actions.append(more);
+  [["companion", "Companion app"], ["emulator", "Emulator"], ["port", "Port"]].forEach(([kind, label]) => {
+    const button = element("button", "primary", label);
+    button.onclick = () => decideDual(item.repo, { kind, games: games() });
+    actions.append(button);
+  });
+  const tool = element("button", "danger", "Not a game (tool)");
+  tool.onclick = () => decideDual(item.repo, { kind: "tool" });
+  actions.append(tool);
+  if (decision) {
+    const undo = element("button", "", "Undo");
+    undo.onclick = () => decideDual(item.repo, { clear: true });
+    actions.append(element("span", "tag", "decision: " + decision.kind), undo);
+  }
+  card.append(head, repo, rows, actions);
+  return card;
+}
+
+function dualGameRow(startTitles, startPlatform) {
+  const row = element("div", "actions");
+  const titles = element("input");
+  titles.placeholder = "Game title (several: separate with ;)";
+  titles.setAttribute("list", "gameTitles");
+  titles.size = 40;
+  titles.value = startTitles;
+  const platform = element("select");
+  platform.append(new Option("platform...", ""));
+  dualState.platforms.forEach((code) => platform.append(new Option(code, code)));
+  const note = element("span", "meta");
+  const describe = () => {
+    const known = dualState.games[titles.value.trim()];
+    if (known && !platform.value) platform.value = known[0];
+    note.textContent = !titles.value.trim() ? "" : known ? "in DWMG as: " + known.join(", ") : "not in DWMG under this exact title";
+  };
+  platform.value = startPlatform;
+  titles.oninput = describe;
+  describe();
+  row.append(titles, platform, note);
+  return row;
+}
+
+function renderDual() {
+  const text = document.getElementById("filter").value.trim().toLowerCase();
+  const undecidedOnly = document.getElementById("dualUndecidedOnly").checked;
+  const shown = dualState.items.filter((item) => !(undecidedOnly && dualState.decisions[item.repo]) && (!text || (item.app + " " + item.repo + " " + item.title).toLowerCase().includes(text)));
+  document.getElementById("dualList").replaceChildren(...shown.map(renderDualItem));
+  document.getElementById("count").textContent = shown.length + " of " + dualState.items.length;
+}
+
+async function loadDual() {
+  dualState = await (await fetch("/api/dual-items")).json();
+  document.getElementById("gameTitles").replaceChildren(...Object.keys(dualState.games).map((title) => new Option(title)));
+  renderDual();
+}
+
 async function showTab(tab) {
   activeTab = tab;
   const art = tab === "art";
-  document.getElementById("list").classList.toggle("hidden", art);
-  document.getElementById("platformControls").classList.toggle("hidden", art);
+  const dual = tab === "dual";
+  document.getElementById("list").classList.toggle("hidden", art || dual);
+  document.getElementById("platformControls").classList.toggle("hidden", art || dual);
+  document.getElementById("dualList").classList.toggle("hidden", !dual);
+  document.getElementById("dualControls").classList.toggle("hidden", !dual);
+  document.getElementById("tabDual").classList.toggle("active", dual);
   document.getElementById("reviewFilters").classList.toggle("hidden", tab === "all");
   document.getElementById("artList").classList.toggle("hidden", !art);
   document.getElementById("artControls").classList.toggle("hidden", !art);
@@ -274,6 +369,7 @@ async function showTab(tab) {
   document.getElementById("tabArt").classList.toggle("active", art);
   document.getElementById("status").textContent = "";
   if (art) loadArt();
+  else if (dual) await loadDual();
   else if (tab === "all") await loadAll();
   else render();
 }
@@ -296,6 +392,15 @@ async function loadAll() {
 document.getElementById("tabPlatform").onclick = () => showTab("platform");
 document.getElementById("tabAll").onclick = () => showTab("all");
 document.getElementById("tabArt").onclick = () => showTab("art");
+document.getElementById("tabDual").onclick = () => showTab("dual");
+document.getElementById("dualUndecidedOnly").onchange = renderDual;
+document.getElementById("rebuildDual").onclick = async () => {
+  const status = document.getElementById("status");
+  status.textContent = "rebuilding...";
+  const result = await post("/api/rebuild", {});
+  await loadDual();
+  status.textContent = result.ok ? "rebuilt" : "build failed: " + result.output;
+};
 ["artUndecidedOnly", "artShowAuto", "artShowNone"].forEach((id) => { document.getElementById(id).onchange = renderArt; });
 document.getElementById("applyArt").onclick = async () => {
   const status = document.getElementById("status");
@@ -305,13 +410,13 @@ document.getElementById("applyArt").onclick = async () => {
   await loadArt();
 };
 document.getElementById("publish").onclick = async () => {
-  if (!confirm("Commit and push overrides.json and igdb_decisions.json to GitHub, and rebuild the public site?")) return;
+  if (!confirm("Commit and push your review decisions (overrides.json, igdb_decisions.json, dual_screen_decisions.json) to GitHub, and rebuild the public site?")) return;
   const status = document.getElementById("status");
   status.textContent = "publishing...";
   const result = await post("/api/publish", {});
   status.textContent = result.ok ? "published: site rebuild started" : "publish failed: " + result.output;
 };
-document.getElementById("filter").oninput = () => (activeTab === "art" ? renderArt() : render());
+document.getElementById("filter").oninput = () => (activeTab === "art" ? renderArt() : activeTab === "dual" ? renderDual() : render());
 document.getElementById("undecidedOnly").onchange = render;
 document.getElementById("guessedOnly").onchange = render;
 document.getElementById("rebuild").onclick = async () => {

@@ -55,7 +55,10 @@ function moveFocus(direction) {
   let bestScore = Infinity;
   candidates.forEach((candidate) => {
     if (candidate === current) return;
-    const score = directionScore(origin, boxCenter(candidate), direction);
+    const target = boxCenter(candidate);
+    const vertical = direction === "up" || direction === "down";
+    if (vertical && candidate.closest("#dualHint")) target.x = origin.x; // its row spans the page, so up/down must not skip it
+    const score = directionScore(origin, target, direction);
     if (score !== null && score < bestScore) {
       best = candidate;
       bestScore = score;
@@ -92,7 +95,10 @@ function activateFocused() {
 function leaveTextInput() {
   typingInSearch = false;
   document.activeElement.blur();
-  moveFocus("down");
+  const showButton = document.querySelector("#dualHint button");
+  if (showButton && !document.querySelector("#results .card")) focusNode(showButton);
+  else moveFocus("down");
+  window.scrollTo(0, 0); // keep the "hidden" line above the results in view
 }
 
 function goBack() {
@@ -143,6 +149,7 @@ document.addEventListener("keydown", (event) => {
   }
   if (isTextInput(target)) {
     if (event.key === "Enter") {
+      event.preventDefault(); // or the same press also clicks whatever gets focus next
       if (typingInSearch) goBack();
       else typingInSearch = true;
     } else if (event.key.length === 1) typingInSearch = true;
@@ -180,7 +187,7 @@ window.addEventListener("hashchange", () => {
     if (document.activeElement && document.activeElement.matches(".card")) returnFocusHref = document.activeElement.getAttribute("href");
     if (document.body.classList.contains("nav-active")) {
       const first = panel.querySelector(".repo-name") || panel.querySelector("button");
-      if (first) focusNode(first);
+      if (first) setTimeout(() => focusNode(first), 50);
     }
     return;
   }

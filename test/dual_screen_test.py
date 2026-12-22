@@ -3,8 +3,8 @@ import unittest
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent.parent))
-from build import apply_dual_screen_list, attach_options
-from dual_screen import all_options, parse_eden_duo, parse_emulnk, parse_gba_ds, parse_gba_duo
+from build import apply_dual_screen_list, attach_options, find_new_dual_screen, option_keys
+from dual_screen import all_options, merge_decisions, parse_listed, parse_banana, parse_eden_duo, parse_emulnk, parse_gba_ds, parse_gba_duo, parse_peanuts, parse_pixel_navigator
 
 
 class ParserTest(unittest.TestCase):
@@ -29,6 +29,40 @@ class ParserTest(unittest.TestCase):
         self.assertEqual([(found["title"], found["platform"]) for found in parse_emulnk(index)], [("Wind Waker", "gc")])
 
 
+class NativePortTest(unittest.TestCase):
+    def test_peanuts_takes_companion_text_from_eden_duo(self):
+        readme = ("| Metroid Dread | `010093801237C000` | 2.1.0 | Yes | |\n| Bayonetta | `010076F0049A2000` | 1.1 | No |  |\n")
+        dread, bayonetta = parse_peanuts(readme, [{"title_id": "010093801237C000", "screen": "Area map"}])
+        self.assertEqual((dread["kind"], dread["screen"], dread["single"]), ("port", "Area map", False))
+        self.assertEqual((bayonetta["screen"], bayonetta["single"]), ("", True))
+
+    def test_banana_platform_edition_suffix_and_status(self):
+        readme = ("| [Super Mario Odyssey - Nintendo Switch 2 Edition](dm/games/0400000000010000/README.md) | 1.4.1 | Experimental |  |\n"
+                  "| [DRAGON BALL FighterZ](dm/games/0100A250097F0000/README.md) | 1.33 | Supported |\n")
+        self.assertEqual([(found["title"], found["platform"], found["note"]) for found in parse_banana(readme)], [
+            ("Super Mario Odyssey", "switch2", "Experimental. Needs game version 1.4.1"), ("DRAGON BALL FighterZ", "switch", "Needs game version 1.33")])
+
+
+class PixelNavigatorTest(unittest.TestCase):
+    TABLE = ("Pack source:\n\n| Game ID | Game | Family | System | Declared version | Tracking route | Pack shards |\n| --- | --- | --- | --- | --- | --- | --- |\n"
+             "| zelda_oracle_of_ages | Oracle of Ages | The Legend of Zelda | game_boy | USA | LIVE | 1 |\n"
+             "| zelda_a_link_to_the_past_gba | A Link to the Past GBA | The Legend of Zelda | game_boy_advance | USA /\nDefinitive | LIVE | 1 |\n"
+             "| some_game | Some Game | Some | game_boy | v1 | LAUNCH_ONLY | 0 |\n\nMore text\n")
+
+    def test_broken_row_is_joined_and_launch_only_skipped(self):
+        found = parse_pixel_navigator(self.TABLE)
+        self.assertEqual([(entry["title"], entry["note"]) for entry in found],
+                         [("Oracle of Ages", "Made for game version USA"), ("A Link to the Past", "Made for game version USA / Definitive")])
+
+    def test_joins_existing_games_by_family_and_either_game_boy(self):
+        ages, past = parse_pixel_navigator(self.TABLE)
+        self.assertIn(("legend of zelda oracle of ages", "gbc"), option_keys(ages))
+        versions = [{"title": "The Legend of Zelda: Oracle of Ages", "platform": "gbc", "repos": ["a/b"]}]
+        attach_options(versions, [ages, past])
+        self.assertEqual([(version["title"], version["platform"]) for version in versions],
+                         [("The Legend of Zelda: Oracle of Ages", "gbc"), ("A Link to the Past", "gba")])
+
+
 class AttachTest(unittest.TestCase):
     def option(self, title, repo="igawa6/eden-duo"):
         return {"repo": repo, "app": "Eden Duo", "kind": "emulator", "title": title, "platform": "switch", "screen": "", "url": "", "note": ""}
@@ -47,6 +81,27 @@ class AttachTest(unittest.TestCase):
         claims = {"x/tool": {"gaft"}, "igawa6/eden-duo": {"gaft"}, "y/both": {"gaft", "recompa_apk"}}
         apply_dual_screen_list(claims, {}, {"ports": [], "tools": ["x/tool", "y/both"]}, [self.option("Hades II")])
         self.assertEqual(set(claims), {"y/both"})
+
+
+class ReviewQueueTest(unittest.TestCase):
+    def test_listed_repos_from_both_tables(self):
+        readme = ("| [New Port 🤖](https://github.com/A/Port) | Some Game | Map. |\n| [Helper](https://github.com/B/Helper) | Shows guides. |\n"
+                  "| [X](https://github.com/igawa6/eden-duo-companions) | Y | Z |")
+        self.assertEqual(parse_listed(readme), {"a/port": {"app": "New Port", "title": "Some Game", "text": "Map."},
+                                                "b/helper": {"app": "Helper", "title": "", "text": "Shows guides."}})
+
+    def test_only_unidentified_repos_are_new(self):
+        gaft = [{"project": "https://github.com/" + repo, "title": repo, "category": "companion"} for repo in ("n/new", "k/known", "o/other")]
+        feeds = {"gaft_projects": gaft, "dual_screen": {"listed": {"a/port": {"app": "P", "title": "G", "text": ""}, "o/other": {"app": "O", "title": "", "text": ""}}}}
+        claims = {"n/new": {"gaft"}, "k/known": {"gaft"}, "o/other": {"gaft", "recompa_apk"}}
+        found = find_new_dual_screen(feeds, claims, {"o/other": [("recompa", "Other", "pc")]}, {"listed": {"k/known"}})
+        self.assertEqual([(item["repo"], item["source"]) for item in found], [("a/port", "Dual-Screen-Games: game"), ("n/new", "GAFT: companion")])
+
+    def test_decisions_join_the_hand_list(self):
+        decisions = {"a/a": {"kind": "tool"}, "b/b": {"kind": "port", "games": {"pc": ["One"]}}, "c/c": {"kind": "companion", "games": {"gb": ["One"], "gba": ["Two", "Three"]}}}
+        merged = merge_decisions({"tools": [], "ports": [], "options": [], "decisions": decisions})
+        self.assertEqual((merged["tools"], merged["ports"][0]["title"], [(entry["platform"], list(entry["games"])) for entry in merged["options"]]),
+                         (["a/a"], "One", [("gb", ["One"]), ("gba", ["Two", "Three"])]))
 
 
 if __name__ == "__main__":
