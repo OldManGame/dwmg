@@ -639,12 +639,21 @@ function describeGame(game) {
   return game.name + (details ? " (" + details + ")" : "");
 }
 
+function suggestLink(text, href) {
+  const link = element("a", "suggest-link", text);
+  link.href = href;
+  link.target = "_blank";
+  link.rel = "noopener";
+  return link;
+}
+
 function renderSuggestions(suggestion, query, entries, platform, includeUnverified) {
   const container = document.getElementById("suggestions");
   const intro = entries.length === 0
     ? (suggestion.game ? "No port found for " + describeGame(suggestion.game) + "." : "No games match \"" + query.trim() + "\".")
     : "Closest matches are above; you might also like:";
   const nodes = [element("div", "suggest-intro", intro)];
+  if (entries.length === 0) nodes.push(suggestLink("Check emulator and PC launcher compatibility on EmuReady", "https://www.emuready.com/games?search=" + encodeURIComponent(query.trim())));
   suggestion.sections.forEach((section) => {
     const cards = section.entries.map((entry) => visibleEntry(entry, platform, includeUnverified)).filter(Boolean).map(renderCard);
     if (!cards.length) return;
@@ -652,11 +661,7 @@ function renderSuggestions(suggestion, query, entries, platform, includeUnverifi
     grid.append(...cards);
     nodes.push(element("div", "suggest-title", section.title), grid);
   });
-  const issue = element("a", "suggest-issue", "Not listed? Open an issue");
-  issue.href = "https://github.com/OldManGame/dwmg/issues/new?title=" + encodeURIComponent("Add: " + query.trim());
-  issue.target = "_blank";
-  issue.rel = "noopener";
-  nodes.push(issue);
+  nodes.push(element("div"), suggestLink("Not listed? Open an issue", "https://github.com/OldManGame/dwmg/issues/new?title=" + encodeURIComponent("Add: " + query.trim())));
   container.replaceChildren(...nodes);
   container.hidden = false;
 }

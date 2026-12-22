@@ -68,10 +68,10 @@ body.nav-active :focus { outline: 3px solid #ffd866; outline-offset: 2px; }
 .chip-button.clear-button { color: #aaa; background: #2a2a2a; border-color: #444; border-radius: 0; }
 .chip-button.active { background: #26467a; border-color: #8ab4ff; color: #fff; }
 #suggestions { padding: 4px 10px 10px; }
-.suggest-intro { margin: 6px 0 10px; color: #ddd; }
+.suggest-intro { margin: 6px 0 0; color: #ddd; }
 .suggest-title { margin: 12px 0 6px; font-size: 0.9rem; font-weight: 600; color: #8ab4ff; }
 .suggest-grid { display: grid; gap: 10px; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); }
-.suggest-issue { display: inline-block; margin-top: 14px; color: #8ab4ff; font-size: 0.9rem; }
+.suggest-link { display: inline-block; margin-top: 14px; color: #8ab4ff; font-size: 0.9rem; }
 .lead { background: #1d4d2b; color: #8fe0a4; }
 .facts { margin: 3px 0 2px; font-size: 0.74rem; color: #999; }
 .evidence { display: grid; grid-template-columns: 9px max-content 1fr; gap: 1px 7px; align-items: baseline; margin: 2px 0 4px; font-size: 0.82rem; }

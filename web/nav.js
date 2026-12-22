@@ -94,7 +94,7 @@ function moveFocus(direction) {
     if (candidate === current) return;
     const target = boxCenter(candidate);
     const vertical = direction === "up" || direction === "down";
-    if (vertical && candidate.closest("#dualHint, .hero-row, .setting")) target.x = origin.x; // these rows span the page: up/down must not skip them, and lands on their first button
+    if (vertical && candidate.closest("#dualHint, .hero-row, .setting, .suggest-link")) target.x = origin.x; // these rows span the page: up/down must not skip them, and lands on their first button
     const score = directionScore(origin, target, direction);
     if (score !== null && score < bestScore) {
       best = candidate;
