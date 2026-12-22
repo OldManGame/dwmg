@@ -1,7 +1,7 @@
 // Controller/keyboard navigation. Arrow keys (the d-pad arrives as these) move focus spatially;
 // face and shoulder buttons come from the Gamepad API, with keyboard equivalents for testing on a PC.
 const GAMEPAD_BUTTONS = { activate: 0, back: 1, toggleUnverified: 2, focusSearch: 3, previousTab: 4, nextTab: 5 };
-const FOCUSABLE_SELECTOR = ".card, header input, header select, header button, #hero button, #hero .card, #dualHint button, #suggestions a, #panel button, #panel input, #panel a, #panel .help";
+const FOCUSABLE_SELECTOR = ".card, header input, header select, header button, #hero button, #dualHint button, #suggestions a, #panel button, #panel input, #panel a, #panel .help";
 const ARROW_DIRECTIONS = { ArrowUp: "up", ArrowDown: "down", ArrowLeft: "left", ArrowRight: "right" };
 const ACTIVATION_DEBOUNCE_MS = 250;
 const CROSS_AXIS_WEIGHT = 3;
@@ -39,7 +39,44 @@ function directionScore(from, to, direction) {
 
 function focusNode(node) {
   node.focus({ preventScroll: true });
+  if (node.id === "search") {
+    window.scrollTo(0, 0);
+    return;
+  }
   node.scrollIntoView({ block: "nearest", inline: "nearest" });
+  if (!node.closest("#header, #panel")) clearOfBars(node);
+}
+
+// Keeps a focused card out from behind the fixed header and the button hints. The Thor's WebView ignores scroll-margin, so this is done by hand.
+function clearOfBars(node) {
+  const controls = document.getElementById("controls");
+  const box = node.getBoundingClientRect();
+  const topLimit = compactHeight + 6;
+  const bottomLimit = (controls.hidden ? window.innerHeight : controls.getBoundingClientRect().top) - 2;
+  if (box.top < topLimit) window.scrollBy(0, box.top - topLimit);
+  else if (box.bottom > bottomLimit) window.scrollBy(0, Math.min(box.bottom - bottomLimit, box.top - topLimit));
+  if (isLanding() && window.scrollY <= compactAt()) window.scrollTo(0, compactAt() + 1);
+}
+
+function focusFirstResult() {
+  if (!document.body.classList.contains("nav-active")) return;
+  const panel = document.getElementById("panel");
+  const first = panel.hidden ? document.querySelector(isLanding() ? "#search" : "#results .card") : panel.querySelector(".repo-name");
+  if (first) focusNode(first);
+}
+
+// The header floats over the results, so distance alone would jump into it from the middle of the list, or to a card hidden behind it.
+function reachable(candidates, current, direction) {
+  const header = document.getElementById("header");
+  const row = current.closest(".hero-scroll");
+  if (row && (direction === "left" || direction === "right")) return candidates.filter((candidate) => row.contains(candidate));
+  if (direction === "up" && current.closest("#pills")) return candidates.filter((candidate) => candidate.id === "search" || candidate.closest("#pills"));
+  const headerBottom = header.getBoundingClientRect().bottom;
+  if (header.contains(current)) return candidates.filter((candidate) => header.contains(candidate) || (direction === "down" && boxCenter(candidate).y > headerBottom));
+  const top = current.getBoundingClientRect().top;
+  const inPage = candidates.filter((candidate) => !header.contains(candidate));
+  const isFirstRow = !inPage.some((candidate) => candidate.getBoundingClientRect().bottom <= top + 1);
+  return direction === "up" && isFirstRow ? candidates : inPage;
 }
 
 function moveFocus(direction) {
@@ -53,11 +90,11 @@ function moveFocus(direction) {
   const origin = boxCenter(current);
   let best = null;
   let bestScore = Infinity;
-  candidates.forEach((candidate) => {
+  reachable(candidates, current, direction).forEach((candidate) => {
     if (candidate === current) return;
     const target = boxCenter(candidate);
     const vertical = direction === "up" || direction === "down";
-    if (vertical && candidate.closest("#dualHint")) target.x = origin.x; // its row spans the page, so up/down must not skip it
+    if (vertical && candidate.closest("#dualHint, .hero-row")) target.x = origin.x; // these rows span the page: up/down must not skip them, and lands on their first button
     const score = directionScore(origin, target, direction);
     if (score !== null && score < bestScore) {
       best = candidate;
@@ -98,7 +135,7 @@ function leaveTextInput() {
   const showButton = document.querySelector("#dualHint button");
   if (showButton && !document.querySelector("#results .card")) focusNode(showButton);
   else moveFocus("down");
-  window.scrollTo(0, 0); // keep the "hidden" line above the results in view
+  if (!isLanding()) window.scrollTo(0, 0); // keep the "hidden" line above the results in view
 }
 
 function goBack() {
@@ -107,6 +144,9 @@ function goBack() {
     window.location.hash = "";
   } else if (isTextInput(document.activeElement)) {
     leaveTextInput();
+  } else if (document.activeElement.matches(".card")) {
+    const pill = document.querySelector("#pills button");
+    if (pill) focusNode(pill);
   }
 }
 
@@ -166,6 +206,11 @@ document.addEventListener("pointerdown", (event) => {
   if (isTextInput(event.target)) typingInSearch = true;
 });
 
+// The on-screen keyboard often sends no usable key events, only text.
+document.addEventListener("input", (event) => {
+  if (isTextInput(event.target)) typingInSearch = true;
+});
+
 document.addEventListener("focusout", (event) => {
   if (isTextInput(event.target)) typingInSearch = false;
 });
@@ -198,6 +243,39 @@ window.addEventListener("hashchange", () => {
   }
 });
 
+let controllerPresent = false;
+
+// The page only sees a controller after its first button press; the app can tell right away.
+function detectController() {
+  const bridge = window.DWMGController;
+  controllerPresent = Boolean(bridge && bridge.connected()) || [...navigator.getGamepads()].some(Boolean);
+  document.body.classList.toggle("has-controls", controllerPresent);
+  updateControls();
+}
+
+function controlHints() {
+  const focused = document.activeElement;
+  if (!document.getElementById("panel").hidden) return [["A", "Select"], ["B", "Close"]];
+  if (typingInSearch) return [["B", "Done"]];
+  const hints = [["A", focused.id === "search" ? "Type" : "Select"]];
+  if (focused.matches(".card") && document.querySelector("#pills button")) hints.push(["B", "Series and platforms"]);
+  if (activeView === "search") hints.push(["X", (document.getElementById("unverified").checked ? "Hide" : "Show") + " unverified"]);
+  if (focused.id !== "search") hints.push(["Y", "Search"]);
+  if (!document.getElementById("tabs").hidden) hints.push(["L1 R1", activeView === "search" ? "Installed" : "All games"]);
+  return hints;
+}
+
+function updateControls() {
+  const bar = document.getElementById("controls");
+  bar.hidden = !controllerPresent;
+  if (!controllerPresent) return;
+  bar.replaceChildren(...controlHints().map(([button, action]) => {
+    const hint = element("span");
+    hint.append(...button.split(" ").map((name) => element("b", "", name)), action);
+    return hint;
+  }));
+}
+
 const GAMEPAD_ACTIONS = {
   activate: activateFocused, back: goBack, toggleUnverified, focusSearch,
   previousTab: () => switchTab(-1), nextTab: () => switchTab(1),
@@ -211,6 +289,7 @@ function pollGamepads() {
       if (pressed[index] && !previousPressed[index]) {
         markNavigationActive();
         GAMEPAD_ACTIONS[action]();
+        updateControls();
       }
     });
     previousPressed = pressed;
@@ -218,11 +297,15 @@ function pollGamepads() {
   requestAnimationFrame(pollGamepads);
 }
 
+["focusin", "focusout", "keyup", "input", "change"].forEach((type) => document.addEventListener(type, updateControls));
+window.addEventListener("hashchange", updateControls);
+window.addEventListener("gamepaddisconnected", detectController);
 window.addEventListener("gamepadconnected", () => {
+  detectController();
   if (gamepadPolling) return;
   gamepadPolling = true;
   requestAnimationFrame(pollGamepads);
 });
 
-const initialCard = document.querySelector(".card");
-if (initialCard) initialCard.focus({ preventScroll: true });
+document.getElementById("search").focus({ preventScroll: true });
+detectController();

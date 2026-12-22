@@ -7,26 +7,32 @@
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<header>
+<header id="header">
   <h1>Dude, Where's My Game?</h1>
   <nav id="tabs" hidden>
     <button id="tabSearch" class="tab active">Search</button>
     <button id="tabInstalled" class="tab">Installed <span id="installedCount"></span></button>
   </nav>
-  <input id="search" type="search" placeholder="Search games or repos">
+  <input id="search" type="search" placeholder="Search for a game or series">
   <select id="platform"><option value="">All platforms</option></select>
-  <label><input id="unverified" type="checkbox" checked> Include unverified</label>
-  <label><input id="dualscreen" type="checkbox"> Include dual-screen</label>
-  <label id="romhacksLabel" hidden><input id="romhacks" type="checkbox"> Include ROM hacks</label>
-  <span id="count"></span>
+  <button id="filtersButton" class="tab">Filters</button>
   <button id="artButton" class="tab" hidden>Art</button>
+  <span id="count"></span>
+  <div id="filters" hidden>
+    <label><input id="unverified" type="checkbox" checked> Include unverified</label>
+    <label><input id="dualscreen" type="checkbox"> Include dual-screen</label>
+    <label id="romhacksLabel" hidden><input id="romhacks" type="checkbox"> Include ROM hacks</label>
+  </div>
+  <p id="tagline"></p>
+  <section id="hero" hidden></section>
+  <div id="pills" hidden></div>
 </header>
-<section id="hero" hidden></section>
 <div id="dualHint" class="dual-hint" hidden></div>
 <main id="results"></main>
 <section id="suggestions" hidden></section>
 <aside id="panel" hidden></aside>
 <footer>Cover art from <a href="https://www.igdb.com" target="_blank" rel="noopener">IGDB.com</a>, owned by its respective owners. Takedown requests or corrections: <a href="https://github.com/OldManGame/dwmg/issues" target="_blank" rel="noopener">open an issue</a>.</footer>
+<div id="controls" hidden></div>
 <script src="data.js"></script>
 <script src="installed.js"></script>
 <script src="igdb_meta.js"></script>

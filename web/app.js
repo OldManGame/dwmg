@@ -120,6 +120,7 @@ let searchIndex = null;
 let suggestContext = null;
 let hiddenIndex = null;
 let lastBestScore = 0;
+let listedGames = 0;
 
 function visibleEntry(entry, platform, includeUnverified) {
   const versionIndexes = entry.versionIndexes.filter((index) => {
@@ -142,13 +143,17 @@ function countHiddenGames(query, platform) {
 
 function hiddenHint(count, noun, toggleId) {
   const show = element("button", "chip-button", "Show");
-  show.onclick = () => setToggle(toggleId, true);
+  show.onclick = () => {
+    setToggle(toggleId, true);
+    focusFirstResult();
+  };
   return [count + " " + noun + (count === 1 ? "" : "s") + " hidden.", show];
 }
 
 function search(query, platform, includeUnverified = true) {
   if (!searchIndex) {
     const entries = buildEntries();
+    listedGames = entries.length;
     searchIndex = indexEntries(entries);
     suggestContext = DWMGSuggest.buildContext(entries, data, window.DWMG_IGDB || null);
   }
@@ -391,7 +396,6 @@ const RECENT_KEY = "dwmg.recent";
 const MAX_RECENT = 8;
 const MAX_HERO_CHIPS = 8;
 const MIN_FRANCHISE_GAMES = 3;
-const MAX_INSTALLED_SHOWN = 6;
 
 function loadRecent() {
   try {
@@ -448,6 +452,15 @@ function runQuery(text) {
   box.value = text;
   render();
   window.scrollTo(0, 0);
+  focusFirstResult();
+}
+
+function runPlatform(code) {
+  const platformSelect = document.getElementById("platform");
+  platformSelect.value = platformSelect.value === code ? "" : code;
+  render();
+  window.scrollTo(0, 0);
+  focusFirstResult();
 }
 
 function chipButton(label, onClick, active) {
@@ -458,32 +471,69 @@ function chipButton(label, onClick, active) {
 
 function heroRow(label, nodes) {
   const row = element("div", "hero-row");
-  row.append(element("span", "hero-label", label), ...nodes);
+  const scroller = element("div", "hero-scroll");
+  scroller.append(...nodes);
+  row.append(element("span", "hero-label", label), scroller);
   return row;
 }
 
 function renderHero() {
   const hero = document.getElementById("hero");
-  const showing = activeView === "search" && !document.getElementById("search").value.trim();
-  hero.hidden = !showing;
-  if (!showing) return;
-  const rows = [];
   const recent = loadRecent();
-  if (recent.length) {
-    const clear = chipButton("clear", () => { clearRecent(); renderHero(); }, false);
-    rows.push(heroRow("Recent", [...recent.map((text) => chipButton(text, () => runQuery(text), false)), clear]));
-  }
+  hero.hidden = !recent.length;
+  const clear = chipButton("clear", () => { clearRecent(); renderHero(); }, false);
+  clear.classList.add("clear-button");
+  hero.replaceChildren(heroRow("Recent", [...recent.map((text) => chipButton(text, () => runQuery(text), false)), clear]));
+}
+
+function renderTagline() {
+  const repos = new Set(data.gameVersions.flatMap((version) => [...version.repos, ...(version.options || []).map((option) => option.repo)]).map((repo) => String(repo).toLowerCase()));
+  document.getElementById("tagline").textContent = allEntries().length.toLocaleString() + " games, " + repos.size.toLocaleString() + " repos and counting";
+}
+
+function isCompact() {
+  return document.getElementById("header").classList.contains("compact");
+}
+
+// Nothing searched or picked yet: the big centered search box shows until the page is scrolled past it.
+function isLanding() {
+  return activeView === "search" && !document.getElementById("search").value.trim() && !document.getElementById("platform").value;
+}
+
+function renderPills() {
+  const pills = document.getElementById("pills");
+  pills.hidden = !isCompact() || activeView !== "search";
+  if (window.updateControls) updateControls(); // nav.js loads after the first render
+  if (pills.hidden) return;
+  const query = document.getElementById("search").value;
+  const platform = document.getElementById("platform").value;
   const franchises = franchiseChips();
-  if (franchises.length) rows.push(heroRow("Series", franchises.map((name) => chipButton(name, () => runQuery(name), false))));
-  const platformSelect = document.getElementById("platform");
-  rows.push(heroRow("Platform", platformChips().map((code) => chipButton(code, () => { platformSelect.value = platformSelect.value === code ? "" : code; render(); }, platformSelect.value === code))));
-  const installedEntries = installedRecords ? buildEntries().map((entry) => ({ ...entry, versionIndexes: installedIndexes(entry) })).filter((entry) => entry.versionIndexes.length) : [];
-  if (installedEntries.length) {
-    const shelf = element("div", "hero-shelf");
-    shelf.append(...installedEntries.slice(0, MAX_INSTALLED_SHOWN).map(renderCard));
-    rows.push(element("div", "hero-label", "Installed"), shelf);
-  }
-  hero.replaceChildren(...rows);
+  const rows = [heroRow("Platform", platformChips().map((code) => chipButton(code, () => runPlatform(code), platform === code)))];
+  if (franchises.length) rows.unshift(heroRow("Series", franchises.map((name) => chipButton(name, () => runQuery(query === name ? "" : name), query === name))));
+  pills.replaceChildren(...rows);
+}
+
+let landingHeight = Infinity; // until it is first shown and measured
+let compactHeight = 104;
+
+function compactAt() {
+  return landingHeight - compactHeight;
+}
+
+// The landing header scrolls away with the page; the compact one takes over, fixed, once the results reach its place.
+function updateHeader() {
+  const compact = !isLanding() || window.scrollY > compactAt();
+  if (compact === isCompact()) return;
+  document.getElementById("header").classList.toggle("compact", compact);
+  renderPills();
+  measureHeader();
+}
+
+function measureHeader() {
+  const height = document.getElementById("header").offsetHeight;
+  if (isCompact()) compactHeight = height;
+  else landingHeight = height;
+  document.body.style.setProperty("--top-space", (isLanding() ? landingHeight : compactHeight) + "px");
 }
 
 function describeGame(game) {
@@ -523,6 +573,9 @@ function render() {
   const results = document.getElementById("results");
   results.replaceChildren(...entries.map(renderCard));
   renderHero();
+  updateHeader();
+  renderPills();
+  measureHeader();
   const hiddenGames = !installedView && query.trim() ? countHiddenGames(query, platform) : 0;
   const hint = document.getElementById("dualHint");
   hint.hidden = !hiddenGames;
@@ -533,8 +586,7 @@ function render() {
   const wantsSuggestions = !installedView && query.trim() && (entries.length === 0 || lastBestScore < DWMGSearch.WEAK_BELOW);
   if (wantsSuggestions) renderSuggestions(DWMGSuggest.suggest(suggestContext, query, new Set(entries.map((entry) => entry.id))), query, entries, platform, includeUnverified);
   else if (entries.length === 0) results.append(element("div", "empty", installedView ? "No installed games match." : "No games match."));
-  const versionCount = entries.reduce((total, entry) => total + entry.versionIndexes.length, 0);
-  document.getElementById("count").textContent = versionCount + " of " + data.gameVersions.filter(isListed).length;
+  document.getElementById("count").textContent = entries.length + " of " + listedGames + " games";
 }
 
 function showView(view) {
@@ -554,6 +606,7 @@ function setUpTabs() {
   loadInstalled();
   updateInstalledCount();
   window.DWMG_onResume = () => {
+    detectController();
     if (!loadInstalled()) return;
     updateInstalledCount();
     render();
@@ -588,8 +641,19 @@ if (typeof document !== "undefined") {
   loadCachedArt();
   setUpArtButton();
   fillPlatforms();
+  renderTagline();
   setUpTabs();
-  document.getElementById("search").addEventListener("input", render);
+  document.getElementById("search").addEventListener("input", () => {
+    render();
+    window.scrollTo(0, 0);
+  });
+  document.getElementById("filtersButton").onclick = (event) => {
+    const filters = document.getElementById("filters");
+    filters.hidden = !filters.hidden;
+    event.target.classList.toggle("active", !filters.hidden);
+  };
+  window.addEventListener("scroll", updateHeader, { passive: true });
+  new ResizeObserver(measureHeader).observe(document.getElementById("header"));
   document.getElementById("search").addEventListener("keydown", (event) => { if (event.key === "Enter") saveRecent(event.target.value); });
   document.addEventListener("click", (event) => {
     if (event.target.closest("a.card")) saveRecent(document.getElementById("search").value);
