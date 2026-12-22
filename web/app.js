@@ -252,7 +252,7 @@ function secondScreenNodes(text) {
 function renderOption(option) {
   const row = element("div", "repo");
   const nameLink = element("a", "repo-name", option.repo);
-  nameLink.href = "https://github.com/" + option.repo;
+  nameLink.href = option.site || "https://github.com/" + option.repo;
   nameLink.target = "_blank";
   nameLink.rel = "noopener";
   row.append(nameLink, " ");
@@ -268,7 +268,18 @@ function renderOption(option) {
     link.rel = "noopener";
     row.append(link);
   }
+  if (option.patreon) {
+    const link = element("a", "", "Patreon download");
+    link.href = option.patreon;
+    link.target = "_blank";
+    link.rel = "noopener";
+    row.append(link);
+  }
   return row;
+}
+
+function platformChip(label, installed) {
+  return element("span", installed ? "chip installed" : "chip", (installed ? "✓ " : "") + label);
 }
 
 function renderCard(entry) {
@@ -282,10 +293,10 @@ function renderCard(entry) {
   const installedPlatforms = new Set(platformVersions.filter((version) => isInstalled(version.id)).map((version) => version.platform));
   const platforms = [...new Set(platformVersions.map((version) => version.platform))];
   const shownPlatforms = platforms.length > MAX_PLATFORM_CHIPS ? platforms.slice(0, Math.max(1, installedPlatforms.size)) : platforms;
-  shownPlatforms.forEach((platform) => body.append(element("span", installedPlatforms.has(platform) ? "chip installed" : "chip", platform)));
+  shownPlatforms.forEach((platform) => body.append(platformChip(platform, installedPlatforms.has(platform))));
   if (shownPlatforms.length < platforms.length) body.append(element("span", "chip", platforms.length - shownPlatforms.length + " other"));
   const installedRecordsShown = versions.flatMap((version) => recordsFor(version.id));
-  if (installedRecordsShown.length) body.append(element("span", "badge installed", installedLabel(installedRecordsShown)));
+  if (activeView === "installed" && installedRecordsShown.length) body.append(element("span", "badge installed", installedLabel(installedRecordsShown)));
   if (versions.every((version) => version.romHack)) body.append(element("span", "badge", "ROM hack"));
   if (versions.every((version) => !isVerified(version))) body.append(element("span", "badge", TIER_C_NOTE));
   card.append(body);
@@ -297,7 +308,7 @@ function renderVersion(version) {
   const block = element("div", "version-body");
   section.append(renderArt(version), block);
   const records = recordsFor(version.id);
-  block.append(element("span", records.length ? "chip installed" : "chip", version.platform + (version.guessed ? " (guessed)" : "")));
+  block.append(platformChip(version.platform + (version.guessed ? " (guessed)" : ""), records.length > 0));
   if (version.romHack) block.append(element("span", "badge", "ROM hack"));
   if (records.length) block.append(element("span", "badge installed", installedLabel(records)));
   version.repos.forEach((repo) => block.append(renderRepo(repo, records)));

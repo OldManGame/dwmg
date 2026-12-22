@@ -246,23 +246,31 @@ def option_keys(option):
 
 
 def mark_rom_hacks(game_versions, curated):
-    """Hand-listed hacks, plus Pixel Navigator games that no other source lists and IGDB does not know as a regular game."""
+    """Hand-listed hacks, those a source calls hacks, plus Pixel Navigator games that no other source lists and IGDB does not know as a regular game."""
     matches = json.loads(IGDB_MATCHES_PATH.read_text(encoding="utf-8")) if IGDB_MATCHES_PATH.exists() else {}
     hacks = {normalize_title(title) for title in curated["rom_hacks"]}
     official = {normalize_title(title) for title in curated["official"]}
-    marked = []
+    guessed, known_hacks, assumed_official = [], [], []
     for version in game_versions:
         options = version.get("options", [])
+        listed_as_hack = version.pop("listedAsHack", False)
         if version["repos"] or any(option["kind"] == "port" for option in options):
             continue
         title = normalize_title(version["title"])
         only_pixel_navigator = all(option["app"] == "Pixel Navigator" for option in options if "app" in option) and any("app" in option for option in options)
         known = title in official or matches.get(version["id"], {}).get("status") == "auto"
-        if title in hacks or (only_pixel_navigator and not known):
+        line = f"{version['title']} ({version['platform']})"
+        if title in hacks or (listed_as_hack and title not in official):
             version["romHack"] = True
-            marked.append(f"{version['title']} ({version['platform']})")
-    ROM_HACKS_PATH.write_text("\n".join(sorted(marked)) + "\n", encoding="utf-8")
-    print("rom hacks:", len(marked), "| listed in", ROM_HACKS_PATH.relative_to(ROOT).as_posix())
+            known_hacks.append(line)
+        elif only_pixel_navigator:
+            if not known:
+                version["romHack"] = True
+            (assumed_official if known else guessed).append(line)
+    sections = [("CHECK: guessed to be ROM hacks", guessed), ("CHECK: guessed to be official games", assumed_official), ("Known ROM hacks, no need to check", known_hacks)]
+    blocks = [f"== {heading} ({len(lines)}) ==\n" + "\n".join(sorted(lines)) for heading, lines in sections]
+    ROM_HACKS_PATH.write_text("\n\n".join(blocks) + "\n", encoding="utf-8")
+    print("rom hacks:", len(guessed) + len(known_hacks), "| to check:", len(guessed), "guessed hacks,", len(assumed_official), "guessed official | listed in", ROM_HACKS_PATH.relative_to(ROOT).as_posix())
 
 
 def attach_options(game_versions, options):
@@ -278,10 +286,12 @@ def attach_options(game_versions, options):
             versions_by_key[key] = {"title": option["title"], "platform": key[1], "repos": [], "id": option_version_id(*key)}
             game_versions.append(versions_by_key[key])
             created += 1
+        if option.get("hack"):
+            versions_by_key[key]["listedAsHack"] = True
         listed = versions_by_key[key].setdefault("options", [])
         if any(other["repo"] == option["repo"] for other in listed):
             continue
-        listed.append({field: value for field, value in option.items() if value and field not in ("title", "platform", "title_id", "family")})
+        listed.append({field: value for field, value in option.items() if value and field not in ("title", "platform", "title_id", "family", "hack")})
     print("dual-screen options:", sum(len(version.get("options", [])) for version in game_versions), "| game-versions created for them:", created)
 
 
@@ -1023,7 +1033,7 @@ def main():
     clusters_before_dedup = cluster_repos(scope, title_claims, strong_groups)
     print("game-versions before rename dedup:", len(clusters_before_dedup), "multi-repo:", sum(len(repos) > 1 for repos in clusters_before_dedup))
 
-    repo_ids = resolve_repo_ids(scope | {option["repo"] for option in options} | {item["repo"] for item in new_dual_screen}, args.offline)
+    repo_ids = resolve_repo_ids(scope | {option["repo"] for option in options if not option.get("site")} | {item["repo"] for item in new_dual_screen}, args.offline)
     rename_groups = find_rename_duplicates(scope, repo_ids)
     clusters = cluster_repos(scope, title_claims, {**strong_groups, **{f"same-id:{index}": repos for index, repos in enumerate(rename_groups)}})
     print("game-versions after rename dedup:", len(clusters), "| rename duplicate groups:", len(rename_groups))

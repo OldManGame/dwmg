@@ -162,6 +162,39 @@ def parse_pixel_navigator(document):
     return options
 
 
+def parse_pocket_native(compatibility, repo="whovian64/pocket-native", app="Pocket Native", path="whovian64/pocket-native"):
+    """3DS ports showing the console's own two screens, so no companion. Most statuses are testers' reports from other handhelds."""
+    url = "https://github.com/" + path + "/blob/HEAD/docs/compatibility.md#games"
+    _header, _divider, *rows = joined_table(compatibility.split("\n## Games", 1)[1], "| Game |")
+    return [native_port(repo, app, plain(row[0]), "3ds", url, "Reported: " + plain(row[1]).lower()) for row in rows if plain(row[1]) != "Broken"]
+
+
+def parse_apricot(compatibility):
+    return parse_pocket_native(compatibility, "micheleyin/apricot-native", "Apricot Native", "MicheleYin/apricot-native")
+
+
+POKEDAISY_SYSTEMS = {"GB": "gb", "GBC": "gbc", "DS": "nds", "3DS": "3ds"}
+
+
+def parse_pokedaisy(readme):
+    """Rows without a system are GBA. Official games are the ones named in dual_screen.json "titles"; the rest are ROM hacks."""
+    site = "https://gitlab.com/pokedaisy/pokedaisy"
+    header, _divider, *rows = joined_table(readme, "| Game | Version | Party")
+    options = []
+    for row in rows:
+        system = re.search(r"\((GBC?|3?DS)\b[^)]*\)$", row[0])
+        title = without_parentheses(plain(row[0]))
+        if "," in title:  # patched or randomized copies of games already listed
+            continue
+        if "mon" not in title.lower().split("/")[0]:
+            title = "Pokémon " + title
+        pages = [name for name, mark in zip(header[2:], row[2:]) if mark in ("✅", "◐")]
+        found = option("pokedaisy/pokedaisy", "PokeDaisy", title, POKEDAISY_SYSTEMS[system.group(1)] if system else "gba", ", ".join(pages),
+                       site + "#supported-games", "Needs game version " + plain(row[1]))
+        options.append({**found, "site": site, "hack": True})
+    return options
+
+
 def parse_games_list(readme):
     """codm2000/Dual-Screen-Games: repo -> what its second screen shows. Eden Duo rows come from its own list."""
     games = readme.split("## Companion Apps", 1)[0]
@@ -187,6 +220,9 @@ SOURCES = [
     ("PPSSPP Duo", "mkaflowski/PPSSPP-Duo/HEAD/README.md", parse_ppsspp_duo),
     ("PadPort", "mkaflowski/PadPort/HEAD/README.md", parse_padport),
     ("EmuLnk", "EmuLnk/emulnk-repo/HEAD/index.json", parse_emulnk),
+    ("PokeDaisy", "https://gitlab.com/pokedaisy/pokedaisy/-/raw/HEAD/README.md", parse_pokedaisy),
+    ("Pocket Native", "whovian64/pocket-native/HEAD/docs/compatibility.md", parse_pocket_native),
+    ("Apricot Native", "MicheleYin/apricot-native/HEAD/docs/compatibility.md", parse_apricot),
     ("Pixel Navigator", "ChimeraGaming/PixelNavigator/HEAD/Documentation/GameSupport/SupportedGames.md", parse_pixel_navigator),
     ("Banana Native", "Kaoz625/BananaNative/HEAD/README.md", parse_banana),
 ]
@@ -197,7 +233,7 @@ GAMES_LIST_PATH = "codm2000/Dual-Screen-Games/HEAD/README.md"
 def fetch_dual_screen(fetch_text):
     options = []
     for name, path, parse in SOURCES:
-        found = parse(fetch_text(RAW_URL + path))
+        found = parse(fetch_text(path if path.startswith("https://") else RAW_URL + path))
         assert found, "no games parsed for " + name + ": its list format changed"
         print(f"dual-screen {name}: {len(found)} games")
         options += found
@@ -217,8 +253,8 @@ def all_options(feed, curated):
     for entry in curated["options"]:
         for title, screen in entry["games"].items():
             listed.append({"repo": entry["repo"], "app": entry.get("app", ""), "kind": entry["kind"], "title": title, "platform": entry["platform"],
-                           "screen": screen, "url": "", "note": ""})
+                           "screen": screen, "url": "", "note": entry.get("note", ""), "site": entry.get("site", ""), "patreon": entry.get("patreon", "")})
     for fetched in feed["options"]:
         for title in curated["titles"].get(fetched["title"], [fetched["title"]]):
-            listed.append({**fetched, "title": title})
+            listed.append({**fetched, "title": title, "hack": fetched.get("hack", False) and fetched["title"] not in curated["titles"]})
     return listed

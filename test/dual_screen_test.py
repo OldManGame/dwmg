@@ -4,7 +4,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent.parent))
 from build import apply_dual_screen_list, attach_options, find_new_dual_screen, option_keys
-from dual_screen import all_options, merge_decisions, parse_listed, parse_banana, parse_eden_duo, parse_emulnk, parse_gba_ds, parse_gba_duo, parse_peanuts, parse_pixel_navigator
+from dual_screen import all_options, merge_decisions, parse_listed, parse_banana, parse_eden_duo, parse_emulnk, parse_gba_ds, parse_gba_duo, parse_peanuts, parse_pixel_navigator, parse_pocket_native, parse_pokedaisy
 
 
 class ParserTest(unittest.TestCase):
@@ -41,6 +41,25 @@ class NativePortTest(unittest.TestCase):
                   "| [DRAGON BALL FighterZ](dm/games/0100A250097F0000/README.md) | 1.33 | Supported |\n")
         self.assertEqual([(found["title"], found["platform"], found["note"]) for found in parse_banana(readme)], [
             ("Super Mario Odyssey", "switch2", "Experimental. Needs game version 1.4.1"), ("DRAGON BALL FighterZ", "switch", "Needs game version 1.33")])
+
+
+class PocketAndPokeDaisyTest(unittest.TestCase):
+    def test_pocket_native_skips_broken_games(self):
+        document = ("| Status | Means |\n|---|---|\n| **Broken** | Crashes |\n\n## Games\n\n| Game | Status | Tried on | Notes |\n|---|---|---|---|\n"
+                    "| Mario Kart 7 | Playable | R36S | |\n| Bad Game | Broken | PC | |\n")
+        [found] = parse_pocket_native(document)
+        self.assertEqual((found["title"], found["platform"], found["note"], found["single"]), ("Mario Kart 7", "3ds", "Reported: playable", True))
+
+    def test_pokedaisy_systems_titles_and_hacks(self):
+        readme = ("| Game | Version | Party | Bag | Battle |\n| --- | --- | :---: | :---: | :---: |\n| Red / Blue (GB) | USA | ✅ | ✅ | ◐ |\n"
+                  "| Unbound | 2.1.1 | ✅ | — | ◐ |\n| Shin Pokémon Red (GB) | 1.25 | ✅ | ✅ | — |\n| X / Y (3DS, Android + computers) | USA | ✅ | ✅ | ◐ |\n"
+                  "| FireRed / Emerald, randomized | UPR | ✅ | ✅ | ✅ |\n")
+        curated = {"options": [], "titles": {"Pokémon Red / Blue": ["Pokémon Red", "Pokémon Blue"], "Pokémon X / Y": ["Pokémon X", "Pokémon Y"]}}
+        found = all_options({"options": parse_pokedaisy(readme)}, curated)
+        self.assertEqual([(entry["title"], entry["platform"], entry["hack"]) for entry in found], [
+            ("Pokémon Red", "gb", False), ("Pokémon Blue", "gb", False), ("Pokémon Unbound", "gba", True), ("Shin Pokémon Red", "gb", True),
+            ("Pokémon X", "3ds", False), ("Pokémon Y", "3ds", False)])
+        self.assertEqual(found[2]["screen"], "Party, Battle")
 
 
 class PixelNavigatorTest(unittest.TestCase):

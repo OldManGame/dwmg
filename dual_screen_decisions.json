@@ -1,0 +1,30 @@
+{
+ "darkaxt/dualscreendex": {
+  "games": {
+   "gb": [
+    "Pokémon Red",
+    "Pokémon Blue",
+    "Pokémon Yellow"
+   ],
+   "gba": [
+    "Pokémon Ruby",
+    "Pokémon Sapphire",
+    "Pokémon Emerald",
+    "Pokémon FireRed",
+    "Pokémon LeafGreen"
+   ],
+   "gbc": [
+    "Pokémon Gold",
+    "Pokémon Silver",
+    "Pokémon Crystal"
+   ]
+  },
+  "kind": "companion"
+ },
+ "mastercook777/heimdall-ayn-thor-assistant": {
+  "kind": "tool"
+ },
+ "sofianeelhor/pkforge": {
+  "kind": "tool"
+ }
+}

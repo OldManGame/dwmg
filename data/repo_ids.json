@@ -18110,5 +18110,91 @@
 "save-editor",
 "skiasharp"
 ]
+},
+"olivergrosche/superhiredguns-port": {
+"id": 1504401327,
+"full_name": "olivergrosche/superhiredguns-port",
+"fork_of": null,
+"description": "Hired Guns (Amiga, 1993) with a real 3D view: four-player co-op on one machine, over the home network or across the internet with a code, original rules and sound. Windows, Linux, Mac, Android. Needs your own copy of the game.",
+"topics": [
+"amiga",
+"android",
+"co-op",
+"game-port",
+"raycaster",
+"reverse-engineering",
+"sdl2",
+"windows",
+"hired-guns",
+"dungeon-crawler",
+"first-person-shooter",
+"linux",
+"macos",
+"multiplayer",
+"opengl",
+"retrogaming"
+]
+},
+"rickubik/rickubik-twinsnakes-pc": {
+"id": 1493976725,
+"full_name": "Rickubik/Rickubik-TwinSnakes-PC",
+"fork_of": null,
+"description": "MGSTT 2.1 - fan project: PC port of Metal Gear Solid: The Twin Snakes (installer, launcher, project page)",
+"topics": []
+},
+"jurena/fh2-recompiled": {
+"id": 1506229557,
+"full_name": "Jurena/fh2-recompiled",
+"fork_of": "Gabrick75/fh2-recompiled",
+"description": "AYN Thor Edition fork of Gabrick75/fh2-recompiled (Forza Horizon 2 Xbox 360 static recompilation for Android) \u2014 huge credit to Gabrick75 & all upstream contributors",
+"topics": [
+"android",
+"ayn-thor",
+"forza-horizon-2",
+"recompilation",
+"vulkan",
+"xbox360",
+"zerofg"
+]
+},
+"micheleyin/apricot-native": {
+"id": 1476126935,
+"full_name": "MicheleYin/apricot-native",
+"fork_of": null,
+"description": "Nintendo 3DS games recompiled for the Ayn Thor and other Android handhelds. A fork of Pocket Native.",
+"topics": [
+"3ds",
+"ayn-thor",
+"recomp",
+"recompilation"
+]
+},
+"teamjm/journeymap-webmap": {
+"id": 585745533,
+"full_name": "TeamJM/journeymap-webmap",
+"fork_of": null,
+"description": "",
+"topics": []
+},
+"cmapex/dolphin-duo": {
+"id": 1420734606,
+"full_name": "CMApex/dolphin-duo",
+"fork_of": "dolphin-emu/dolphin",
+"description": "Dolphin is a GameCube / Wii emulator, allowing you to play games for these two platforms on PC with improvements.",
+"topics": []
+},
+"kilroy94/dolphin-thor-portal": {
+"id": 1422811191,
+"full_name": "kilroy94/dolphin-thor-portal",
+"fork_of": "dolphin-emu/dolphin",
+"description": "Dolphin fork for AYN Thor with a dual-screen Skylanders portal interface and optional offline Wii networking.",
+"topics": []
+},
+"sapphirerhodonite/dolphin": {
+"id": 1157607815,
+"full_name": "SapphireRhodonite/dolphin",
+"fork_of": "dolphin-emu/dolphin",
+"description": "Dolphin is a GameCube / Wii emulator, allowing you to play games for these two platforms on PC with improvements.",
+"topics": []
 }
 }
