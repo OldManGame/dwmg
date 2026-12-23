@@ -145,8 +145,7 @@ function goBack() {
   } else if (isTextInput(document.activeElement)) {
     leaveTextInput();
   } else if (document.activeElement.matches(".card")) {
-    const pill = document.querySelector("#pills button");
-    if (pill) focusNode(pill);
+    focusNode(document.querySelector("#pills button") || document.getElementById("search"));
   }
 }
 
@@ -262,7 +261,7 @@ function controlHints() {
   if (!document.getElementById("panel").hidden) return [["A", "Select"], ["B", "Close"]];
   if (typingInSearch) return [["B", "Done"]];
   const hints = [["A", focused.id === "search" ? "Type" : "Select"]];
-  if (focused.matches(".card") && document.querySelector("#pills button")) hints.push(["B", "Series and platforms"]);
+  if (focused.matches(".card")) hints.push(["B", document.querySelector("#pills button") ? "Platforms and series" : "Back to search"]);
   if (activeView === "search") hints.push(["X", (document.getElementById("unverified").checked ? "Hide" : "Show") + " unverified"]);
   if (focused.id !== "search") hints.push(["Y", "Search"]);
   if (!document.getElementById("tabs").hidden) hints.push(["L1 R1", activeView === "search" ? "Installed" : "All games"]);

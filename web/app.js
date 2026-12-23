@@ -653,17 +653,18 @@ function isLanding() {
   return activeView === "search" && !document.getElementById("search").value.trim() && !document.getElementById("platform").value;
 }
 
+// Only for browsing: a search has its own results to look through.
 function renderPills() {
   const pills = document.getElementById("pills");
-  pills.hidden = !isCompact() || activeView !== "search";
+  pills.hidden = !isCompact() || activeView !== "search" || Boolean(document.getElementById("search").value.trim());
+  pills.replaceChildren();
+  if (!pills.hidden) {
+    const platform = document.getElementById("platform").value;
+    const franchises = franchiseChips();
+    pills.append(heroRow("Platform", platformChips().map((code) => chipButton(code, () => runPlatform(code), platform === code))));
+    if (franchises.length) pills.append(heroRow("Series", franchises.map((name) => chipButton(name, () => runQuery(name), false))));
+  }
   if (window.updateControls) updateControls(); // nav.js loads after the first render
-  if (pills.hidden) return;
-  const query = document.getElementById("search").value;
-  const platform = document.getElementById("platform").value;
-  const franchises = franchiseChips();
-  const rows = [heroRow("Platform", platformChips().map((code) => chipButton(code, () => runPlatform(code), platform === code)))];
-  if (franchises.length) rows.unshift(heroRow("Series", franchises.map((name) => chipButton(name, () => runQuery(query === name ? "" : name), query === name))));
-  pills.replaceChildren(...rows);
 }
 
 let landingHeight = Infinity; // until it is first shown and measured
