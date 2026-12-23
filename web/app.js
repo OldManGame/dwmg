@@ -260,8 +260,10 @@ function evidenceNodes(repo, app) {
   const apk = (repo && repo.apk) || (app && app.apk);
   const facts = apk ? ["Android APK", apk[0], shortDate(apk[1])] : [];
   if (showsCompat() && app && app.requires) facts.push((facts.length ? "needs " : "Needs ") + app.requires);
+  if (repo && repo.games) facts.push("one app for " + repo.games + " games");
   if (facts.length) nodes.push(element("div", "facts", facts.join(" · ")));
   if (!showsCompat()) return nodes;
+  if (repo && repo.games && repo.reports) nodes.push(element("div", "facts", "These player reports are for the whole app, not this game alone."));
   const box = element("div", "evidence");
   DWMGCompat.evidence(repo, app, currentDevice()).forEach((line) => {
     const text = element("span", "", line.text);

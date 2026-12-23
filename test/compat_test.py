@@ -3,6 +3,7 @@ import unittest
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent.parent))
+from build import apply_multi_game_repos, assign_ids
 from compat import collect_reports, compact_reports, device_key, load_projects
 from releases import read_reply
 
@@ -21,6 +22,17 @@ class ReleaseTest(unittest.TestCase):
                  "errors": [{"type": "NOT_FOUND", "path": ["r1"]}, {"type": "SERVICE_UNAVAILABLE", "path": ["r2"]}]}
         found = read_reply(["a/a", "b/b", "c/c", "d/d"], reply)
         self.assertEqual(found, {"a/a": {"apk": {"tag": "v2", "date": "2026-12-18"}}, "b/b": {"dead": True}, "d/d": {}})
+
+
+class MultiGameTest(unittest.TestCase):
+    def test_repo_joins_existing_card_and_creates_missing_ones(self):
+        versions = [{"title": "Dragon Age: Origins", "platform": "x360", "repos": ["a/duo"]}, {"title": "Dragon Age: Origins", "platform": "x360", "repos": ["b/multi"]}]
+        override = {"type": "games", "repo": 1, "platform": "x360", "games": ["Dragon Age: Origins", "Mass Effect"]}
+        counts = apply_multi_game_repos(versions, [override], {1: ["b/multi"]})
+        self.assertEqual([(version["title"], version["repos"]) for version in versions], [("Dragon Age: Origins", ["a/duo", "b/multi"]), ("Mass Effect", ["b/multi"])])
+        self.assertEqual(counts, {"b/multi": 2})
+        assign_ids(versions, [], {"a/duo": {"id": 5}, "b/multi": {"id": 1}}, counts)
+        self.assertEqual([version["id"] for version in versions], ["5", "g-mass-effect-x360"])
 
 
 class ReportTest(unittest.TestCase):

@@ -16,6 +16,17 @@
   "repo": 1421555825
  },
  {
+  "type": "games",
+  "repo": 1431333159,
+  "platform": "x360",
+  "games": [
+   "Dragon Age: Origins",
+   "Dragon Age II",
+   "Mass Effect",
+   "State of Decay"
+  ]
+ },
+ {
   "type": "umbrella",
   "title": "The Legend of Zelda: Ocarina of Time",
   "repos": [

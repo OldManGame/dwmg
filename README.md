@@ -16,6 +16,7 @@ Anchored to GitHub numeric repo ids (look them up in `data/repo_ids.json`), neve
 - `{"type":"split","repo":id}`: take the repo out of its game-version.
 - `{"type":"set","repo":id,"title":"...","platform":"..."}`: set title and/or platform of the game-version containing the repo.
 - `{"type":"umbrella","title":"...","repos":[id,...]}`: group the game-versions containing these repos (replaces automatic umbrellas for them).
+- `{"type":"games","repo":id,"platform":"...","games":["...",...]}`: one app that plays several games (XDroid360, 2026-12-22). The repo is listed under each game, joining the card that already has that title and platform. Its cover is not used (it would show one game's art on all), the page says player reports are for the whole app, and an installed copy is not marked, since the app cannot tell which game it holds.
 - `{"type":"dismiss","repo":id}`: accept a queue item as is.
 - `{"type":"hide","repo":id}`: leave the repo (all its names) out entirely, e.g. a repackaged app that is not a port.
 A queue item disappears when any override names a repo in it.
