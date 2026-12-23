@@ -185,5 +185,568 @@
    493336672,
    1376094122
   ]
+ },
+ {
+  "type": "split",
+  "repo": 1479872450
+ },
+ {
+  "type": "set",
+  "repo": 1479872450,
+  "title": "Prey 2017",
+  "platform": "pc"
+ },
+ {
+  "type": "set",
+  "repo": 580484738,
+  "title": "Prey 2006",
+  "platform": "pc"
+ },
+ {
+  "type": "split",
+  "repo": 1487842698
+ },
+ {
+  "type": "set",
+  "repo": 1487842698,
+  "title": "Resident Evil 2 2019",
+  "platform": "pc"
+ },
+ {
+  "type": "split",
+  "repo": 1426339224
+ },
+ {
+  "type": "split",
+  "repo": 1432987479
+ },
+ {
+  "type": "split",
+  "repo": 1436132162
+ },
+ {
+  "type": "merge",
+  "repos": [
+   1426339224,
+   1432987479,
+   1436132162
+  ]
+ },
+ {
+  "type": "set",
+  "repo": 1426339224,
+  "title": "Naruto Shippuden: Ultimate Ninja 5",
+  "platform": "ps2"
+ },
+ {
+  "type": "split",
+  "repo": 1488983665
+ },
+ {
+  "type": "set",
+  "repo": 1488983665,
+  "title": "Dragon Ball Z: Infinite World",
+  "platform": "ps2"
+ },
+ {
+  "type": "split",
+  "repo": 1375755928
+ },
+ {
+  "type": "set",
+  "repo": 1375755928,
+  "title": "Monster Hunter Portable 3rd",
+  "platform": "psp"
+ },
+ {
+  "type": "merge",
+  "repos": [
+   1382985931,
+   1433497444
+  ]
+ },
+ {
+  "type": "set",
+  "repo": 1382985931,
+  "title": "Halo: Combat Evolved",
+  "platform": "xbox"
+ },
+ {
+  "type": "merge",
+  "repos": [
+   1346650977,
+   1426419639
+  ]
+ },
+ {
+  "type": "set",
+  "repo": 1346650977,
+  "title": "Forza Horizon",
+  "platform": "x360"
+ },
+ {
+  "type": "merge",
+  "repos": [
+   1354553588,
+   1419078403
+  ]
+ },
+ {
+  "type": "set",
+  "repo": 1354553588,
+  "title": "FTL: Faster Than Light",
+  "platform": "pc"
+ },
+ {
+  "type": "merge",
+  "repos": [
+   1419554770,
+   1334161288
+  ]
+ },
+ {
+  "type": "set",
+  "repo": 1419554770,
+  "title": "Command & Conquer: Red Alert 2",
+  "platform": "pc"
+ },
+ {
+  "type": "games",
+  "repo": 1304486109,
+  "app": "Gen1Recomp",
+  "platform": "gb",
+  "games": [
+   {
+    "title": "Pokémon Red",
+    "platform": "gb"
+   },
+   {
+    "title": "Pokémon Blue",
+    "platform": "gb"
+   },
+   {
+    "title": "Pokémon Yellow",
+    "platform": "gb"
+   },
+   {
+    "title": "Pokémon Gold",
+    "platform": "gbc"
+   },
+   {
+    "title": "Pokémon Silver",
+    "platform": "gbc"
+   },
+   {
+    "title": "Pokémon Crystal",
+    "platform": "gbc"
+   },
+   {
+    "title": "Pokémon FireRed",
+    "platform": "gba"
+   },
+   {
+    "title": "Pokémon LeafGreen",
+    "platform": "gba"
+   },
+   {
+    "title": "Pokémon Ruby",
+    "platform": "gba"
+   },
+   {
+    "title": "Pokémon Sapphire",
+    "platform": "gba"
+   },
+   {
+    "title": "Pokémon Emerald",
+    "platform": "gba"
+   }
+  ]
+ },
+ {
+  "type": "games",
+  "repo": 1320243902,
+  "app": "PokeRecomp",
+  "platform": "gb",
+  "games": [
+   {
+    "title": "Pokémon Red",
+    "platform": "gb"
+   },
+   {
+    "title": "Pokémon Blue",
+    "platform": "gb"
+   },
+   {
+    "title": "Pokémon Yellow",
+    "platform": "gb"
+   },
+   {
+    "title": "Pokémon Gold",
+    "platform": "gbc"
+   },
+   {
+    "title": "Pokémon Silver",
+    "platform": "gbc"
+   },
+   {
+    "title": "Pokémon Crystal",
+    "platform": "gbc"
+   }
+  ]
+ },
+ {
+  "type": "games",
+  "repo": 1328250646,
+  "app": "Gen2Recomped",
+  "platform": "nds",
+  "games": [
+   {
+    "title": "Pokémon Red",
+    "platform": "gb"
+   },
+   {
+    "title": "Pokémon Blue",
+    "platform": "gb"
+   },
+   {
+    "title": "Pokémon Yellow",
+    "platform": "gb"
+   },
+   {
+    "title": "Pokémon Gold",
+    "platform": "gbc"
+   },
+   {
+    "title": "Pokémon Silver",
+    "platform": "gbc"
+   },
+   {
+    "title": "Pokémon Crystal",
+    "platform": "gbc"
+   },
+   {
+    "title": "Pokémon FireRed",
+    "platform": "gba"
+   },
+   {
+    "title": "Pokémon Emerald",
+    "platform": "gba"
+   },
+   "Pokemon Platinum",
+   "Pokémon: HeartGold & SoulSilver",
+   "Pokémon Black Version",
+   "Pokémon White Version"
+  ]
+ },
+ {
+  "type": "games",
+  "repo": 1373239254,
+  "platform": "nds",
+  "games": [
+   "Pokémon Black Version",
+   "Pokémon White Version"
+  ]
+ },
+ {
+  "type": "games",
+  "repo": 1475107067,
+  "platform": "switch",
+  "games": [
+   "Pokémon: Let's Go, Pikachu!",
+   "Pokémon: Let's Go, Eevee!"
+  ]
+ },
+ {
+  "type": "games",
+  "repo": 1358899395,
+  "app": "Gothic Launcher",
+  "platform": "pc",
+  "games": [
+   "Gothic",
+   "Gothic II"
+  ]
+ },
+ {
+  "type": "games",
+  "repo": 1487797455,
+  "platform": "gba",
+  "games": [
+   "Sonic Advance",
+   "Sonic Advance 2",
+   "Sonic Advance 3"
+  ]
+ },
+ {
+  "type": "games",
+  "repo": 1426205383,
+  "platform": "psp",
+  "games": [
+   "Monster Hunter Freedom Unite",
+   "Monster Hunter Freedom",
+   "Monster Hunter Freedom 2",
+   "Monster Hunter Portable 3rd",
+   {
+    "title": "Monster Hunter 2",
+    "platform": "ps2"
+   }
+  ]
+ },
+ {
+  "type": "games",
+  "repo": 1503165480,
+  "platform": "gc",
+  "games": [
+   "Dragon Ball Z: Budokai",
+   "Dragon Ball Z: Budokai 2",
+   "Dragon Ball Z: Sagas"
+  ]
+ },
+ {
+  "type": "games",
+  "repo": 1442537159,
+  "app": "Nimbus TNRP",
+  "platform": "ps2",
+  "games": [
+   {
+    "title": "Dragon Ball Z: Budokai",
+    "platform": "gc"
+   },
+   {
+    "title": "Dragon Ball Z: Budokai 2",
+    "platform": "gc"
+   },
+   {
+    "title": "Dragon Ball Z: Sagas",
+    "platform": "gc"
+   },
+   {
+    "title": "Dragon Ball Z: Supersonic Warriors",
+    "platform": "gba"
+   },
+   {
+    "title": "Dragon Ball Z: Taiketsu",
+    "platform": "gba"
+   },
+   {
+    "title": "Dragon Ball Z: Tenkaichi Tag Team",
+    "platform": "psp"
+   },
+   {
+    "title": "Dragon Ball Z: Shin Budokai",
+    "platform": "psp"
+   },
+   {
+    "title": "Dragon Ball Z: Shin Budokai - Another Road",
+    "platform": "psp"
+   },
+   {
+    "title": "Ridge Racer 2",
+    "platform": "psp"
+   },
+   {
+    "title": "Mobile Suit Gundam: Gundam vs. Gundam NEXT PLUS",
+    "platform": "psp"
+   },
+   {
+    "title": "Bleach: Heat the Soul 7",
+    "platform": "psp"
+   },
+   "Dragon Ball Z: Infinite World",
+   "Super Dragon Ball Z",
+   "Dragon Ball Z: Budokai Tenkaichi 3",
+   "Naruto Shippuden: Ultimate Ninja 5",
+   "Yu Yu Hakusho Forever"
+  ]
+ },
+ {
+  "type": "games",
+  "repo": 259479668,
+  "app": "idTech4A++ DIII4A",
+  "platform": "pc",
+  "games": [
+   "DOOM 3",
+   "Quake 4",
+   "Prey 2006",
+   "Enemy Territory: Quake Wars",
+   "The Dark Mod",
+   "Return to Castle Wolfenstein",
+   "Quake III Arena",
+   "Quake II",
+   {
+    "title": "Quake",
+    "platform": "dos"
+   },
+   "Doom",
+   "Wolfenstein: Enemy Territory",
+   "Star Wars Jedi Knight: Jedi Academy",
+   "Star Wars Jedi Knight II: Jedi Outcast",
+   "Serious Sam: The First Encounter",
+   "Serious Sam: The Second Encounter",
+   "Urban Terror",
+   "Medal of Honor: Allied Assault",
+   "Skin Deep",
+   "Quadrilateral Cowboy"
+  ]
+ },
+ {
+  "type": "games",
+  "repo": 992801733,
+  "platform": "pc",
+  "games": [
+   {
+    "title": "Wolfenstein RPG",
+    "platform": "mobile"
+   },
+   {
+    "title": "Doom RPG",
+    "platform": "mobile"
+   },
+   {
+    "title": "Doom II RPG",
+    "platform": "mobile"
+   },
+   "Doom 64",
+   {
+    "title": "Doom",
+    "platform": "ps1"
+   },
+   "Doom",
+   {
+    "title": "Perfect Dark",
+    "platform": "n64"
+   },
+   "Arx Fatalis",
+   "Widelands",
+   {
+    "title": "Command & Conquer: Tiberian Dawn",
+    "platform": "dos"
+   },
+   "Command & Conquer: Red Alert",
+   "DOOM 3",
+   "Daikatana",
+   "Prey 2006",
+   {
+    "title": "Quake",
+    "platform": "dos"
+   }
+  ]
+ },
+ {
+  "type": "set",
+  "repo": 1450037559,
+  "platform": "3ds"
+ },
+ {
+  "type": "set",
+  "repo": 1445096021,
+  "platform": "sms"
+ },
+ {
+  "type": "set",
+  "repo": 1490597935,
+  "platform": "pc"
+ },
+ {
+  "type": "set",
+  "repo": 1448255644,
+  "platform": "mobile"
+ },
+ {
+  "type": "set",
+  "repo": 1467771225,
+  "platform": "mobile"
+ },
+ {
+  "type": "set",
+  "repo": 1382378142,
+  "platform": "pc"
+ },
+ {
+  "type": "set",
+  "repo": 1432737544,
+  "platform": "pc"
+ },
+ {
+  "type": "set",
+  "repo": 1462644243,
+  "platform": "pc"
+ },
+ {
+  "type": "set",
+  "repo": 1463520541,
+  "platform": "other"
+ },
+ {
+  "type": "set",
+  "repo": 1362505675,
+  "platform": "pc"
+ },
+ {
+  "type": "set",
+  "repo": 1482317475,
+  "title": "Pokémon FireRed",
+  "platform": "gba"
+ },
+ {
+  "type": "set",
+  "repo": 1434206836,
+  "title": "Pokémon: Let's Go, Eevee!"
+ },
+ {
+  "type": "set",
+  "repo": 1469521720,
+  "title": "Medal of Honor: Allied Assault"
+ },
+ {
+  "type": "set",
+  "repo": 1329848238,
+  "title": "Iter Vehemens ad Necem"
+ },
+ {
+  "type": "set",
+  "repo": 1470109653,
+  "title": "Sengoku Basara 3 Utage"
+ },
+ {
+  "type": "set",
+  "repo": 1006711547,
+  "title": "Flappy Bird"
+ },
+ {
+  "type": "set",
+  "repo": 1432988544,
+  "title": "Resident Evil"
+ },
+ {
+  "type": "set",
+  "repo": 1460313440,
+  "title": "Not a Hero"
+ },
+ {
+  "type": "set",
+  "repo": 1457641434,
+  "title": "Resident Evil 4"
+ },
+ {
+  "type": "set",
+  "repo": 1466313503,
+  "title": "N.O.V.A. HD",
+  "platform": "mobile"
+ },
+ {
+  "type": "set",
+  "repo": 1341752309,
+  "title": "Dragon Ball Z: Budokai"
+ },
+ {
+  "type": "hide",
+  "repo": 573107980
+ },
+ {
+  "type": "merge",
+  "repos": [
+   1432570514,
+   1450491115
+  ]
  }
 ]

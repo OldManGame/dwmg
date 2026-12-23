@@ -31,4 +31,6 @@ test("the newest APK counts, except from apps for many games and options that ar
   assert.strictEqual(releaseOf(version, () => true), "2026-12-15");
   assert.strictEqual(releaseOf(version, (option) => option.kind === "port"), "2026-12-10");
   assert.strictEqual(releaseOf(others[0], () => true), "");
+  data.repos["b/two"].games = 11;
+  assert.strictEqual(releaseOf(version, (option) => option.kind === "port"), "2026-12-01");
 });

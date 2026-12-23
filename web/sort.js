@@ -19,7 +19,8 @@ const DWMGSort = (() => {
     return (version, countsOption) => {
       const apps = (version.options || []).filter(countsOption).map((option) => option.repo.toLowerCase());
       const appRecords = apps.filter((app) => gamesPerApp.get(app) <= MAX_APP_GAMES).map((app) => data.apps[app] || {});
-      const records = [...version.repos.map((repo) => data.repos[repo]), ...appRecords];
+      const repoRecords = version.repos.map((repo) => data.repos[repo]).filter((repo) => !(repo.games > MAX_APP_GAMES));
+      const records = [...repoRecords, ...appRecords];
       return latest(records.filter((record) => record.apk).map((record) => record.apk[1]));
     };
   }
