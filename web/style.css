@@ -2,13 +2,13 @@ body { font-family: system-ui, sans-serif; margin: 0; padding-top: var(--top-spa
 header { position: absolute; top: 0; left: 0; right: 0; z-index: 2; display: flex; gap: 6px; flex-wrap: wrap; align-items: center; padding: 6px 10px; background: #1c1c1c; }
 h1 { font-size: 0.95rem; margin: 0 6px 0 0; white-space: nowrap; }
 input, select { font-size: 0.9rem; padding: 4px 6px; background: #2a2a2a; color: #eee; border: 1px solid #444; border-radius: 4px; }
-header:not(.compact) { padding-bottom: 5vh; background: none; }
+header:not(.compact) { padding-bottom: 0; background: none; }
 header.compact { position: fixed; }
 #search { order: 3; flex: 0 1 640px; min-width: 0; height: 60px; box-sizing: border-box; margin: 0 max(5vw, calc(50% - 320px)); font-size: 1.3rem; padding: 0 26px; border: 2px solid #4a5a80; border-radius: 30px; }
 #search:focus { outline: none; border-color: #8ab4ff; }
 .compact #search { order: 0; flex: 1 1 160px; height: auto; margin: 0; font-size: 0.9rem; padding: 4px 6px; border: 1px solid #444; border-radius: 4px; }
-#tagline { order: 2; flex: 1 1 100%; margin: max(16px, calc(46vh - 100px)) 0 8px; text-align: center; font-size: 0.95rem; color: #aaa; }
-.compact h1, .compact #tagline, .compact #hero, header:not(.compact) #count { display: none; }
+#tagline { order: 2; flex: 1 1 100%; margin: max(10px, calc(46vh - 155px)) 0 8px; text-align: center; font-size: 0.95rem; color: #aaa; }
+.compact h1, .compact #tagline, .compact #hero, .compact #artNotice, header:not(.compact) #count { display: none; }
 @media (max-width: 600px) { #count { display: none; } }
 #filters, #pills, #hero { flex: 1 1 100%; min-width: 0; }
 #filters { order: 1; }
@@ -97,5 +97,5 @@ body:not(.nav-active) .facts .help:focus { outline: none; }
 /* Landscape handhelds: a whole card has to fit between the pills and the button hints. */
 @media (max-height: 500px) { .has-controls .card .art { aspect-ratio: 3 / 4; } }
 .has-controls #panel { max-height: calc(92vh - 36px); }
-footer { padding: 16px 12px 24px; font-size: 0.8rem; color: #888; }
-footer a { color: #8ab4ff; }
+#artNotice { order: 6; flex: 1 1 100%; margin: 5vh 0 0; text-align: center; font-size: 0.7rem; color: #888; }
+#artNotice a { color: #8ab4ff; }

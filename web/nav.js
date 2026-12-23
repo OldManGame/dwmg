@@ -147,10 +147,20 @@ function goBack() {
   if (!panel.hidden) {
     window.location.hash = "";
   } else if (isTextInput(document.activeElement)) {
-    leaveTextInput();
+    if (document.activeElement.value.trim()) leaveTextInput();
+    else typingInSearch = false; // nothing to look through: stay on the landing page
+  } else if (document.getElementById("search").value.trim()) {
+    clearSearch();
   } else if (document.activeElement.matches(".card")) {
     focusNode(document.querySelector("#pills button") || document.getElementById("search"));
   }
+}
+
+function clearSearch() {
+  document.getElementById("search").value = "";
+  document.getElementById("platform").value = "";
+  render();
+  focusNode(document.getElementById("search")); // also scrolls to the top
 }
 
 function switchTab(offset) {
@@ -265,7 +275,8 @@ function controlHints() {
   if (!document.getElementById("panel").hidden) return [["A", "Select"], ["B", "Close"]];
   if (typingInSearch) return [["B", "Done"]];
   const hints = [["A", focused.id === "search" ? "Type" : "Select"]];
-  if (focused.matches(".card")) hints.push(["B", document.querySelector("#pills button") ? "Platforms and series" : "Back to search"]);
+  if (focused.id !== "search" && document.getElementById("search").value.trim()) hints.push(["B", "Clear search"]);
+  else if (focused.matches(".card")) hints.push(["B", document.querySelector("#pills button") ? "Platforms and series" : "Back to search"]);
   if (activeView === "search") hints.push(["X", (document.getElementById("unverified").checked ? "Hide" : "Show") + " unverified"]);
   if (focused.id !== "search") hints.push(["Y", "Search"]);
   if (!document.getElementById("tabs").hidden) hints.push(["L1 R1", activeView === "search" ? "Installed" : "All games"]);
