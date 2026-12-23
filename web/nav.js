@@ -3,6 +3,8 @@
 const GAMEPAD_BUTTONS = { activate: 0, back: 1, toggleUnverified: 2, focusSearch: 3, previousTab: 4, nextTab: 5 };
 const FOCUSABLE_SELECTOR = ".card, header input, header select, header button, #hero button, #dualHint button, #suggestions a, #panel button, #panel input, #panel select, #panel a, #panel .help";
 const GAMEPAD_ARROWS = { ArrowUp: 12, ArrowDown: 13, ArrowLeft: 14, ArrowRight: 15 };
+const STICK_PRESS = 0.5;
+const STICK_RELEASE = 0.35; // lower, so a stick resting near the edge or on a diagonal does not flicker
 const REPEAT_DELAY_MS = 400;
 const REPEAT_INTERVAL_MS = 120;
 const ARROW_DIRECTIONS = { ArrowUp: "up", ArrowDown: "down", ArrowLeft: "left", ArrowRight: "right" };
@@ -15,6 +17,7 @@ let returnFocusHref = null;
 let gamepadPolling = false;
 let previousPressed = [];
 let nextRepeatTime = 0;
+let stickArrow = null;
 let typingInSearch = false;
 
 function isVisible(node) {
@@ -328,6 +331,14 @@ function pollArrows(pressed) {
   });
 }
 
+function nextStickArrow([stickX = 0, stickY = 0] = []) {
+  if (!document.hasFocus()) return null;
+  const push = { ArrowUp: -stickY, ArrowDown: stickY, ArrowLeft: -stickX, ArrowRight: stickX };
+  if (push[stickArrow] > STICK_RELEASE) return stickArrow;
+  const strongest = Object.keys(push).reduce((best, key) => (push[key] > push[best] ? key : best));
+  return push[strongest] >= STICK_PRESS ? strongest : null;
+}
+
 function pollGamepads() {
   const gamepad = [...navigator.getGamepads()].find(Boolean);
   if (gamepad) {
@@ -335,6 +346,9 @@ function pollGamepads() {
     Object.entries(GAMEPAD_BUTTONS).forEach(([action, index]) => {
       if (pressed[index] && !previousPressed[index]) runControllerAction(action);
     });
+    stickArrow = nextStickArrow(gamepad.axes);
+    const dpadPressed = Object.values(GAMEPAD_ARROWS).some((index) => pressed[index]);
+    if (stickArrow && !dpadPressed) pressed[GAMEPAD_ARROWS[stickArrow]] = true;
     pollArrows(pressed);
     previousPressed = pressed;
   }

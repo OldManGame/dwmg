@@ -113,6 +113,8 @@ Tag order (2026-12-21): installed platforms first, then the rest, each oldest fi
 
 Checked 2026-12-23 on the Thor with hardware-level presses: d-pad with repeat, A, B, X, Y, L1/R1, the platform dropdown, B with the keyboard open. Browser check with a fake gamepad: `_cache/scripts/dwmg_gamepad_check.js`. If A and B are swapped on a device, change `GAMEPAD_BUTTONS` (browser) and `Controller.java` (app).
 
+Left stick (2026-12-23): moves the selection like the d-pad, with the same repeat; the right stick and triggers are unused. The stronger axis picks one direction at 0.5 and keeps it until that axis drops to 0.35, so drift, wobble and diagonals cause no extra moves; the d-pad wins if both are used. `Controller.java` in the app, `nextStickArrow` in `web/nav.js` in a browser. Checks: `_cache/scripts/dwmg_stick_check.js`, and on the Thor `thor_pad.sh stick-down|stick-hold-down|stick-diagonal|stick-drift` (not yet run on the device).
+
 Button hints (2026-12-22): a thin bar at the bottom (`#controls`, `updateControls` in `web/nav.js`) shows what A/B/X/Y/L1/R1 do right now. It appears only when a controller is present: the app asks Android at launch and on resume (`Device.java`, bridge `DWMGDevice.hasController()`; the Thor's built-in controls count), a browser only knows after the first button press. On screens under 500 px tall, covers are cropped to 3:4 while it shows so a whole card fits.
 
 ## Search box and detail pop-up (2026-12-17)
