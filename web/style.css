@@ -74,7 +74,9 @@ body.nav-active :focus { outline: 3px solid #ffd866; outline-offset: 2px; }
 .suggest-link { display: inline-block; margin-top: 14px; color: #8ab4ff; font-size: 0.9rem; }
 .lead { background: #1d4d2b; color: #8fe0a4; }
 .facts { position: relative; margin: 3px 0 2px; font-size: 0.74rem; color: #999; }
-.facts .help { font-size: 0.58rem; margin-left: 3px; vertical-align: 1px; }
+.facts .help { box-sizing: border-box; width: 11px; height: 11px; line-height: 9px; font-size: 0.5rem; margin-left: 2px; vertical-align: 1px; color: #999; border-color: #555; }
+.facts .help::before { content: ""; position: absolute; width: 36px; height: 28px; margin: -6px 0 0 -13px; z-index: 1; } /* larger tap area */
+body:not(.nav-active) .facts .help:focus { outline: none; }
 .evidence { display: grid; grid-template-columns: 9px max-content 1fr; gap: 1px 7px; align-items: baseline; margin: 2px 0 4px; font-size: 0.82rem; }
 .evidence small { color: #999; }
 .evidence .who { margin-right: 10px; color: #aaa; }
