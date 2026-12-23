@@ -1,7 +1,10 @@
-// Controller/keyboard navigation. Arrow keys (the d-pad arrives as these) move focus spatially;
-// face and shoulder buttons come from the Gamepad API, with keyboard equivalents for testing on a PC.
+// Controller/keyboard navigation. Arrow keys move focus spatially. In the app, Controller.java turns the d-pad and A into key presses
+// and calls DWMG_onController for the other buttons; in a browser everything comes from the Gamepad API.
 const GAMEPAD_BUTTONS = { activate: 0, back: 1, toggleUnverified: 2, focusSearch: 3, previousTab: 4, nextTab: 5 };
 const FOCUSABLE_SELECTOR = ".card, header input, header select, header button, #hero button, #dualHint button, #suggestions a, #panel button, #panel input, #panel select, #panel a, #panel .help";
+const GAMEPAD_ARROWS = { ArrowUp: 12, ArrowDown: 13, ArrowLeft: 14, ArrowRight: 15 };
+const REPEAT_DELAY_MS = 400;
+const REPEAT_INTERVAL_MS = 120;
 const ARROW_DIRECTIONS = { ArrowUp: "up", ArrowDown: "down", ArrowLeft: "left", ArrowRight: "right" };
 const ACTIVATION_DEBOUNCE_MS = 250;
 const CROSS_AXIS_WEIGHT = 3;
@@ -10,6 +13,7 @@ let lastActivationTime = 0;
 let returnFocusHref = null;
 let gamepadPolling = false;
 let previousPressed = [];
+let nextRepeatTime = 0;
 let typingInSearch = false;
 
 function isVisible(node) {
@@ -94,7 +98,7 @@ function moveFocus(direction) {
     if (candidate === current) return;
     const target = boxCenter(candidate);
     const vertical = direction === "up" || direction === "down";
-    if (vertical && candidate.closest("#dualHint, .hero-row, .setting, .suggest-link, .facts")) target.x = origin.x; // these rows span the page: up/down must not skip them, and lands on their first button
+    if (vertical && candidate.closest("#dualHint, .hero-row, .setting, .suggest-link, .facts, header:not(.compact) #search")) target.x = origin.x; // these rows span the page: up/down must not skip them, and lands on their first button
     const score = directionScore(origin, target, direction);
     if (score !== null && score < bestScore) {
       best = candidate;
@@ -284,17 +288,33 @@ const GAMEPAD_ACTIONS = {
   previousTab: () => switchTab(-1), nextTab: () => switchTab(1),
 };
 
+function runControllerAction(action) {
+  markNavigationActive();
+  GAMEPAD_ACTIONS[action]();
+  updateControls();
+}
+
+window.DWMG_onController = runControllerAction;
+
+function pollArrows(pressed) {
+  const now = Date.now();
+  Object.entries(GAMEPAD_ARROWS).forEach(([key, index]) => {
+    if (!pressed[index] || (previousPressed[index] && now < nextRepeatTime)) return;
+    nextRepeatTime = now + (previousPressed[index] ? REPEAT_INTERVAL_MS : REPEAT_DELAY_MS);
+    markNavigationActive();
+    if (shouldNavigate(document.activeElement, key)) moveFocus(ARROW_DIRECTIONS[key]);
+    updateControls();
+  });
+}
+
 function pollGamepads() {
   const gamepad = [...navigator.getGamepads()].find(Boolean);
   if (gamepad) {
     const pressed = gamepad.buttons.map((button) => button.pressed);
     Object.entries(GAMEPAD_BUTTONS).forEach(([action, index]) => {
-      if (pressed[index] && !previousPressed[index]) {
-        markNavigationActive();
-        GAMEPAD_ACTIONS[action]();
-        updateControls();
-      }
+      if (pressed[index] && !previousPressed[index]) runControllerAction(action);
     });
+    pollArrows(pressed);
     previousPressed = pressed;
   }
   requestAnimationFrame(pollGamepads);
@@ -305,7 +325,7 @@ window.addEventListener("hashchange", updateControls);
 window.addEventListener("gamepaddisconnected", detectController);
 window.addEventListener("gamepadconnected", () => {
   detectController();
-  if (gamepadPolling) return;
+  if (gamepadPolling || deviceBridge) return; // the app sends its own controller input
   gamepadPolling = true;
   requestAnimationFrame(pollGamepads);
 });
