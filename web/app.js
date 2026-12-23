@@ -10,6 +10,8 @@ let installedRecords = null;
 let installedApps = [];
 const SETTINGS_HASH = "settings";
 const COMPAT_OFF_KEY = "dwmg.compatOff";
+const PILLS_OFF_KEY = "dwmg.pillsOff";
+const RECENT_OFF_KEY = "dwmg.recentOff";
 const DEVICE_KEY = "dwmg.device";
 const SORT_KEY = "dwmg.sort";
 const SORT_ORDERS = { "": "A–Z", added: "Added to DWMG", release: "Latest release" };
@@ -453,6 +455,24 @@ function settingSection(title, ...nodes) {
   return section;
 }
 
+// Shown unless switched off: the key is only stored for "off".
+function pillsToggle(text, offKey) {
+  const toggle = element("input");
+  toggle.type = "checkbox";
+  toggle.checked = !readSetting(offKey);
+  toggle.onchange = () => {
+    writeSetting(offKey, toggle.checked ? "" : "1");
+    render();
+  };
+  const label = element("label");
+  label.append(toggle, text);
+  return label;
+}
+
+function browsingSetting() {
+  return settingSection("Browsing", pillsToggle("Show platform and series filters as pills", PILLS_OFF_KEY), pillsToggle("Show recent searches on the start screen", RECENT_OFF_KEY));
+}
+
 function compatSetting() {
   const toggle = element("input");
   toggle.type = "checkbox";
@@ -478,7 +498,7 @@ function compatSetting() {
 function renderSettings(panel) {
   const close = element("button", "close", "Close");
   close.onclick = () => { window.location.hash = ""; };
-  panel.replaceChildren(close, element("h2", "", "Settings"), compatSetting(), ...(appBridge ? [artSetting()] : []));
+  panel.replaceChildren(close, element("h2", "", "Settings"), browsingSetting(), compatSetting(), ...(appBridge ? [artSetting()] : []));
 }
 
 function artSetting() {
@@ -634,7 +654,7 @@ function heroRow(label, nodes) {
 function renderHero() {
   const hero = document.getElementById("hero");
   const recent = loadRecent();
-  hero.hidden = !recent.length;
+  hero.hidden = !recent.length || Boolean(readSetting(RECENT_OFF_KEY));
   const clear = chipButton("clear", () => { clearRecent(); renderHero(); }, false);
   clear.classList.add("clear-button");
   hero.replaceChildren(heroRow("Recent", [...recent.map((text) => chipButton(text, () => runQuery(text), false)), clear]));
@@ -657,7 +677,7 @@ function isLanding() {
 // Only for browsing: a search has its own results to look through.
 function renderPills() {
   const pills = document.getElementById("pills");
-  pills.hidden = !isCompact() || activeView !== "search" || Boolean(document.getElementById("search").value.trim());
+  pills.hidden = !isCompact() || activeView !== "search" || Boolean(document.getElementById("search").value.trim()) || Boolean(readSetting(PILLS_OFF_KEY));
   pills.replaceChildren();
   if (!pills.hidden) {
     const platform = document.getElementById("platform").value;

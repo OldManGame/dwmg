@@ -8,6 +8,7 @@ const REPEAT_INTERVAL_MS = 120;
 const ARROW_DIRECTIONS = { ArrowUp: "up", ArrowDown: "down", ArrowLeft: "left", ArrowRight: "right" };
 const ACTIVATION_DEBOUNCE_MS = 250;
 const CROSS_AXIS_WEIGHT = 3;
+const PANEL_MARGIN = 16;
 
 let lastActivationTime = 0;
 let returnFocusHref = null;
@@ -48,7 +49,16 @@ function focusNode(node) {
     return;
   }
   node.scrollIntoView({ block: "nearest", inline: "nearest" });
-  if (!node.closest("#header, #panel")) clearOfBars(node);
+  if (node.closest("#panel")) clearOfPanelEdge(node);
+  else if (!node.closest("#header")) clearOfBars(node);
+}
+
+function clearOfPanelEdge(node) {
+  const panel = document.getElementById("panel");
+  const box = node.getBoundingClientRect();
+  const edges = panel.getBoundingClientRect();
+  if (box.bottom > edges.bottom - PANEL_MARGIN) panel.scrollBy(0, box.bottom - edges.bottom + PANEL_MARGIN);
+  else if (box.top < edges.top + PANEL_MARGIN) panel.scrollBy(0, box.top - edges.top - PANEL_MARGIN);
 }
 
 // Keeps a focused card out from behind the fixed header and the button hints. The Thor's WebView ignores scroll-margin, so this is done by hand.
