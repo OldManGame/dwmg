@@ -18203,5 +18203,326 @@
 "fork_of": null,
 "description": "An Android app to rebuild your 3DS library into native executables",
 "topics": []
+},
+"aal-tnrp-triba/saba": {
+"id": 1487797455,
+"full_name": "AAL-TNRP-TRIBA/SABA",
+"fork_of": null,
+"description": "Native ports of Sonic Advance 1, 2 and 3 for Linux, Windows and Android, with online rollback crossplay.",
+"topics": []
+},
+"ash2142/nfsprostreetrecompileandroid": {
+"id": 1506187501,
+"full_name": "ASH2142/NFSProStreetRecompileAndroid",
+"fork_of": null,
+"description": "\u041d\u0435\u043e\u0444\u0438\u0446\u0438\u0430\u043b\u044c\u043d\u044b\u0439 \u043f\u043e\u0440\u0442 NFS ProStreet RU TU2 \u0434\u043b\u044f Android ARM64 \u00b7 \u0410\u043d\u0430\u043b\u043e\u0433\u043e\u0432\u044b\u0439 \u0441\u0442\u0438\u043a, \u043c\u0443\u043b\u044c\u0442\u0438\u0442\u0430\u0447 \u0438 \u0433\u0435\u0439\u043c\u043f\u0430\u0434 \u00b7 Vulkan / Turnip \u00b7 \u041d\u0443\u0436\u043d\u0430 \u0441\u0432\u043e\u044f \u043a\u043e\u043f\u0438\u044f \u0438\u0433\u0440\u044b Xbox 360",
+"topics": [
+"android",
+"arm64",
+"retroid-pocket-5",
+"rexglue",
+"vulkan"
+]
+},
+"bigfatdeuce/a-survivor-to-the-past": {
+"id": 1470003371,
+"full_name": "BigFatDeuce/A-Survivor-to-the-Past",
+"fork_of": null,
+"description": "Unofficial, free, non-commercial fan game: a survivors-like in the world of A Link to the Past. Custom Rust + wgpu engine.",
+"topics": [
+"fangame",
+"game",
+"pixel-art",
+"rust",
+"survivors-like",
+"wgpu",
+"zelda"
+]
+},
+"crabsmack/batmanrobin-pc": {
+"id": 1461564990,
+"full_name": "crabsmack/batmanrobin-pc",
+"fork_of": null,
+"description": "The Adventures of Batman and Robin (Genesis) as a native PC game, from a full decompilation: widescreen, high frame rate, no sprite flicker. Bring your own ROM.",
+"topics": []
+},
+"crazyriddler/xbased": {
+"id": 1443666436,
+"full_name": "crazyriddler/xbased",
+"fork_of": null,
+"description": "xbased is an original Xbox emulator for Windows, Linux, Mac, Android and Xbox Series X|S, developed by crazyriddler.",
+"topics": []
+},
+"elraro/atomic-bomberman": {
+"id": 1404805814,
+"full_name": "elraro/atomic-bomberman",
+"fork_of": null,
+"description": "",
+"topics": []
+},
+"espi0207/tboidroid-duo": {
+"id": 1507199961,
+"full_name": "espi0207/tboidroid-duo",
+"fork_of": null,
+"description": "Play The Binding of Isaac: Repentance+ on Android, alone or in online co-op: up to 4 players, on the same wifi or far apart. Any phone, tablet or handheld, with touch or a controller. Dual-screen devices like the AYN Thor get an optional second screen. Unofficial port, built on tboi-recomp. Bring your own copy of the game.",
+"topics": [
+"android",
+"android-port",
+"ayn-thor",
+"binding-of-isaac",
+"dual-screen",
+"game-port",
+"handheld",
+"recompilation",
+"co-op",
+"multiplayer",
+"online-coop"
+]
+},
+"gitlab.com/solidport/eaglebound-online": {
+"dead": true
+},
+"gumpolas/tootawersrecomp": {
+"id": 1408079933,
+"full_name": "Gumpolas/TooTawersRecomp",
+"fork_of": null,
+"description": "A native Windows PC port of The Lord of the Rings: The Two Towers (Xbox, USA, 2002), made by static recompilation. It needs your own copy of the game, either the disc image (ISO) or an extracted folder. No game data is included.",
+"topics": []
+},
+"hector6729/reflux-player": {
+"id": 1498943074,
+"full_name": "Hector6729/reflux-player",
+"fork_of": null,
+"description": "A cross-platform compatibility and conversion tool for user-provided Drunken Goddess Reflux game files. Reflux Player aims to bring the game to macOS and Android through platform-specific implementations.",
+"topics": []
+},
+"icleyvin/mostwanted-mali": {
+"id": 1506519262,
+"full_name": "iCleyvin/MostWanted-Mali",
+"fork_of": null,
+"description": "A fork made to measure for budget phones of RanggaCasper's Most Wanted native Android port: import your own Xbox disc (ISO, ZIP or folder), clear errors, an FPS-only performance meter you can put anywhere. Unofficial.",
+"topics": [
+"android",
+"android-port",
+"budget-phones",
+"low-end-devices",
+"mali",
+"native-port",
+"static-recompilation",
+"vulkan",
+"xbox"
+]
+},
+"j92580498-max/pockethle": {
+"id": 1229225425,
+"full_name": "j92580498-max/PocketHLE",
+"fork_of": null,
+"description": "A high-level Windows Mobile / Pocket PC / Gizmondo emulator for Linux, Windows and Android.",
+"topics": [
+"android",
+"emulator",
+"game-emulation",
+"hle",
+"linux",
+"open-source",
+"pocket-pc",
+"retro-gaming",
+"rust",
+"windows-ce",
+"windows-mobile",
+"arm-emulation",
+"high-level-emulation",
+"android-emulator",
+"pocketpc",
+"rust-emulator",
+"pocketpc-emulator",
+"windows-ce-emulator",
+"windows-mobile-emulator"
+]
+},
+"jvdwijk/isat-android": {
+"id": 1496992636,
+"full_name": "jvdwijk/ISAT-android",
+"fork_of": null,
+"description": "In Stars and Time on the AYN Thor's two screens: the game on top, a spoiler-safe companion below.",
+"topics": [
+"recompa"
+]
+},
+"jvdwijk/omori-dual-space": {
+"id": 1507672089,
+"full_name": "jvdwijk/Omori-Dual-Space",
+"fork_of": null,
+"description": "",
+"topics": [
+"recompa"
+]
+},
+"karasuchan89/dishonored-android": {
+"id": 1504070436,
+"full_name": "karasuchan89/dishonored-android",
+"fork_of": "chezjv/dishonored-android",
+"description": "Clean-room Android (arm64-v8a) compatibility port of Dishonored (PC DX9) \u2014 Dual-Mode Lazy JIT & Self-Build AOT",
+"topics": []
+},
+"molotovman1263/competingworlds-recomp": {
+"id": 1508057097,
+"full_name": "MolotovMan1263/competingworlds-recomp",
+"fork_of": null,
+"description": "Unofficial recompilation of Tales of Symphonia (GameCube, USA) for Windows and Android. Bring your own discs.",
+"topics": []
+},
+"mr-lucid-01/mistria-journal-thor": {
+"id": 1495191476,
+"full_name": "Mr-Lucid-01/mistria-journal-thor",
+"fork_of": null,
+"description": "",
+"topics": []
+},
+"n0madic/koprulusector": {
+"id": 1450491115,
+"full_name": "n0madic/KopruluSector",
+"fork_of": null,
+"description": "A from-scratch reimplementation of StarCraft + Brood War",
+"topics": []
+},
+"nicksevarg/the-simpsons-hit-and-run-revamped": {
+"id": 1453493646,
+"full_name": "nicksevarg/The-Simpsons-Hit-and-Run-Revamped",
+"fork_of": "Carlox33/The-Simpsons-Hit-and-Run-Android",
+"description": "The Simpsons: Hit & Run - Revamped! (Unofficial Android Port)",
+"topics": []
+},
+"peepums-de/dqv-recomp": {
+"id": 1506006025,
+"full_name": "peepums-de/dqv-recomp",
+"fork_of": null,
+"description": "Dragon Quest V (DS) rebuilt from its matching decompilation to run natively on Windows and Android. No emulator. Bring your own ROM.",
+"topics": [
+"decompilation",
+"dragon-quest",
+"nintendo-ds",
+"recompilation",
+"retroachievements"
+]
+},
+"plastiquewind/xmenoriginswolverinerecomp": {
+"id": 1507069661,
+"full_name": "Plastiquewind/XMenOriginsWolverineRecomp",
+"fork_of": null,
+"description": "Native Android ARM64 port of X-Men Origins: Wolverine (PC, Uncaged Edition): static recompilation, Win32/D3D9 host, DXVK on Turnip. Bring your own game.",
+"topics": []
+},
+"rages4calm/breathoffiresnesrecomp": {
+"id": 1498117030,
+"full_name": "rages4calm/BreathOfFireSNESRecomp",
+"fork_of": null,
+"description": "Breath of Fire (SNES) as a native game for Windows, Linux and Android. Supports Breath of Fire Definitive Edition with its rewritten story, fan translations, widescreen up to 32:9, smooth motion, shaders, touch controls, GBA battle UI, randomizer, Archipelago, automap, music packs, RetroAchievements. Bring your own ROM.",
+"topics": [
+"archipelago",
+"breath-of-fire",
+"randomizer",
+"recompilation",
+"retroachievements",
+"snes",
+"widescreen",
+"multiworld",
+"static-recompilation",
+"android",
+"linux",
+"steam-deck",
+"definitive-edition",
+"romhack"
+]
+},
+"robotdevl1/reel603": {
+"id": 1478961920,
+"full_name": "robotdevl1/Reel603",
+"fork_of": null,
+"description": "Native PC port of Sega Bass Fishing (Model 3, 1997), recompiled on your machine from your own ROMs. Vulkan renderer, true widescreen. Linux, Windows, Android.",
+"topics": []
+},
+"saardude/cairn-android": {
+"id": 1506944158,
+"full_name": "saardude/cairn-android",
+"fork_of": null,
+"description": "Unofficial native Android port of Cairn for the AYN Thor. Needs your own copy of the game.",
+"topics": [
+"recompa"
+]
+},
+"saphiron86/bio-hazard-battle-port": {
+"id": 1494276537,
+"full_name": "saphiron86/bio-hazard-battle-port",
+"fork_of": null,
+"description": "A port of Bio-Hazard Battle, originally released for the Sega Genesis (Mega Drive)",
+"topics": []
+},
+"taffer2645/project-pollyanna": {
+"id": 1507610745,
+"full_name": "Taffer2645/Project-Pollyanna",
+"fork_of": null,
+"description": "Native PC port of Mother/Earthbound Zero(Beginnings), built from a public disassembly.",
+"topics": []
+},
+"tangerineturtle1/faceship": {
+"id": 1494375685,
+"full_name": "tangerineturtle1/Faceship",
+"fork_of": null,
+"description": "",
+"topics": []
+},
+"thebabyhippo303/darkened-sky-recomp-bring-up": {
+"id": 1502967675,
+"full_name": "thebabyhippo303/Darkened-Sky-Recomp-Bring-Up",
+"fork_of": null,
+"description": "Darkened Skye: GC Recomp Windows-Linux-Android | Experimental v.0.1.0",
+"topics": []
+},
+"thebabyhippo303/finding-nemo-recomp": {
+"id": 1502927367,
+"full_name": "thebabyhippo303/Finding-Nemo-Recomp",
+"fork_of": null,
+"description": "Finding Nemo: GameCube Recomp Win-Lin-Android",
+"topics": []
+},
+"tidegear/chuchu-rocket-re-nyastered": {
+"id": 1456174716,
+"full_name": "TideGear/ChuChu-Rocket-Re-Nyastered",
+"fork_of": null,
+"description": "ChuChu Rocket! Re-Nyastered: a source-only, best-of-all-versions reimplementation (bring your own game files). Not affiliated with SEGA.",
+"topics": []
+},
+"vfansss/smashset-forever": {
+"id": 1473155273,
+"full_name": "VFansss/smashset-forever",
+"fork_of": null,
+"description": "SmashSet Forever is an open-source recomp the 2000\u20132003 Japanese freeware PC game SmashSet",
+"topics": [
+"arkanoid",
+"freeware",
+"recomp",
+"recompilation",
+"sdl3",
+"wasm"
+]
+},
+"xesf/the-x-files-game": {
+"id": 1420562222,
+"full_name": "xesf/the-x-files-game",
+"fork_of": null,
+"description": "The X-Files Game Reimplementation (episode 3x99)",
+"topics": [
+"adventure-game",
+"engine",
+"point-and-click-game",
+"quantum-gate",
+"reimplementation",
+"reverse-enginnering",
+"roland",
+"vortex",
+"x-files",
+"decomp"
+]
 }
 }

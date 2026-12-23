@@ -49,7 +49,7 @@ main { padding: 10px; display: grid; gap: 10px; grid-template-columns: repeat(au
 .second-screen { margin-top: 4px; font-size: 0.85rem; color: #b8c0cc; }
 .repo + .repo { margin-top: 18px; padding-top: 14px; border-top: 1px solid #2c2c2c; }
 .help { display: inline-block; width: 1.3em; height: 1.3em; line-height: 1.3em; text-align: center; font-size: 0.75rem; color: #aaa; border: 1px solid #666; border-radius: 50%; cursor: help; }
-.help:hover::after, .help:focus::after { content: attr(data-tip); position: absolute; left: 0; top: 1.8em; z-index: 5; width: max-content; max-width: 100%; box-sizing: border-box; padding: 6px 8px; font-size: 0.8rem; line-height: 1.3; text-align: left; color: #eee; background: #000; border: 1px solid #555; border-radius: 4px; white-space: normal; }
+body:not(.nav-active) .help:hover::after, .help:focus::after { content: attr(data-tip); position: absolute; left: 0; top: 1.8em; z-index: 5; width: max-content; max-width: 100%; box-sizing: border-box; padding: 6px 8px; font-size: 0.8rem; line-height: 1.3; text-align: left; color: #eee; background: #000; border: 1px solid #555; border-radius: 4px; white-space: normal; }
 .badge.installed { background: #1d4d2b; color: #8fe0a4; }
 .tab { font-size: 0.85rem; padding: 4px 10px; background: #2a2a2a; color: #eee; border: 1px solid #444; border-radius: 4px; }
 .tab.active { background: #26467a; }
