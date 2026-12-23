@@ -73,7 +73,7 @@ body.nav-active :focus { outline: 3px solid #ffd866; outline-offset: 2px; }
 .suggest-grid { display: grid; gap: 10px; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); }
 .suggest-link { display: inline-block; margin-top: 14px; color: #8ab4ff; font-size: 0.9rem; }
 .lead { background: #1d4d2b; color: #8fe0a4; }
-.facts { margin: 3px 0 2px; font-size: 0.74rem; color: #999; }
+.facts { position: relative; margin: 3px 0 2px; font-size: 0.74rem; color: #999; }
 .evidence { display: grid; grid-template-columns: 9px max-content 1fr; gap: 1px 7px; align-items: baseline; margin: 2px 0 4px; font-size: 0.82rem; }
 .evidence small { color: #999; }
 .evidence .who { margin-right: 10px; color: #aaa; }

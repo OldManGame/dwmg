@@ -257,13 +257,25 @@ function shortDate(isoDate) {
   return day.toLocaleDateString("en-US", sameYear ? { month: "short", day: "numeric" } : { month: "short", year: "numeric" });
 }
 
-function evidenceNodes(repo, app) {
+function helpMark(tip) {
+  const help = element("span", "help", "?");
+  help.tabIndex = 0;
+  help.dataset.tip = tip;
+  return help;
+}
+
+function otherGamesOf(repoKey, version) {
+  return data.gameVersions.filter((other) => other !== version && other.repos.includes(repoKey)).map((other) => other.title);
+}
+
+function evidenceNodes(repo, app, otherGames = []) {
   const nodes = [];
   const apk = (repo && repo.apk) || (app && app.apk);
   const facts = apk ? ["Android APK", apk[0], shortDate(apk[1])] : [];
   if (showsCompat() && app && app.requires) facts.push((facts.length ? "needs " : "Needs ") + app.requires);
-  if (repo && repo.games) facts.push("one app for " + repo.games + " games");
+  if (otherGames.length) facts.push(otherGames.length === 1 ? "also plays " + otherGames[0] : "one app for " + repo.games + " games");
   if (facts.length) nodes.push(element("div", "facts", facts.join(" · ")));
+  if (otherGames.length > 1) nodes[0].append(" ", helpMark("Also plays " + otherGames.join(", ")));
   if (!showsCompat()) return nodes;
   if (repo && repo.games && repo.reports) nodes.push(element("div", "facts", "These player reports are for the whole app, not this game alone."));
   const box = element("div", "evidence");
@@ -278,7 +290,7 @@ function evidenceNodes(repo, app) {
   return nodes;
 }
 
-function renderRepo(repoKey, records) {
+function renderRepo(repoKey, version, records) {
   const repo = data.repos[repoKey];
   const multiGameApp = installedApps.find((app) => app.repo === repo.name);
   const installedVia = [...records, ...installedApps].filter((record) => record.repo === repo.name).map((record) => record.via);
@@ -288,18 +300,13 @@ function renderRepo(repoKey, records) {
   nameLink.target = "_blank";
   nameLink.rel = "noopener";
   row.append(nameLink, " ");
-  if (repo.description) {
-    const help = element("span", "help", "?");
-    help.tabIndex = 0;
-    help.dataset.tip = repo.description;
-    row.append(help);
-  }
+  if (repo.description) row.append(helpMark(repo.description));
   if (multiGameApp) row.append(element("span", "badge installed", "app installed"));
   if (repo.tier === "C") row.append(element("span", "badge", TIER_C_NOTE));
   if (repo.dead) row.append(element("span", "badge dead", "repo missing"));
   const showsSecondScreen = includesDualScreen() && "secondScreen" in repo;
   if (showsSecondScreen) row.append(...secondScreenNodes(repo.secondScreen));
-  row.append(...evidenceNodes(repo, data.apps[repoKey]));
+  row.append(...evidenceNodes(repo, data.apps[repoKey], repo.games ? otherGamesOf(repoKey, version) : []));
   if (!row.querySelector("div")) row.append(element("br"));
   Object.entries(repo.links).filter(([label]) => label !== "GitHub").forEach(([label, url]) => {
     const link = element("a", installedVia.includes(label) ? "installed" : "", label);
@@ -380,7 +387,7 @@ function renderVersion(version) {
   if (records.length) block.append(element("span", "badge installed", installedLabel(records)));
   const options = (version.options || []).filter((option) => includesDualScreen() || isPortOption(option));
   const optionChoice = (option) => ({ app: data.apps[option.repo.toLowerCase()], node: renderOption(option) });
-  const repoChoices = version.repos.map((repo) => ({ repo: data.repos[repo], app: data.apps[repo], node: renderRepo(repo, records) }));
+  const repoChoices = version.repos.map((repo) => ({ repo: data.repos[repo], app: data.apps[repo], node: renderRepo(repo, version, records) }));
   let ports = [...repoChoices, ...options.filter(isPortOption).map(optionChoice)];
   let others = options.filter((option) => !isPortOption(option)).map(optionChoice);
   if (showsCompat()) {
