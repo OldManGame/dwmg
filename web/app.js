@@ -12,6 +12,7 @@ const SETTINGS_HASH = "settings";
 const COMPAT_OFF_KEY = "dwmg.compatOff";
 const PILLS_OFF_KEY = "dwmg.pillsOff";
 const RECENT_OFF_KEY = "dwmg.recentOff";
+const DESCRIPTIONS_KEY = "dwmg.descriptions";
 const DEVICE_KEY = "dwmg.device";
 const SORT_KEY = "dwmg.sort";
 const SORT_ORDERS = { "": "A–Z", added: "Added to DWMG", release: "Latest release" };
@@ -57,22 +58,28 @@ function foldText(text) {
   return text.normalize("NFKD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
 }
 
-// Checkbox id -> localStorage key. Both are off until turned on; ROM hacks only shows while dual-screen is on.
+// Name -> localStorage key. Both are off until turned on: dual-screen in Settings, ROM hacks in Filters while dual-screen is on.
 const TOGGLE_KEYS = { dualscreen: "dwmg.dualScreen", romhacks: "dwmg.romHacks" };
+const included = { dualscreen: false, romhacks: false };
 
 function includesDualScreen() {
-  return document.getElementById("dualscreen").checked;
+  return included.dualscreen;
 }
 
 function includesRomHacks() {
-  return document.getElementById("romhacks").checked;
+  return included.romhacks;
 }
 
-function setToggle(id, included) {
-  document.getElementById(id).checked = included;
+function showRomHackFilter() {
+  document.getElementById("romhacks").checked = included.romhacks;
   document.getElementById("romhacksLabel").hidden = !includesDualScreen();
+}
+
+function setToggle(name, on) {
+  included[name] = on;
+  showRomHackFilter();
   try {
-    localStorage.setItem(TOGGLE_KEYS[id], included ? "1" : "");
+    localStorage.setItem(TOGGLE_KEYS[name], on ? "1" : "");
   } catch (failure) {
     // storage unavailable: the choice lasts until the page closes
   }
@@ -84,11 +91,11 @@ function setToggle(id, included) {
 
 function restoreToggles() {
   try {
-    Object.entries(TOGGLE_KEYS).forEach(([id, key]) => { document.getElementById(id).checked = Boolean(localStorage.getItem(key)); });
+    Object.entries(TOGGLE_KEYS).forEach(([name, key]) => { included[name] = Boolean(localStorage.getItem(key)); });
   } catch (failure) {
     // storage unavailable: both stay off
   }
-  document.getElementById("romhacksLabel").hidden = !includesDualScreen();
+  showRomHackFilter();
 }
 
 function restoreSort() {
@@ -455,18 +462,62 @@ function settingSection(title, ...nodes) {
   return section;
 }
 
-// Shown unless switched off: the key is only stored for "off".
-function pillsToggle(text, offKey) {
+function checkbox(text, checked, onChange) {
   const toggle = element("input");
   toggle.type = "checkbox";
-  toggle.checked = !readSetting(offKey);
-  toggle.onchange = () => {
-    writeSetting(offKey, toggle.checked ? "" : "1");
-    render();
-  };
+  toggle.checked = checked;
+  toggle.onchange = () => onChange(toggle.checked);
   const label = element("label");
   label.append(toggle, text);
   return label;
+}
+
+// Shown unless switched off: the key is only stored for "off".
+function pillsToggle(text, offKey) {
+  return checkbox(text, !readSetting(offKey), (on) => {
+    writeSetting(offKey, on ? "" : "1");
+    render();
+  });
+}
+
+function gameSetting() {
+  const dualScreen = checkbox("Show dual-screen games and info", includesDualScreen(), (on) => setToggle("dualscreen", on));
+  const descriptions = checkbox("Show game descriptions", showsDescriptions(), (on) => {
+    writeSetting(DESCRIPTIONS_KEY, on ? "1" : "");
+    loadDescriptions();
+  });
+  const note = element("p", "art-note", "Dual-screen adds emulators and companion apps that use a second screen, and the games that only they cover. Descriptions come from IGDB.");
+  return settingSection("Games", dualScreen, descriptions, note);
+}
+
+function showsDescriptions() {
+  return Boolean(readSetting(DESCRIPTIONS_KEY));
+}
+
+// About 300 KB, so only fetched once the setting is on.
+function loadDescriptions() {
+  document.getElementById("descriptionNotice").hidden = !showsDescriptions();
+  if (!showsDescriptions() || document.getElementById("descriptionData")) return;
+  const script = element("script");
+  script.id = "descriptionData";
+  script.src = "descriptions.js";
+  script.onload = () => {
+    if (window.location.hash.slice(1) !== SETTINGS_HASH) renderPanel();
+  };
+  document.body.append(script);
+}
+
+function descriptionNodes(entryId) {
+  const found = showsDescriptions() && (window.DWMG_DESCRIPTIONS || {})[entryId];
+  if (!found) return [];
+  const [text, slug] = found;
+  const source = element("a", "", "IGDB");
+  source.href = "https://www.igdb.com/games/" + slug;
+  source.target = "_blank";
+  source.rel = "noopener";
+  const paragraph = element("p", "description", text + " ");
+  paragraph.append(source);
+  return [paragraph];
 }
 
 function browsingSetting() {
@@ -496,9 +547,12 @@ function compatSetting() {
 }
 
 function renderSettings(panel) {
-  const close = element("button", "close", "Close");
-  close.onclick = () => { window.location.hash = ""; };
-  panel.replaceChildren(close, element("h2", "", "Settings"), browsingSetting(), compatSetting(), ...(appBridge ? [artSetting()] : []));
+  const closeButton = (className) => {
+    const close = element("button", className, "Close");
+    close.onclick = () => { window.location.hash = ""; };
+    return close;
+  };
+  panel.replaceChildren(closeButton("close"), element("h2", "", "Settings"), browsingSetting(), gameSetting(), compatSetting(), ...(appBridge ? [artSetting()] : []), closeButton("close close-bottom"));
 }
 
 function artSetting() {
@@ -554,7 +608,7 @@ function renderPanel() {
   }
   const close = element("button", "close", "Close");
   close.onclick = () => { window.location.hash = ""; };
-  panel.replaceChildren(close, element("h2", "", entry.title));
+  panel.replaceChildren(close, element("h2", "", entry.title), ...descriptionNodes(entry.id));
   orderVersions(entry.versionIndexes).filter(isListed).forEach((version) => panel.append(renderVersion(version)));
   const optionCount = entry.versionIndexes.reduce((total, index) => total + (data.gameVersions[index].options || []).filter((option) => !isPortOption(option)).length, 0);
   if (optionCount && !includesDualScreen()) {
@@ -818,6 +872,7 @@ function setUpSettings() {
 if (typeof document !== "undefined") {
   restoreToggles();
   restoreSort();
+  loadDescriptions();
   loadCachedArt();
   setUpSettings();
   fillPlatforms();
@@ -840,7 +895,7 @@ if (typeof document !== "undefined") {
   }, true);
   document.getElementById("platform").addEventListener("change", render);
   document.getElementById("unverified").addEventListener("change", render);
-  Object.keys(TOGGLE_KEYS).forEach((id) => document.getElementById(id).addEventListener("change", (event) => setToggle(id, event.target.checked)));
+  document.getElementById("romhacks").addEventListener("change", (event) => setToggle("romhacks", event.target.checked));
   window.addEventListener("hashchange", renderPanel);
   render();
   renderPanel();

@@ -78,6 +78,20 @@ def games_for_covers(auth, image_by_version):
     return {version: game_by_image[image] for version, image in image_by_version.items() if image in game_by_image}
 
 
+def link_games(versions, game_by_cover, matches):
+    """Version id -> IGDB game. The lookup's match counts when there was no IGDB cover to go by, or when it was decided by hand."""
+    linked = {}
+    for version in versions:
+        match = matches.get(version["id"], {})
+        if match.get("status") == "decided" or version["id"] not in game_by_cover:
+            game_id = match.get("igdb_id")
+        else:
+            game_id = game_by_cover[version["id"]]
+        if game_id:
+            linked[version["id"]] = game_id
+    return linked
+
+
 def fetch_by_ids(auth, ids, store):
     for group in chunks(sorted(set(ids) - set(store)), CHUNK):
         for game in request(auth, f"fields {FIELDS}; where id = ({','.join(map(str, group))}); limit {PAGE};"):
@@ -138,8 +152,9 @@ def main():
         store = {int(key): value for key, value in json.loads(CACHE_PATH.read_text(encoding="utf-8")).items()}
 
     image_by_version = our_cover_ids(web_data)
-    ours_by_version = games_for_covers(auth, image_by_version)
-    print(f"our games with an IGDB cover: {len(image_by_version)}; mapped to a game id: {len(ours_by_version)}")
+    matches = igdb_lookup.load_json(igdb_lookup.MATCHES_PATH, {})
+    ours_by_version = link_games(web_data["gameVersions"], games_for_covers(auth, image_by_version), matches)
+    print(f"our games with an IGDB cover: {len(image_by_version)}; linked to a game id: {len(ours_by_version)}")
     fetch_by_ids(auth, ours_by_version.values(), store)
     fetch_top(auth, args.top, store)
     ours = {game_id for game_id in ours_by_version.values() if game_id in store}

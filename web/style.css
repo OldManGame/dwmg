@@ -86,7 +86,11 @@ body:not(.nav-active) .facts .help:focus { outline: none; }
 .dot.mixed { background: #e0b13c; }
 .dot.bad { background: #e06060; }
 .dot.claim { background: #5b9bff; }
+.description { margin: 0 0 12px; font-size: 0.85rem; line-height: 1.4; color: #c8c8c8; }
+.description a { font-size: 0.75rem; color: #8ab4ff; }
 .setting { margin: 14px 0; }
+.setting a { color: #8ab4ff; }
+.close-bottom { float: none; margin-top: 18px; }
 .setting h3 { margin: 0 0 6px; font-size: 0.95rem; }
 .setting label { display: block; margin: 6px 0; font-size: 0.9rem; }
 #panel .setting input[type="checkbox"] { width: auto; margin: 0 6px 0 0; }

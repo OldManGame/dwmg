@@ -38,17 +38,21 @@ jobs:
       - run: python -I test/dual_screen_test.py
       - run: python -I test/compat_test.py
       - run: python -I test/added_test.py
+      - run: python -I test/descriptions_test.py
       - run: python -I fetch.py
       - run: python -I build.py
       - run: python -I fetch_readmes.py
       - run: python -I igdb_lookup.py
       - run: python -I igdb_meta.py
+      - run: python -I igdb_descriptions.py
+        continue-on-error: true
       - run: python -I build.py --public
       - run: python -I mirror_art.py
       - name: Assemble site
         run: |
           cp web/app.js web/nav.js web/style.css web/platforms.js web/search.js web/suggest.js web/compat.js web/sort.js site/
           cp web/igdb_meta.js site/ || echo "no igdb_meta.js"
+          cp web/descriptions.js site/ || echo "no descriptions.js"
           sed '/installed.js/d' web/index.html > site/index.html
       - uses: actions/upload-pages-artifact@v3
         with:
