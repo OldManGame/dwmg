@@ -22,6 +22,7 @@ let artStatusNode = null;
 
 function loadCachedArt() {
   cachedArt = appBridge ? JSON.parse(appBridge.cachedArt()) : {};
+  document.getElementById("steamGridNotice").hidden = !Object.keys(cachedArt).length; // covers on the device all come from SteamGridDB
 }
 
 function loadInstalled() {
