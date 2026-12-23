@@ -14,7 +14,8 @@ header.compact { position: fixed; }
 #filters { order: 1; }
 #hero { order: 4; box-sizing: border-box; padding: 0 max(5vw, calc(50% - 320px)); }
 #pills { order: 5; }
-#filters:not([hidden]) { display: flex; flex-wrap: wrap; gap: 4px 14px; }
+#filters:not([hidden]) { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 14px; }
+#sort { display: flex; align-items: center; gap: 5px; font-size: 0.8rem; }
 label { font-size: 0.8rem; white-space: nowrap; }
 #count { margin-left: auto; font-size: 0.8rem; color: #aaa; white-space: nowrap; }
 main { padding: 10px; display: grid; gap: 10px; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); }

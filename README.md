@@ -97,6 +97,12 @@ Prototype 3, first part. Each version on a game page shows a facts line and two 
 - **Settings** (header button, `#settings`): show or hide compatibility info (also turns off the ordering), your device (automatic in the app through `Device.java`, bridge `DWMGDevice`; a browser starts unset and shows only All devices), and in the app the SteamGridDB key and cover fetching (the old Art panel).
 - **Tests:** `test/compat.test.js`, `python -I test/compat_test.py`.
 
+## Sorting (2026-12-23)
+Filters menu, remembered in localStorage `dwmg.sort`: A-Z (default), **Added to DWMG**, **Latest release**. Newest first, with the date on the card. A search keeps its best-match order.
+- **Added to DWMG** (`added.py`): `added` on each game-version. The live site's `data.js` is the only record: every build downloads it, carries the dates forward and stamps games it does not list with today. If the download fails the build stops, so the site keeps its last version. Games listed before 2026-12-23 share the launch date (2026-12-17) and are ordered by `catalogDate`, the day Recompa or Quiver first listed one of their repos. A new id, title or grouping keeps the date; a game that leaves the site and returns gets a new one. A game on several platforms counts from its first.
+- **Latest release** (`web/sort.js`): newest Android APK among the game's repos and visible options, leaving out apps listed under more than 10 games (`MAX_APP_GAMES`: Peanuts, Banana, Pocket and Apricot Native, 3comp, emulators).
+- **Tests:** `test/sort.test.js`, `python -I test/added_test.py`.
+
 ## Card tags (2026-12-18)
 Tag order (2026-12-21): installed platforms first, then the rest, each oldest first by console launch (`PLATFORM_ORDER` in `web/platforms.js`; pc, mobile and other go last). A card shows the cover of its first platform (the next one with a cover if that has none); in the detail view every platform section, in the same order, has its own cover on the left, or a text tile. Cards show every source platform as a tag while there are two or fewer; with more, the installed ones (or the first) plus "N other". An installed platform is green with a checkmark; the "installed via <tool>" badge shows only in the Installed tab and on the game page. The "N versions" tag was removed (the platform tags already show them). Ocarina of Time 3D is in the Ocarina of Time umbrella through an `umbrella` override in `overrides.json`.
 

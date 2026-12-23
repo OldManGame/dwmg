@@ -11,6 +11,10 @@ let installedApps = [];
 const SETTINGS_HASH = "settings";
 const COMPAT_OFF_KEY = "dwmg.compatOff";
 const DEVICE_KEY = "dwmg.device";
+const SORT_KEY = "dwmg.sort";
+const SORT_ORDERS = { "": "A–Z", added: "Added to DWMG", release: "Latest release" };
+let sortOrder = "";
+const releaseDateOf = DWMGSort.buildReleaseLookup(data);
 const deviceBridge = window.DWMGDevice || null;
 let cachedArt = {};
 let activeView = "search";
@@ -82,6 +86,43 @@ function restoreToggles() {
     // storage unavailable: both stay off
   }
   document.getElementById("romhacksLabel").hidden = !includesDualScreen();
+}
+
+function restoreSort() {
+  try {
+    const saved = localStorage.getItem(SORT_KEY);
+    if (saved in SORT_ORDERS) sortOrder = saved;
+  } catch (failure) {
+    // storage unavailable: A-Z
+  }
+  const buttons = Object.entries(SORT_ORDERS).map(([order, label]) => {
+    const button = chipButton(label, () => setSort(order), order === sortOrder);
+    button.dataset.order = order;
+    return button;
+  });
+  document.getElementById("sort").replaceChildren("Sort: ", ...buttons);
+}
+
+function setSort(order) {
+  sortOrder = order;
+  document.querySelectorAll("#sort button").forEach((button) => button.classList.toggle("active", button.dataset.order === order));
+  try {
+    localStorage.setItem(SORT_KEY, order);
+  } catch (failure) {
+    // storage unavailable: the choice lasts until the page closes
+  }
+  render();
+}
+
+// Searches keep their best-match order.
+function sortEntries(entries, order) {
+  const countsOption = (option) => includesDualScreen() || isPortOption(option);
+  const items = entries.map((entry) => {
+    const versions = entry.versionIndexes.map((index) => data.gameVersions[index]);
+    if (order === "added") return { entry, label: "Added ", dates: [DWMGSort.addedDate(versions), DWMGSort.catalogDate(versions)] };
+    return { entry, label: "Released ", dates: [DWMGSort.latest(versions.map((version) => releaseDateOf(version, countsOption)))] };
+  });
+  return DWMGSort.newestFirst(items).map(({ entry, label, dates }) => ({ ...entry, dateText: dates[0] ? label + shortDate(dates[0]) : "" }));
 }
 
 function isPortOption(option) {
@@ -363,6 +404,7 @@ function renderCard(entry) {
   card.append(renderArt(versions.find(artUrl) || versions[0]));
   const body = element("div", "card-body");
   body.append(element("div", "card-title", entry.title));
+  if (entry.dateText) body.append(element("div", "facts", entry.dateText));
   const platformVersions = orderVersions(entry.allVersionIndexes || entry.versionIndexes);
   const installedPlatforms = new Set(platformVersions.filter((version) => isInstalled(version.id)).map((version) => version.platform));
   const platforms = [...new Set(platformVersions.map((version) => version.platform))];
@@ -686,6 +728,7 @@ function render() {
   const includeUnverified = installedView || document.getElementById("unverified").checked;
   let entries = search(query, platform, includeUnverified);
   if (installedView) entries = entries.map((entry) => ({ ...entry, allVersionIndexes: entry.versionIndexes, versionIndexes: installedIndexes(entry) })).filter((entry) => entry.versionIndexes.length > 0);
+  if (sortOrder && !query.trim()) entries = sortEntries(entries, sortOrder);
   const results = document.getElementById("results");
   results.replaceChildren(...entries.map(renderCard));
   renderHero();
@@ -752,6 +795,7 @@ function setUpSettings() {
 
 if (typeof document !== "undefined") {
   restoreToggles();
+  restoreSort();
   loadCachedArt();
   setUpSettings();
   fillPlatforms();

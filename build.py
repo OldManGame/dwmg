@@ -8,9 +8,11 @@ import sys
 import unicodedata
 import urllib.parse
 from collections import Counter, defaultdict
+from datetime import date
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent))  # -I leaves the script folder off the path
+from added import attach_added_dates, collect_catalog_dates, read_live_games
 from compat import attach_compat
 from dual_screen import all_options, load_curated
 from releases import check_releases
@@ -1112,6 +1114,7 @@ def main():
     attach_art(game_versions, art_by_repo, multi_game)
     attach_second_screens(records, game_versions, collect_second_screens(feeds), repo_ids)
     assign_ids(game_versions, umbrellas, repo_ids, multi_game)
+    attach_added_dates(game_versions, read_live_games(args.offline), collect_catalog_dates(feeds), date.today().isoformat(), normalize_title)
     apply_igdb_matches(game_versions)
     mark_rom_hacks(game_versions, curated)
     compat = attach_compat(records, game_versions, feeds["recompa_ports"], releases, repo_names)

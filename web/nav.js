@@ -68,7 +68,7 @@ function focusFirstResult() {
 // The header floats over the results, so distance alone would jump into it from the middle of the list, or to a card hidden behind it.
 function reachable(candidates, current, direction) {
   const header = document.getElementById("header");
-  const row = current.closest(".hero-scroll");
+  const row = current.closest(".hero-scroll, #filters");
   if (row && (direction === "left" || direction === "right")) return candidates.filter((candidate) => row.contains(candidate));
   if (direction === "up" && current.closest("#pills")) return candidates.filter((candidate) => candidate.id === "search" || candidate.closest("#pills"));
   const headerBottom = header.getBoundingClientRect().bottom;
