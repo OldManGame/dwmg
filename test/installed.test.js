@@ -8,6 +8,8 @@ const data = {
     { id: "2", repos: ["b/fork", "c/fork"] },
     { id: "3", repos: ["d/sdl"] },
     { id: "4", repos: ["e/sdl", "f/none"] },
+    { id: "5", repos: ["g/multi"] },
+    { id: "6", repos: ["g/multi"] },
   ],
   repos: {
     "a/solo": { name: "A/Solo", packages: { "com.solo": ["s1"], "com.solo.old": [] } },
@@ -16,6 +18,7 @@ const data = {
     "d/sdl": { name: "D/Sdl", packages: { "org.libsdl.app": ["s4"] } },
     "e/sdl": { name: "E/Sdl", packages: { "org.libsdl.app": ["s5"] } },
     "f/none": { name: "F/None" },
+    "g/multi": { name: "G/Multi", games: 2, packages: { "com.multi": ["s6"], "com.multi.old": [] } },
   },
 };
 const index = DWMGInstalled.buildIndex(data);
@@ -41,6 +44,16 @@ test("forks sharing an id are told apart by signer, otherwise no fork is named",
 test("an id shared by different games matches only by signer", () => {
   assert.deepStrictEqual(matchOne("org.libsdl.app", ["x"]), []);
   assert.deepStrictEqual(matchOne("org.libsdl.app", ["s5"]), [{ id: "4", via: null, repo: "E/Sdl" }]);
+});
+
+test("an app that plays several games is named without marking any game", () => {
+  const appsFor = (id, signers) => DWMGInstalled.matchApps(index, [{ id, signers, installer: "dev.imranr.obtainium" }]);
+  assert.deepStrictEqual(matchOne("com.multi", ["s6"]), []);
+  assert.deepStrictEqual(appsFor("com.multi", ["s6"]), [{ repo: "G/Multi", via: "Obtainium" }]);
+  assert.deepStrictEqual(appsFor("com.multi.old", ["x"]), [{ repo: "G/Multi", via: "Obtainium" }]);
+  assert.deepStrictEqual(appsFor("com.multi", ["x"]), []);
+  assert.deepStrictEqual(appsFor("org.libsdl.app", ["x"]), []);
+  assert.deepStrictEqual(appsFor("com.solo", ["s1"]), []);
 });
 
 test("unlisted packages are ignored and unknown installers are not named", () => {

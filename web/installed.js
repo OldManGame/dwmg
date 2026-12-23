@@ -20,10 +20,14 @@ const DWMGInstalled = (() => {
     return claimsByPackage;
   }
 
+  function signedClaims(claims, installed) {
+    return claims.filter((claim) => claim.signers.some((signer) => installed.signers.includes(signer)));
+  }
+
   // Forks often share a package id, so the signer picks the fork. Without a signer match the repo is only named when
   // it is the id's sole user and has no known signer, and ids used by several games (org.libsdl.app) are dropped.
   function matchPackage(claims, installed) {
-    const signed = claims.filter((claim) => claim.signers.some((signer) => installed.signers.includes(signer)));
+    const signed = signedClaims(claims, installed);
     const candidates = signed.length ? signed : claims;
     if (new Set(candidates.map((claim) => claim.versionId)).size > 1) return null;
     const repoKnown = candidates.length === 1 && (signed.length > 0 || candidates[0].signers.length === 0);
@@ -35,7 +39,18 @@ const DWMGInstalled = (() => {
     return listed.map((installed) => matchPackage(claimsByPackage.get(installed.id), installed)).filter(Boolean);
   }
 
-  return { buildIndex, match };
+  // Installed apps that play several games: the app is certain, which of its games are set up is not.
+  function matchApps(claimsByPackage, packages) {
+    return packages.flatMap((installed) => {
+      const claims = claimsByPackage.get(installed.id) || [];
+      const signed = signedClaims(claims, installed);
+      const candidates = signed.length ? signed : claims;
+      const repoKnown = new Set(candidates.map((claim) => claim.repo)).size === 1 && (signed.length > 0 || candidates[0].signers.length === 0);
+      return repoKnown && candidates.length > 1 ? [{ repo: candidates[0].repo, via: INSTALLER_NAMES[installed.installer] || null }] : [];
+    });
+  }
+
+  return { buildIndex, match, matchApps };
 })();
 
 if (typeof module !== "undefined") module.exports = DWMGInstalled;

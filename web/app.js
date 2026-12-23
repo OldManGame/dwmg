@@ -7,6 +7,7 @@ const packagesBridge = window.DWMGPackages || null;
 const installedIndex = packagesBridge ? DWMGInstalled.buildIndex(data) : null;
 let installedPackagesJson = null;
 let installedRecords = null;
+let installedApps = [];
 const SETTINGS_HASH = "settings";
 const COMPAT_OFF_KEY = "dwmg.compatOff";
 const DEVICE_KEY = "dwmg.device";
@@ -24,6 +25,7 @@ function loadInstalled() {
   if (packagesJson === installedPackagesJson) return false;
   installedPackagesJson = packagesJson;
   installedRecords = DWMGInstalled.match(installedIndex, JSON.parse(packagesJson));
+  installedApps = DWMGInstalled.matchApps(installedIndex, JSON.parse(packagesJson));
   return true;
 }
 
@@ -278,7 +280,8 @@ function evidenceNodes(repo, app) {
 
 function renderRepo(repoKey, records) {
   const repo = data.repos[repoKey];
-  const installedVia = records.filter((record) => record.repo === repo.name).map((record) => record.via);
+  const multiGameApp = installedApps.find((app) => app.repo === repo.name);
+  const installedVia = [...records, ...installedApps].filter((record) => record.repo === repo.name).map((record) => record.via);
   const row = element("div", "repo");
   const nameLink = element("a", "repo-name", repo.name);
   nameLink.href = repo.links.GitHub;
@@ -291,6 +294,7 @@ function renderRepo(repoKey, records) {
     help.dataset.tip = repo.description;
     row.append(help);
   }
+  if (multiGameApp) row.append(element("span", "badge installed", "app installed"));
   if (repo.tier === "C") row.append(element("span", "badge", TIER_C_NOTE));
   if (repo.dead) row.append(element("span", "badge dead", "repo missing"));
   const showsSecondScreen = includesDualScreen() && "secondScreen" in repo;
