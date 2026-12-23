@@ -36,6 +36,8 @@
    "Dragon Ball Z: The Legacy of Goku": "", "Dragon Ball Z: The Legacy of Goku II": "", "Dragon Ball Z: Buu's Fury": ""}},
   {"repo": "harmssi/thor-conquer", "kind": "port", "platform": "pc", "games": {"Command & Conquer: Red Alert": "Touch command deck"}},
   {"repo": "harmssi/thor-conquer", "kind": "port", "platform": "dos", "games": {"Command & Conquer: Tiberian Dawn": "Touch command deck"}},
+  {"repo": "teton-dev/3comp", "kind": "port", "platform": "3ds", "single": true, "note": "New name of EmblemDS; installs over it and keeps saves", "games": {
+   "Fire Emblem Awakening": "", "Fire Emblem Echoes: Shadows of Valentia": "", "Fire Emblem Fates": "", "Pokémon X": "", "Pokémon Y": "", "Pokémon Omega Ruby": "", "Pokémon Alpha Sapphire": "", "Pokémon Sun": "", "Pokémon Moon": "", "Pokémon Ultra Sun": "", "Pokémon Ultra Moon": "", "Super Smash Bros. for Nintendo 3DS": "", "Kirby: Triple Deluxe": "", "Kirby: Planet Robobot": "", "Paper Mario: Sticker Star": "", "Luigi's Mansion": "", "The Legend of Zelda: Ocarina of Time 3D": "", "The Legend of Zelda: Majora's Mask 3D": ""}},
   {"repo": "maddex712/wiids", "kind": "port", "platform": "wii", "games": {
    "Mario Kart Wii": "Overhead course map, standings, held items and timer",
    "New Super Mario Bros. Wii": "Course progress, Star Coins, score, stored item and world route",

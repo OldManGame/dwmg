@@ -27,6 +27,157 @@
   ]
  },
  {
+  "type": "games",
+  "repo": 1482792560,
+  "platform": "x360",
+  "games": [
+   "Dark Souls",
+   "Dark Souls II: Scholar of the First Sin"
+  ]
+ },
+ {
+  "type": "games",
+  "repo": 944248124,
+  "platform": "x360",
+  "games": [
+   "Fable II",
+   "Fable III"
+  ]
+ },
+ {
+  "type": "games",
+  "repo": 1484210442,
+  "platform": "pc",
+  "games": [
+   "Fallout 3",
+   "Fallout: New Vegas"
+  ]
+ },
+ {
+  "type": "games",
+  "repo": 1460995041,
+  "platform": "3ds",
+  "games": [
+   "Fire Emblem Awakening",
+   "Fire Emblem Echoes: Shadows of Valentia",
+   "Fire Emblem Fates"
+  ]
+ },
+ {
+  "type": "games",
+  "repo": 1485310664,
+  "app": "Emergence Native",
+  "platform": "x360",
+  "games": [
+   "Gears of War",
+   "Gears of War 2",
+   "Gears of War 3",
+   "Gears of War: Judgment"
+  ]
+ },
+ {
+  "type": "games",
+  "repo": 1478701019,
+  "app": "Sonic Classics",
+  "platform": "pc",
+  "games": [
+   {
+    "title": "Sonic the Hedgehog",
+    "platform": "mobile"
+   },
+   {
+    "title": "Sonic the Hedgehog 2",
+    "platform": "mobile"
+   },
+   {
+    "title": "Sonic 3 & Knuckles",
+    "platform": "genesis"
+   },
+   "Sonic CD",
+   "Sonic Mania"
+  ]
+ },
+ {
+  "type": "games",
+  "repo": 321543928,
+  "platform": "mobile",
+  "games": [
+   "Sonic the Hedgehog",
+   "Sonic the Hedgehog 2"
+  ]
+ },
+ {
+  "type": "games",
+  "repo": 1450457852,
+  "app": "Anka Native",
+  "platform": "switch2",
+  "games": [
+   "The Legend of Zelda: Ocarina of Time",
+   "Donkey Kong Bananza",
+   "Mario Kart World"
+  ]
+ },
+ {
+  "type": "games",
+  "repo": 1482038330,
+  "app": "Skylanders: Core of Light",
+  "platform": "x360",
+  "games": [
+   "Skylanders: Spyro's Adventure",
+   "Skylanders: Giants",
+   "Skylanders: Swap Force",
+   "Skylanders: Trap Team"
+  ]
+ },
+ {
+  "type": "games",
+  "repo": 1339899873,
+  "platform": "x360",
+  "games": [
+   "Skylanders: Spyro's Adventure",
+   "Skylanders: Giants",
+   "Skylanders: Swap Force",
+   "Skylanders: Trap Team",
+   "Skylanders: SuperChargers",
+   "Skylanders: Imaginators"
+  ]
+ },
+ {
+  "type": "split",
+  "repo": 1476668146
+ },
+ {
+  "type": "set",
+  "repo": 1476668146,
+  "title": "Skylanders: Giants",
+  "platform": "x360"
+ },
+ {
+  "type": "split",
+  "repo": 1477119961
+ },
+ {
+  "type": "set",
+  "repo": 1477119961,
+  "title": "Skylanders: Trap Team",
+  "platform": "x360"
+ },
+ {
+  "type": "set",
+  "repo": 1477119858,
+  "title": "Skylanders: Swap Force"
+ },
+ {
+  "type": "set",
+  "repo": 1463123080,
+  "title": "The Legend of Zelda: Ocarina of Time"
+ },
+ {
+  "type": "set",
+  "repo": 1314535447,
+  "title": "Sonic the Hedgehog 2006"
+ },
+ {
   "type": "umbrella",
   "title": "The Legend of Zelda: Ocarina of Time",
   "repos": [

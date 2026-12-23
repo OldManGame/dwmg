@@ -55,3 +55,9 @@ test("IGDB alternative names and franchise words reach matching", () => {
   assert.strictEqual(titles("gtav")[0], "GTA V");
   assert.strictEqual(titles("rockstar")[0], "GTA V");
 });
+
+test("an app that plays several games is found by its own name", () => {
+  const classics = { gameVersions: [{ id: "1", title: "Sonic CD", platform: "pc", repos: ["a/sonic123-mobile"] }], repos: { "a/sonic123-mobile": { name: "a/sonic123-mobile", tier: "A", app: "Sonic Classics" } } };
+  const found = DWMGSearch.rank(DWMGSearch.buildIndex([{ id: "1", title: "Sonic CD", versionIndexes: [0] }], classics), "sonic classics");
+  assert.deepStrictEqual(found.map(({ entry }) => entry.title), ["Sonic CD"]);
+});

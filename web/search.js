@@ -67,7 +67,7 @@ const DWMGSearch = (() => {
       const versions = entry.versionIndexes.map((index) => data.gameVersions[index]);
       const titleTokens = normalizedTokens(entry.title);
       const repoWords = new Set();
-      versions.forEach((version) => version.repos.forEach((repoKey) => normalizedTokens(data.repos[repoKey].name).forEach((word) => repoWords.add(word))));
+      versions.forEach((version) => version.repos.forEach((repoKey) => normalizedTokens(data.repos[repoKey].name + " " + (data.repos[repoKey].app || "")).forEach((word) => repoWords.add(word))));
       const extra = extras[entry.id] || { names: [], franchises: [] };
       return {
         entry, titleTokens, titleText: titleTokens.join(" "),

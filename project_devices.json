@@ -3,6 +3,7 @@
  "kaoz625/banananative": {"requires": "Android 13+, Snapdragon, at least 12 GB RAM", "devices": {"AYN Thor": "Reported working with other games"}},
  "whovian64/pocket-native": {"requires": "Android 11+", "devices": {"AYN Thor": "Works, both screens", "Anbernic RG DS": "Works, both screens"}},
  "micheleyin/apricot-native": {"requires": "Android 11+", "devices": {"AYN Thor": "Developed and tested on it", "Anbernic RG DS": "Works"}},
+ "teton-dev/3comp": {"requires": "Android 11+, Vulkan 1.3", "devices": {"AYN Thor": "Tested on it", "Retroid Pocket Duo": "Tested on it"}},
  "igawa6/eden-duo": {"requires": "Android 13+", "devices": {"AYN Thor": "Developed and tested on it"}},
  "joecorrell/eden-ds": {"requires": "Android 13+", "devices": {"AYN Thor": "Made for it"}},
  "khumam/gba-duo": {"requires": "Android 11+", "devices": {"AYN Thor": "Tested, made for it", "Retroid Pocket Duo": "Tested"}},

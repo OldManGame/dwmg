@@ -253,7 +253,8 @@ def all_options(feed, curated):
     for entry in curated["options"]:
         for title, screen in entry["games"].items():
             listed.append({"repo": entry["repo"], "app": entry.get("app", ""), "kind": entry["kind"], "title": title, "platform": entry["platform"],
-                           "screen": screen, "url": "", "note": entry.get("note", ""), "site": entry.get("site", ""), "patreon": entry.get("patreon", "")})
+                           "screen": screen, "url": "", "note": entry.get("note", ""), "site": entry.get("site", ""), "patreon": entry.get("patreon", ""),
+                           "single": entry.get("single", False)})
     for fetched in feed["options"]:
         for title in curated["titles"].get(fetched["title"], [fetched["title"]]):
             listed.append({**fetched, "title": title, "hack": fetched.get("hack", False) and fetched["title"] not in curated["titles"]})

@@ -769,8 +769,8 @@ def build_game_versions(clusters, title_claims, overrides, repos_by_id, guesses)
 
 
 def apply_multi_game_repos(game_versions, overrides, repos_by_id):
-    """List a repo that plays several games under each of them. Returns repo -> number of games."""
-    game_counts = {}
+    """List a repo that plays several games under each of them. Returns repo -> its number of games and, when given, the app's name."""
+    multi_game = {}
     for override in overrides:
         members = locate_repos(override["repo"], repos_by_id) if override["type"] == "games" else []
         if not members:
@@ -779,14 +779,16 @@ def apply_multi_game_repos(game_versions, overrides, repos_by_id):
             version["repos"] = [repo for repo in version["repos"] if repo not in members]
         game_versions[:] = [version for version in game_versions if version["repos"]]
         versions_by_key = {(normalize_title(version["title"]), version["platform"]): version for version in game_versions}
-        for title in override["games"]:
-            key = (normalize_title(title), override["platform"])
+        for game in override["games"]:
+            title, platform = (game, override["platform"]) if isinstance(game, str) else (game["title"], game["platform"])
+            key = (normalize_title(title), platform)
             if key not in versions_by_key:
-                versions_by_key[key] = {"title": title, "platform": override["platform"], "repos": []}
+                versions_by_key[key] = {"title": title, "platform": platform, "repos": []}
                 game_versions.append(versions_by_key[key])
             versions_by_key[key]["repos"] = sorted(versions_by_key[key]["repos"] + members)
-        game_counts.update({repo: len(override["games"]) for repo in members})
-    return game_counts
+        details = {"games": len(override["games"]), **({"app": override["app"]} if "app" in override else {})}
+        multi_game.update({repo: details for repo in members})
+    return multi_game
 
 
 def build_umbrellas(game_versions, overrides, repos_by_id):
@@ -848,7 +850,7 @@ def collapse_aliases(game_versions, repo_ids):
     return aliases
 
 
-def build_repo_records(repo_ids, tiers, claims, game_versions, link_sources, game_counts):
+def build_repo_records(repo_ids, tiers, claims, game_versions, link_sources, multi_game):
     aliases = collapse_aliases(game_versions, repo_ids)
     records = {}
     for version in game_versions:
@@ -864,10 +866,10 @@ def build_repo_records(repo_ids, tiers, claims, game_versions, link_sources, gam
                 "name": full_name,
                 "tier": min(tiers[name] for name in names),
                 "signals": sorted({signal for name in names for signal in claims[name]}),
-                "links": build_links(full_name, merged_sources, full_name.split("/")[1] if repo in game_counts else version["title"]),
+                "links": build_links(full_name, merged_sources, full_name.split("/")[1] if repo in multi_game else version["title"]),
             }
-            if repo in game_counts:
-                record["games"] = game_counts[repo]
+            if repo in multi_game:
+                record.update(multi_game[repo])
             if info.get("description", "").strip():
                 record["description"] = info["description"].strip()
             if info.get("dead"):
@@ -956,9 +958,9 @@ def pick_art(repos, art_by_repo):
     return None
 
 
-def attach_art(game_versions, art_by_repo, game_counts):
+def attach_art(game_versions, art_by_repo, multi_game):
     for version in game_versions:
-        art = pick_art([repo for repo in version["repos"] if repo not in game_counts], art_by_repo)
+        art = pick_art([repo for repo in version["repos"] if repo not in multi_game], art_by_repo)
         if art:
             version["art"] = art
     print("art coverage:", sum("art" in version for version in game_versions), "of", len(game_versions), "game-versions")
@@ -969,10 +971,10 @@ def version_key(version, repo_ids):
     return str(min(numeric_ids)) if numeric_ids else min(version["repos"])
 
 
-def assign_ids(game_versions, umbrellas, repo_ids, game_counts):
+def assign_ids(game_versions, umbrellas, repo_ids, multi_game):
     """Stable hash ids: lowest GitHub repo id (repo name when every repo is dead), title and platform when only multi-game repos list the game; umbrellas get a 'u' prefix."""
     for version in game_versions:
-        own_repos = [repo for repo in version["repos"] if repo not in game_counts]
+        own_repos = [repo for repo in version["repos"] if repo not in multi_game]
         if own_repos:
             version["id"] = version_key({"repos": own_repos}, repo_ids)
         elif version["repos"]:
@@ -1088,7 +1090,7 @@ def main():
     for repo, known_platform, guessed_platform in mismatches[:15]:
         print("  guess mismatch:", repo, "known", known_platform, "guessed", guessed_platform)
     game_versions = build_game_versions(final_clusters, title_claims, overrides, repos_by_id, guesses)
-    game_counts = apply_multi_game_repos(game_versions, overrides, repos_by_id)
+    multi_game = apply_multi_game_repos(game_versions, overrides, repos_by_id)
     attach_options(game_versions, options)
     umbrellas, umbrella_suggestions = build_umbrellas(game_versions, overrides, repos_by_id)
 
@@ -1096,7 +1098,7 @@ def main():
     disagreements = find_title_disagreements(scope, title_claims)
     untitled = [repo for repo in scope if not any(normalize_title(title) for _s, title, _p in title_claims[repo])]
     queue = build_queue(conflicts, disagreements, untitled, umbrella_suggestions, repo_ids, overrides)
-    records, repo_names = build_repo_records(repo_ids, tiers, claims, game_versions, collect_link_sources(feeds, scope), game_counts)
+    records, repo_names = build_repo_records(repo_ids, tiers, claims, game_versions, collect_link_sources(feeds, scope), multi_game)
     new_dual_screen = drop_renamed(new_dual_screen, records, curated, options, repo_ids)
     DUAL_SCREEN_QUEUE_PATH.write_text(json.dumps(new_dual_screen, ensure_ascii=False), encoding="utf-8")
     undecided = [item for item in new_dual_screen if item["repo"] not in curated["decisions"]]
@@ -1107,9 +1109,9 @@ def main():
           "| umbrellas:", len(umbrellas), "auto suggestions:", len(umbrella_suggestions))
 
     art_by_repo = collect_art(feeds)
-    attach_art(game_versions, art_by_repo, game_counts)
+    attach_art(game_versions, art_by_repo, multi_game)
     attach_second_screens(records, game_versions, collect_second_screens(feeds), repo_ids)
-    assign_ids(game_versions, umbrellas, repo_ids, game_counts)
+    assign_ids(game_versions, umbrellas, repo_ids, multi_game)
     apply_igdb_matches(game_versions)
     mark_rom_hacks(game_versions, curated)
     compat = attach_compat(records, game_versions, feeds["recompa_ports"], releases, repo_names)

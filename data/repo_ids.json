@@ -18196,5 +18196,12 @@
 "fork_of": "dolphin-emu/dolphin",
 "description": "Dolphin is a GameCube / Wii emulator, allowing you to play games for these two platforms on PC with improvements.",
 "topics": []
+},
+"teton-dev/3comp": {
+"id": 1496148042,
+"full_name": "teton-dev/3comp",
+"fork_of": null,
+"description": "An Android app to rebuild your 3DS library into native executables",
+"topics": []
 }
 }

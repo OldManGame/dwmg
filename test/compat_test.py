@@ -27,12 +27,19 @@ class ReleaseTest(unittest.TestCase):
 class MultiGameTest(unittest.TestCase):
     def test_repo_joins_existing_card_and_creates_missing_ones(self):
         versions = [{"title": "Dragon Age: Origins", "platform": "x360", "repos": ["a/duo"]}, {"title": "Dragon Age: Origins", "platform": "x360", "repos": ["b/multi"]}]
-        override = {"type": "games", "repo": 1, "platform": "x360", "games": ["Dragon Age: Origins", "Mass Effect"]}
-        counts = apply_multi_game_repos(versions, [override], {1: ["b/multi"]})
+        override = {"type": "games", "repo": 1, "platform": "x360", "app": "Multi", "games": ["Dragon Age: Origins", "Mass Effect"]}
+        multi_game = apply_multi_game_repos(versions, [override], {1: ["b/multi"]})
         self.assertEqual([(version["title"], version["repos"]) for version in versions], [("Dragon Age: Origins", ["a/duo", "b/multi"]), ("Mass Effect", ["b/multi"])])
-        self.assertEqual(counts, {"b/multi": 2})
-        assign_ids(versions, [], {"a/duo": {"id": 5}, "b/multi": {"id": 1}}, counts)
+        self.assertEqual(multi_game, {"b/multi": {"games": 2, "app": "Multi"}})
+        assign_ids(versions, [], {"a/duo": {"id": 5}, "b/multi": {"id": 1}}, multi_game)
         self.assertEqual([version["id"] for version in versions], ["5", "g-mass-effect-x360"])
+
+    def test_a_game_can_name_its_own_platform(self):
+        versions = [{"title": "Sonic Classics", "platform": "pc", "repos": ["a/classics"]}, {"title": "Sonic 3 & Knuckles", "platform": "genesis", "repos": ["b/air"]}]
+        override = {"type": "games", "repo": 1, "platform": "pc", "games": ["Sonic CD", {"title": "Sonic 3 & Knuckles", "platform": "genesis"}]}
+        apply_multi_game_repos(versions, [override], {1: ["a/classics"]})
+        self.assertEqual([(version["title"], version["platform"], version["repos"]) for version in versions],
+                         [("Sonic 3 & Knuckles", "genesis", ["a/classics", "b/air"]), ("Sonic CD", "pc", ["a/classics"])])
 
 
 class ReportTest(unittest.TestCase):
