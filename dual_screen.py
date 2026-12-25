@@ -226,7 +226,7 @@ SOURCES = [
     ("Pixel Navigator", "ChimeraGaming/PixelNavigator/HEAD/Documentation/GameSupport/SupportedGames.md", parse_pixel_navigator),
     ("Banana Native", "Kaoz625/BananaNative/HEAD/README.md", parse_banana),
 ]
-PEANUTS_PATH = "igawa6/peanuts-native/HEAD/README.md"
+PEANUTS_PATH = "igawa6/peanuts-native/HEAD/peanuts-docs/players/supported-games.md"
 GAMES_LIST_PATH = "codm2000/Dual-Screen-Games/HEAD/README.md"
 
 
