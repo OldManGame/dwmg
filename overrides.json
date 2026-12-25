@@ -748,5 +748,362 @@
    1432570514,
    1450491115
   ]
+ },
+ {
+  "type": "set",
+  "repo": 1435910089,
+  "title": "Max Payne 2: The Fall of Max Payne",
+  "platform": "pc"
+ },
+ {
+  "type": "set",
+  "repo": 1493007908,
+  "title": "FlatOut 2",
+  "platform": "pc"
+ },
+ {
+  "type": "set",
+  "repo": 1324673088,
+  "title": "Call of Duty: Black Ops Zombies"
+ },
+ {
+  "type": "set",
+  "repo": 1424732538,
+  "title": "The Amazing Spider-Man 2"
+ },
+ {
+  "type": "set",
+  "repo": 1450591832,
+  "title": "Nine Sols"
+ },
+ {
+  "type": "set",
+  "repo": 1439802447,
+  "title": "Modern Combat 4: Zero Hour"
+ },
+ {
+  "type": "set",
+  "repo": 1437880268,
+  "title": "Dispatch",
+  "platform": "pc"
+ },
+ {
+  "type": "set",
+  "repo": 1398514813,
+  "title": "Rally Championship 2000",
+  "platform": "pc"
+ },
+ {
+  "type": "set",
+  "repo": 1491985674,
+  "title": "LittleBigPlanet PS Vita"
+ },
+ {
+  "type": "set",
+  "repo": 1478407860,
+  "title": "Batman: Arkham City"
+ },
+ {
+  "type": "set",
+  "repo": 1442766046,
+  "title": "South Park"
+ },
+ {
+  "type": "set",
+  "repo": 1481444777,
+  "title": "Tomb Raider I-III Remastered"
+ },
+ {
+  "type": "set",
+  "repo": 1428668251,
+  "title": "Warcraft II: Battle.net Edition",
+  "platform": "pc"
+ },
+ {
+  "type": "set",
+  "repo": 1476304658,
+  "title": "WipEout HD Fury"
+ },
+ {
+  "type": "set",
+  "repo": 1458366589,
+  "title": "God of War: Betrayal"
+ },
+ {
+  "type": "set",
+  "repo": 1414408619,
+  "title": "Dead or Alive Xtreme Beach Volleyball"
+ },
+ {
+  "type": "set",
+  "repo": 1415054966,
+  "title": "GunBound",
+  "platform": "pc"
+ },
+ {
+  "type": "set",
+  "repo": 1492917166,
+  "title": "Sonic the Hedgehog Spinball"
+ },
+ {
+  "type": "set",
+  "repo": 1383658138,
+  "title": "Mega Man Battle Network: Cyberworld Endless"
+ },
+ {
+  "type": "set",
+  "repo": 1433597918,
+  "title": "MapleStory: Thief Edition"
+ },
+ {
+  "type": "set",
+  "repo": 1477112777,
+  "title": "Scorched 3D"
+ },
+ {
+  "type": "set",
+  "repo": 1384416800,
+  "title": "Alabaster Dawn"
+ },
+ {
+  "type": "set",
+  "repo": 816443635,
+  "title": "Therapy with Dr. Albert Krueger"
+ },
+ {
+  "type": "set",
+  "repo": 1497917349,
+  "title": "Floigan Bros.: Episode 1"
+ },
+ {
+  "type": "set",
+  "repo": 1478408353,
+  "title": "Vakantie Racer"
+ },
+ {
+  "type": "set",
+  "repo": 1388214070,
+  "title": "Skipper & Skeeto in Pretpark"
+ },
+ {
+  "type": "set",
+  "repo": 1419539009,
+  "title": "PokéSurvivor"
+ },
+ {
+  "type": "set",
+  "repo": 1459025406,
+  "title": "Arcade Lines"
+ },
+ {
+  "type": "set",
+  "repo": 1358084029,
+  "title": "PokéWilds"
+ },
+ {
+  "type": "set",
+  "repo": 1470752244,
+  "title": "Command & Conquer: Generals - Zero Hour",
+  "platform": "pc"
+ },
+ {
+  "type": "set",
+  "repo": 458422646,
+  "title": "DDraceNetwork"
+ },
+ {
+  "type": "merge",
+  "repos": [
+   1493007908,
+   1451901852
+  ]
+ },
+ {
+  "type": "merge",
+  "repos": [
+   1434696504,
+   1434862115
+  ]
+ },
+ {
+  "type": "merge",
+  "repos": [
+   1382985931,
+   1454398393
+  ]
+ },
+ {
+  "type": "set",
+  "repo": 1434696504,
+  "title": "FIFA Street"
+ },
+ {
+  "type": "games",
+  "repo": 1499929903,
+  "app": "FFPR Recomp",
+  "platform": "pc",
+  "games": [
+   "Final Fantasy (Pixel Remaster)",
+   "Final Fantasy II (Pixel Remaster)",
+   "Final Fantasy III (Pixel Remaster)",
+   "Final Fantasy IV (Pixel Remaster)",
+   "Final Fantasy V (Pixel Remaster)",
+   "Final Fantasy VI Pixel Remaster"
+  ]
+ },
+ {
+  "type": "games",
+  "repo": 1463469873,
+  "app": "Z-Axis Collection",
+  "platform": "ps2",
+  "games": [
+   "Aggressive Inline",
+   "Dave Mirra Freestyle BMX 2",
+   "BMX XXX"
+  ]
+ },
+ {
+  "type": "games",
+  "repo": 1411289502,
+  "app": "Flipendo Droid",
+  "platform": "pc",
+  "games": [
+   "Harry Potter and the Sorcerer's Stone",
+   "Harry Potter and the Chamber of Secrets",
+   "Harry Potter and the Prisoner of Azkaban"
+  ]
+ },
+ {
+  "type": "games",
+  "repo": 1484834078,
+  "app": "Mega Man DOS Duo",
+  "platform": "dos",
+  "games": [
+   "Mega Man",
+   "Mega Man 3"
+  ]
+ },
+ {
+  "type": "games",
+  "repo": 1486402348,
+  "platform": "3ds",
+  "games": [
+   "Monster Hunter XX",
+   "Monster Hunter Generations"
+  ]
+ },
+ {
+  "type": "games",
+  "repo": 1456066887,
+  "app": "OpenMinotaur",
+  "platform": "mobile",
+  "games": [
+   "Minotaur Rescue",
+   "Minotron 2112",
+   "Deflex",
+   "Goat Up",
+   "Caverns of Minos",
+   "Gridrunner",
+   "Five a Day",
+   "Super Ox Wars",
+   "Goat Up 2"
+  ]
+ },
+ {
+  "type": "hide",
+  "repo": 99251536
+ },
+ {
+  "type": "hide",
+  "repo": 957488576
+ },
+ {
+  "type": "hide",
+  "repo": 1454747326
+ },
+ {
+  "type": "hide",
+  "repo": 1203234965
+ },
+ {
+  "type": "hide",
+  "repo": 1439583273
+ },
+ {
+  "type": "hide",
+  "repo": 1437774066
+ },
+ {
+  "type": "hide",
+  "repo": 126290485
+ },
+ {
+  "type": "hide",
+  "repo": 131286494
+ },
+ {
+  "type": "hide",
+  "repo": 697523442
+ },
+ {
+  "type": "hide",
+  "repo": 424758965
+ },
+ {
+  "type": "hide",
+  "repo": 226883777
+ },
+ {
+  "type": "hide",
+  "repo": 1061143103
+ },
+ {
+  "type": "hide",
+  "repo": 1420897295
+ },
+ {
+  "type": "hide",
+  "repo": 37575579
+ },
+ {
+  "type": "hide",
+  "repo": 1138823104
+ },
+ {
+  "type": "hide",
+  "repo": 1370053840
+ },
+ {
+  "type": "hide",
+  "repo": 1229225425
+ },
+ {
+  "type": "hide",
+  "repo": 1200418378
+ },
+ {
+  "type": "hide",
+  "repo": 1407694769
+ },
+ {
+  "type": "hide",
+  "repo": 1042203784
+ },
+ {
+  "type": "hide",
+  "repo": 144213134
+ },
+ {
+  "type": "hide",
+  "repo": 1443666436
+ },
+ {
+  "type": "hide",
+  "repo": 1361393542
+ },
+ {
+  "type": "set",
+  "repo": 1410307757,
+  "title": "Dead Space"
  }
 ]

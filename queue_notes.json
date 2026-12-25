@@ -1,0 +1,20 @@
+[
+ {
+  "repos": [
+   "indie-modding-games/dw-engine"
+  ],
+  "question": "title 'Dwe': probably Digimon World (PS1), but the README never names the game"
+ },
+ {
+  "repos": [
+   "adventuregamestudio/ags"
+  ],
+  "question": "remove as a tool, or keep as an engine like the other engine ports?"
+ },
+ {
+  "repos": [
+   "saschb2b/mega-man-battle-network-cyberworld-endless"
+  ],
+  "question": "a fan game filed under GBA; which platform?"
+ }
+]

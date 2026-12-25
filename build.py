@@ -484,6 +484,7 @@ def find_rename_duplicates(scope, repo_ids):
 
 OVERRIDES_PATH = ROOT / "overrides.json"
 QUEUE_PATH = ROOT / "queue.md"
+QUEUE_NOTES_PATH = ROOT / "queue_notes.json"
 WEB_DATA_PATH = ROOT / "web" / "data.js"
 OBTAINIUM_SETTINGS = {
     "includePrereleases": False, "fallbackToOlderReleases": True, "filterReleaseTitlesByRegEx": "",
@@ -824,7 +825,9 @@ def build_queue(conflicts, disagreements, untitled, umbrella_suggestions, repo_i
     items += [("title", "sources disagree on the title", [repo]) for repo in sorted(disagreements)]
     items += [("untitled", "no source gives a title", [repo]) for repo in sorted(untitled)]
     items += [("umbrella", "same title on several platforms: " + title, repos) for title, repos in umbrella_suggestions]
-    return [item for item in items if not any(repo_ids.get(repo, {}).get("id") in touched_ids for repo in item[2])]
+    open_items = [item for item in items if not any(repo_ids.get(repo, {}).get("id") in touched_ids for repo in item[2])]
+    notes = json.loads(QUEUE_NOTES_PATH.read_text(encoding="utf-8"))
+    return [("question", note["question"], note["repos"]) for note in notes] + open_items
 
 
 def write_queue(queue):

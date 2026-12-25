@@ -230,7 +230,7 @@ function isIgdbArt(version) {
 }
 
 function artUrl(version) {
-  if (!appBridge) return version.art || null;
+  if (!appBridge) return version.art && !version.art.includes("steamgriddb.com") ? version.art : null;
   return cachedArt[version.id] || (isIgdbArt(version) ? version.art : null);
 }
 
@@ -588,7 +588,7 @@ function artSetting() {
     render();
     setArtStatus("Fetched art cleared.");
   };
-  const note = element("p", "art-note", "Covers are downloaded once from SteamGridDB to this device only, using your own key. Without a key, only covers the catalog already points at are downloaded. Art belongs to its artists and owners.");
+  const note = element("p", "art-note", "Covers are downloaded once from SteamGridDB to this device only, using your own key, which is required. Art belongs to its artists and owners.");
   return settingSection("Missing covers", note, keyInput, saveKey, keyLink, artStatusNode, fetchButton, cancelButton, clearButton);
 }
 
