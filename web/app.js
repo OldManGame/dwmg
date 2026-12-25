@@ -594,7 +594,8 @@ function fillCatalogSetting() {
   const checkedToday = checkedDay === new Date().toLocaleDateString("sv-SE");
   const checked = catalogInfo.checked ? ", checked " + (checkedToday ? "today" : shortDate(checkedDay)) : "";
   catalogNodes.list.textContent = "Game list from " + shortDate(catalogInfo.listDate) + checked;
-  catalogNodes.status.textContent = catalogInfo.appTooOld ? "Update the app for newer data." : CATALOG_RESULTS[catalogResult] || "";
+  const result = catalogResult === "CURRENT" && catalogInfo.newerList ? "DOWNLOADED" : catalogResult; // an earlier check may have fetched it
+  catalogNodes.status.textContent = catalogInfo.appTooOld ? "Update the app for newer data." : CATALOG_RESULTS[result] || "";
   catalogNodes.showNewList.hidden = !(offersNewList && catalogInfo.newerList);
   const installed = deviceBridge.appVersion();
   const release = DWMGUpdate.newerRelease(catalogInfo, installed);
