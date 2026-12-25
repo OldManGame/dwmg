@@ -7,11 +7,11 @@ import json
 import re
 import sys
 import time
-import unicodedata
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent))  # python -I leaves the script folder off the path
 import igdb_lookup  # noqa: E402
+from igdb_lookup import comparable  # noqa: E402
 
 META_PATH = igdb_lookup.ROOT / "web" / "igdb_meta.js"
 OUTPUT_PATH = igdb_lookup.ROOT / "web" / "descriptions.js"
@@ -20,15 +20,8 @@ CHUNK = 200
 MAX_LENGTH = 240
 MIN_LENGTH = 60
 DERIVED_TYPES = {9, 10, 11}  # remaster, expanded game, port: their own summary is often just "PSP port of ..."
-ROMAN = {"ii": "2", "iii": "3", "iv": "4", "v": "5", "vi": "6", "vii": "7", "viii": "8", "ix": "9", "x": "10", "xi": "11", "xii": "12", "xiii": "13"}
 SENTENCE_END = re.compile(r"(?<=[.!?])[\"')”’]*\s+(?=[\"'(“‘]*[A-Z0-9])")
 ABBREVIATION = re.compile(r"(?:\b(?:Mr|Mrs|Ms|Dr|St|Jr|Sr|vs|No|Vol|Bros|Inc|Ltd|Co|Lt|Sgt|Capt|Prof|Gen)|\b[A-Z])\.$")
-
-
-def comparable(name):
-    name = igdb_lookup.PARENTHESES.sub("", name).replace("&", " and ").replace("'", "").replace("’", "")
-    folded = unicodedata.normalize("NFKD", name).encode("ascii", "ignore").decode().lower()
-    return "".join(ROMAN.get(word, word) for word in re.findall(r"[a-z0-9]+", folded) if word != "the")
 
 
 def sentences(text):

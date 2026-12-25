@@ -39,6 +39,7 @@ button.danger { background: #6a2424; }
   <button id="tabAll" class="tab">All games</button>
   <button id="tabArt" class="tab">Art</button>
   <button id="tabDual" class="tab">Dual-screen</button>
+  <button id="tabChecks" class="tab">Checks</button>
   <input id="filter" type="search" placeholder="Filter by title or repo">
   <span id="platformControls">
     <span id="reviewFilters">
@@ -49,7 +50,7 @@ button.danger { background: #6a2424; }
   </span>
   <span id="artControls" class="hidden">
     <label><input id="artUndecidedOnly" type="checkbox" checked> undecided only</label>
-    <label><input id="artShowAuto" type="checkbox"> include auto matches</label>
+    <label><input id="artShowAuto" type="checkbox"> include auto matches and corrections</label>
     <label><input id="artShowNone" type="checkbox" checked> include no-candidate</label>
     <button id="applyArt" class="primary">Apply (lookup + rebuild)</button>
   </span>
@@ -63,6 +64,7 @@ button.danger { background: #6a2424; }
 <main id="list"></main>
 <main id="artList" class="hidden"></main>
 <main id="dualList" class="hidden"></main>
+<main id="checksList" class="hidden"></main>
 <datalist id="gameTitles"></datalist>
 <script>
 let state = { items: [], decisions: {}, platforms: [] };
@@ -191,8 +193,8 @@ async function decideArt(versionId, change) {
   renderArt();
 }
 
-function renderCandidate(item, candidate) {
-  const box = element("div", "candidate" + (candidate.id === item.chosen ? " chosen" : ""));
+function renderCandidate(item, candidate, choose = decideArt, chosen = item.chosen) {
+  const box = element("div", "candidate" + (candidate.id === chosen ? " chosen" : ""));
   const image = element("img");
   image.loading = "lazy";
   image.src = "https://images.igdb.com/igdb/image/upload/t_cover_big/" + candidate.image_id + ".jpg";
@@ -203,7 +205,7 @@ function renderCandidate(item, candidate) {
   link.target = "_blank";
   link.rel = "noopener";
   const use = element("button", "primary", "Use this");
-  use.onclick = () => decideArt(item.id, { igdb: candidate.id });
+  use.onclick = () => choose(item.id, { igdb: candidate.id });
   box.append(image, name, element("div", "meta", candidate.platforms.join(", ")), link, element("div"), use);
   return box;
 }
@@ -254,7 +256,7 @@ function renderArt() {
   list.replaceChildren();
   let shown = 0;
   artState.items.forEach((item) => {
-    const queued = item.status === "check" || item.status === "review" || item.status === "decided" || (item.status === "auto" && showAuto) || (item.status === "none" && showNone);
+    const queued = item.status === "check" || item.status === "review" || item.status === "decided" || ((item.status === "auto" || item.status === "corrected") && showAuto) || (item.status === "none" && showNone);
     const haystack = (item.title + " " + item.repos.join(" ")).toLowerCase();
     if (!queued || (undecidedOnly && artDecided(item)) || (text && !haystack.includes(text))) return;
     shown += 1;
@@ -352,12 +354,85 @@ async function loadDual() {
   renderDual();
 }
 
+let checksState = { checks: {}, source: "" };
+
+async function answerCheck(path, body, kinds, answered) {
+  const result = await post(path, body);
+  if (result.error) { document.getElementById("status").textContent = result.error; return; }
+  kinds.forEach((kind) => { checksState.checks[kind] = checksState.checks[kind].filter((item) => !answered(item)); });
+  document.getElementById("status").textContent = "saved (click Publish to send it to the site)";
+  renderChecks();
+}
+
+const decideCheck = (versionId, change) => answerCheck("/api/igdb-decide", { id: versionId, ...change }, ["questions", "corrections"], (item) => item.id === versionId);
+
+function renderLinkCheck(item, heading) {
+  const card = element("div", "item");
+  const head = element("div", "title", item.title);
+  head.append(element("span", "current", item.platform + " | " + heading));
+  const candidates = element("div", "candidates");
+  item.candidates.forEach((candidate) => candidates.append(renderCandidate(item, candidate, decideCheck, item.linked && item.linked.id)));
+  const actions = element("div", "actions");
+  if (item.linked) {
+    const keep = element("button", "primary", "Keep this link: " + item.linked.name);
+    keep.onclick = () => decideCheck(item.id, { igdb: item.linked.id });
+    actions.append(keep);
+  }
+  const reference = element("input");
+  reference.placeholder = "IGDB id or igdb.com/games URL";
+  const useReference = element("button", "", "Use this IGDB game");
+  useReference.onclick = () => reference.value.trim() && decideCheck(item.id, { igdb: reference.value.trim() });
+  actions.append(reference, useReference);
+  card.append(head, element("div", "meta", item.repos.join(", ")), candidates, actions);
+  return card;
+}
+
+function renderCardCheck(heading, lines, repos) {
+  const card = element("div", "item");
+  card.append(element("div", "title", heading));
+  lines.forEach((line) => card.append(element("div", "meta", line)));
+  const leave = element("button", "primary", "Leave these cards");
+  leave.onclick = () => answerCheck("/api/dismiss", { repos }, ["duplicates", "mixed"], (item) => item.repos === repos);
+  const actions = element("div", "actions");
+  actions.append(leave);
+  card.append(actions);
+  return card;
+}
+
+function renderChecks() {
+  const text = document.getElementById("filter").value.trim().toLowerCase();
+  const { questions = [], corrections = [], duplicates = [], mixed = [] } = checksState.checks;
+  const cards = [
+    ...questions.map((item) => [item, () => renderLinkCheck(item, item.reason)]),
+    ...duplicates.map((item) => [item, () => renderCardCheck("Possible duplicate: " + item.game + " (" + item.platform + ")",
+      item.cards.map((card) => card.title + " | " + card.repos.join(", ")), item.repos)]),
+    ...mixed.map((item) => [item, () => renderCardCheck("Possibly mixed: " + item.title + " (" + item.platform + ")",
+      item.others.map((other) => other.repo + " is called " + other.titles.join(", ")), item.repos)]),
+    ...corrections.map((item) => [item, () => renderLinkCheck(item, "corrected, was " + (item.was || "another game"))]),
+  ].filter(([item]) => !text || JSON.stringify(item).toLowerCase().includes(text));
+  document.getElementById("checksList").replaceChildren(...cards.slice(0, 100).map(([, render]) => render()));
+  document.getElementById("count").textContent = "showing " + Math.min(cards.length, 100) + " of " + cards.length + " (from " + checksState.source + ")";
+}
+
+async function loadChecks() {
+  const status = document.getElementById("status");
+  status.textContent = "loading checks...";
+  const response = await fetch("/api/checks");
+  if (!response.ok) { status.textContent = "server has no /api/checks: restart review.py"; return; }
+  checksState = await response.json();
+  status.textContent = "";
+  if (activeTab === "checks") renderChecks();
+}
+
 async function showTab(tab) {
   activeTab = tab;
   const art = tab === "art";
   const dual = tab === "dual";
-  document.getElementById("list").classList.toggle("hidden", art || dual);
-  document.getElementById("platformControls").classList.toggle("hidden", art || dual);
+  const checks = tab === "checks";
+  document.getElementById("list").classList.toggle("hidden", art || dual || checks);
+  document.getElementById("platformControls").classList.toggle("hidden", art || dual || checks);
+  document.getElementById("checksList").classList.toggle("hidden", !checks);
+  document.getElementById("tabChecks").classList.toggle("active", checks);
   document.getElementById("dualList").classList.toggle("hidden", !dual);
   document.getElementById("dualControls").classList.toggle("hidden", !dual);
   document.getElementById("tabDual").classList.toggle("active", dual);
@@ -370,6 +445,7 @@ async function showTab(tab) {
   document.getElementById("status").textContent = "";
   if (art) loadArt();
   else if (dual) await loadDual();
+  else if (checks) await loadChecks();
   else if (tab === "all") await loadAll();
   else render();
 }
@@ -393,6 +469,7 @@ document.getElementById("tabPlatform").onclick = () => showTab("platform");
 document.getElementById("tabAll").onclick = () => showTab("all");
 document.getElementById("tabArt").onclick = () => showTab("art");
 document.getElementById("tabDual").onclick = () => showTab("dual");
+document.getElementById("tabChecks").onclick = () => showTab("checks");
 document.getElementById("dualUndecidedOnly").onchange = renderDual;
 document.getElementById("rebuildDual").onclick = async () => {
   const status = document.getElementById("status");
@@ -416,7 +493,7 @@ document.getElementById("publish").onclick = async () => {
   const result = await post("/api/publish", {});
   status.textContent = result.ok ? "published: site rebuild started" : "publish failed: " + result.output;
 };
-document.getElementById("filter").oninput = () => (activeTab === "art" ? renderArt() : activeTab === "dual" ? renderDual() : render());
+document.getElementById("filter").oninput = () => (activeTab === "checks" ? renderChecks() : activeTab === "art" ? renderArt() : activeTab === "dual" ? renderDual() : render());
 document.getElementById("undecidedOnly").onchange = render;
 document.getElementById("guessedOnly").onchange = render;
 document.getElementById("rebuild").onclick = async () => {

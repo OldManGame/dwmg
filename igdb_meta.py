@@ -79,11 +79,11 @@ def games_for_covers(auth, image_by_version):
 
 
 def link_games(versions, game_by_cover, matches):
-    """Version id -> IGDB game. The lookup's match counts when there was no IGDB cover to go by, or when it was decided by hand."""
+    """Version id -> IGDB game. The lookup's match counts when there was no IGDB cover to go by, or when it replaces one (by hand or corrected)."""
     linked = {}
     for version in versions:
         match = matches.get(version["id"], {})
-        if match.get("status") == "decided" or version["id"] not in game_by_cover:
+        if match.get("status") in ("decided", "corrected") or version["id"] not in game_by_cover:
             game_id = match.get("igdb_id")
         else:
             game_id = game_by_cover[version["id"]]
