@@ -68,6 +68,7 @@ class FakeGh:
 
     def __call__(self, arguments, text=None):
         if arguments[1] == "list":
+            assert arguments[arguments.index("--author") + 1] == "github-actions[bot]"
             return json.dumps(self.issues)
         self.calls.append(arguments[1])
         if arguments[1] in ("create", "edit"):

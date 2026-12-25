@@ -6,7 +6,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent.parent))
 import build
-from igdb_lookup import OTHER_NAME, SEVERAL_FIT, feed_image, find_decided, match_version, versions_needing_lookup
+from igdb_lookup import OTHER_NAME, SEVERAL_FIT, SYSTEMS, decide_version, feed_image, match_version, versions_needing_lookup
 
 
 def game(game_id, name, *systems, year=2000, game_type=0, alt=()):
@@ -43,6 +43,14 @@ class MatchTest(unittest.TestCase):
         celeste, classic = game(15, "Celeste", "PC"), game(16, "Celeste Classic", "PC", alt=("Celeste",))
         self.assertEqual(match("Celeste", "pc", celeste, [celeste, classic]), ("kept", 15, None))
 
+    def test_a_port_and_its_original_are_not_a_same_name_pair(self):
+        port, original = game(17, "Sonic CD", "PC", game_type=11), game(18, "Sonic CD", "PC")
+        self.assertEqual(match("Sonic CD", "pc", port, [port, original]), ("kept", 17, None))
+
+    def test_a_linked_game_the_search_missed_still_counts_as_a_namesake(self):
+        linked, other = game(19, "Mind Maze", "PC"), game(20, "MindMaze", "PC")
+        self.assertEqual(match("MindMaze", "pc", linked, [other]), ("kept", 19, SEVERAL_FIT))
+
     def test_without_a_clear_match_the_link_stays(self):
         other = game(9, "Sonic the Hedgehog", "X360")
         self.assertEqual(match("Sonic 2006", "x360", other, [other]), ("kept", 9, OTHER_NAME))
@@ -57,10 +65,20 @@ class MatchTest(unittest.TestCase):
         self.assertEqual(match("Simpsons", "gba", None, []), (None, None, None))
 
     def test_the_six_misses_keep_their_hand_decisions(self):
-        decisions = {"Tetris": 101, "Wolfenstein 3D": 102, "Prince of Persia": 103, "Rune": 104, "The Simpsons": 105, "Final Fantasy VII": 106}
-        for title, decision in decisions.items():
-            clear, chosen_by_hand = game(1, title, "Game Boy"), game(decision, title, "Arcade")
-            self.assertEqual(find_decided(decision, [clear, chosen_by_hand], {}), chosen_by_hand)
+        misses = [("Tetris", "gb"), ("Wolfenstein 3D", "snes"), ("Prince of Persia", "dos"), ("Rune", "pc"),
+                  ("The Simpsons", "arcade"), ("Final Fantasy VII", "ps1")]
+        for title, platform in misses:
+            system = next(iter(SYSTEMS[platform]))
+            clear, by_hand = game(1, title, system), game(2, "Another name", "Arcade")
+            version = {"id": "a", "title": title, "platform": platform}
+            self.assertEqual(decide_version(version, {}, None, [], [clear, by_hand], {})[1], clear)
+            self.assertEqual(decide_version(version, {"a": 2}, None, [], [clear, by_hand], {})[:3], ("decided", by_hand, None))
+            self.assertEqual(decide_version(version, {"a": None}, None, [], [clear], {})[:2], ("none", None))
+
+    def test_a_rom_hack_is_never_corrected_or_asked_about(self):
+        hack = {"id": "a", "title": "Doom", "platform": "ps1", "romHack": True}
+        self.assertEqual(decide_version(hack, {}, "image2", [DOOM_2016], [DOOM, DOOM_2016], {})[:3], ("kept", DOOM_2016, None))
+        self.assertIsNone(decide_version({**hack, "platform": "pc"}, {}, "image2", [DOOM_2016], [DOOM, DOOM_2016], {})[2])
 
 
 class RerunTest(unittest.TestCase):

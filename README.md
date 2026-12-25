@@ -57,6 +57,8 @@ Per game-version, in this order:
 - no IGDB cover: a single covered game of that name, whatever its system, is still taken (`auto`);
 - otherwise the link stays, and a question is raised if the linked game has another name or several games fit.
 
+A link that already has our name and system is questioned only when two main games on that system are actually called that.
+
 It writes the `auto`, `corrected` and `decided` links to `data/igdb_matches.json` (keyed by version id) and every looked-up version with its candidates to `data/igdb_queue.json`. A `corrected` entry keeps the cover it replaced, so a second local run starts from the feed's cover again. Review it in the review tool's **Art** tab (`python -I review.py`): pick a candidate, paste any IGDB id or igdb.com/games URL (fetched directly, so it need not be among the search results), or mark "No IGDB art"; decisions save to `igdb_decisions.json` (`"<version id>": <igdb id or slug>`, `null` = none). **Apply** runs `igdb_lookup.py` then `build.py` (needs the Twitch env vars in the shell that started `review.py`). `build.py` then applies the matches; rerun it after the lookup. Same non-commercial and mirroring caveats as above.
 
 Cover checks (2026-12-21): status `check` items come first in the Art tab. They already have an IGDB cover, but another platform of the same game shows the same one and the linked game does not have our name and system, or it is listed in `WRONG_COVERS`. The cover in use is marked "current cover"; use it to accept it, or pick another. A decision now replaces any existing cover, Recompa's included, and "No IGDB art" drops an IGDB cover. Undecided items keep their cover.

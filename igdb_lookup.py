@@ -171,11 +171,15 @@ def choose_match(title, candidates):
     return ("review" if covered else "none"), None, with_cover[:SHOWN_CANDIDATES]
 
 
+def is_main(game):
+    return game["game_type"] == 0 and not game["is_edition"]
+
+
 def clear_matches(title, platform, candidates):
     """Covered games with our name (or an alternative one) on our system, narrowed to main games when there are several."""
     fitting = [game for game in candidates if game["image_id"] and game["game_type"] in ALLOWED_GAME_TYPES
                and has_name(title, game) and on_system(platform, game)]
-    main_games = [game for game in fitting if game["game_type"] == 0 and not game["is_edition"]]
+    main_games = [game for game in fitting if is_main(game)]
     return main_games if len(fitting) > 1 and main_games else fitting
 
 
@@ -188,10 +192,10 @@ def match_version(title, platform, image_id, linked_games, candidates):
     fitting = clear_matches(title, platform, candidates)
     several = SEVERAL_FIT if len(fitting) > 1 else None
     good = [game for game in linked_games if has_name(title, game) and on_system(platform, game)]
-    if good and image_id not in WRONG_COVERS:
-        # an alternative name is enough to keep a link, but only a game actually called this makes it doubtful
-        namesake = any(game["id"] != good[0]["id"] and comparable(game["name"]) == comparable(title) for game in fitting)
-        return "kept", good[0], SEVERAL_FIT if namesake else None
+    if good:
+        # doubtful only with two main games actually called this: a port and its original, or an alternative name, are not enough
+        namesakes = {game["id"] for game in [good[0], *fitting] if is_main(game) and comparable(game["name"]) == comparable(title)}
+        return "kept", good[0], SEVERAL_FIT if len(namesakes) > 1 else None
     if len(fitting) == 1:
         if not image_id:
             return "auto", fitting[0], None
@@ -201,6 +205,24 @@ def match_version(title, platform, image_id, linked_games, candidates):
         return ("auto" if named else None), named, several
     renamed = linked_games and not any(has_name(title, game) for game in linked_games)
     return "kept", linked_games[0] if linked_games else None, several or (OTHER_NAME if renamed else None)
+
+
+def decide_version(version, decisions, image_id, linked_games, candidates, cache):
+    """Return (status or None, game or None, question or None, problem or None). A hand decision always wins."""
+    if version["id"] in decisions:
+        decision = decisions[version["id"]]
+        chosen = find_decided(decision, candidates, cache) if decision is not None else None
+        if decision is not None and not chosen:
+            return "none", None, None, f"decision {decision} not found on IGDB"
+        if chosen and not chosen["image_id"]:
+            return "none", None, None, f"IGDB game {decision} has no cover"
+        return ("decided" if chosen else "none"), chosen, None, None
+    status, chosen, question = match_version(version["title"], version["platform"], image_id, linked_games, candidates)
+    if not version.get("romHack"):
+        return status, chosen, question, None
+    if status == "corrected":
+        return "kept", linked_games[0] if linked_games else None, None, None
+    return status, chosen, None, None
 
 
 def feed_image(version, previous):
@@ -311,29 +333,16 @@ def main():
         image_id = feed_images[version["id"]]
         linked_games = cache.get(cover_cache_key(image_id), []) if image_id else []
         name_status, _named, shown = choose_match(version["title"], candidates)
-        problem = question = replaced_name = None
+        status, chosen, question, problem = decide_version(version, decisions, image_id, linked_games, candidates, cache)
+        replaced_name = linked_games[0]["name"] if status == "corrected" and linked_games else None
         if version["id"] in decisions:
-            decision = decisions[version["id"]]
-            chosen = find_decided(decision, candidates, cache) if decision is not None else None
-            status = "decided" if chosen else "none"
-            if decision is not None and not chosen:
-                problem = f"decision {decision} not found on IGDB"
-            elif chosen and not chosen["image_id"]:
-                problem, chosen, status = f"IGDB game {decision} has no cover", None, "none"
             if chosen and chosen not in shown:
                 shown = [chosen] + shown
         else:
-            status, chosen, question = match_version(version["title"], version["platform"], image_id, linked_games, candidates)
-            if version.get("romHack"):
-                question = None
-                if status == "corrected":
-                    status, chosen = "kept", linked_games[0] if linked_games else None
             fitting = clear_matches(version["title"], version["platform"], candidates)
             likely = linked_games + [game for game in fitting if game not in linked_games]
             shown = (likely + [game for game in shown if game not in likely])[:max(SHOWN_CANDIDATES, len(likely))]
             status = status or ("none" if name_status == "none" else "review")
-            if status == "corrected":
-                replaced_name = linked_games[0]["name"] if linked_games else None
         if status in ("auto", "decided", "corrected"):
             matches[version["id"]] = {"title": version["title"], "igdb_id": chosen["id"], "name": chosen["name"],
                                       "image_id": chosen["image_id"], "status": status}
@@ -342,7 +351,8 @@ def main():
         elif version["id"] in decisions and decisions[version["id"]] is None:
             matches[version["id"]] = {"title": version["title"], "image_id": None, "status": "decided"}
         fits_ours = chosen and has_name(version["title"], chosen) and on_system(version["platform"], chosen)
-        if version["id"] in to_check and version["id"] not in decisions and status != "corrected" and not fits_ours:
+        doubtful_cover = not fits_ours or version["id"] in WRONG_COVERS
+        if version["id"] in to_check and version["id"] not in decisions and status != "corrected" and doubtful_cover:
             status = "check"
         counts[status] += 1
         queue.append({"id": version["id"], "title": version["title"], "platform": version["platform"], "repos": repos_by_version[version["id"]],

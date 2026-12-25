@@ -356,13 +356,15 @@ async function loadDual() {
 
 let checksState = { checks: {}, source: "" };
 
-async function answerCheck(path, body) {
+async function answerCheck(path, body, kinds, answered) {
   const result = await post(path, body);
   if (result.error) { document.getElementById("status").textContent = result.error; return; }
-  await loadChecks("saved (click Publish to send it to the site)");
+  kinds.forEach((kind) => { checksState.checks[kind] = checksState.checks[kind].filter((item) => !answered(item)); });
+  document.getElementById("status").textContent = "saved (click Publish to send it to the site)";
+  renderChecks();
 }
 
-const decideCheck = (versionId, change) => answerCheck("/api/igdb-decide", { id: versionId, ...change });
+const decideCheck = (versionId, change) => answerCheck("/api/igdb-decide", { id: versionId, ...change }, ["questions", "corrections"], (item) => item.id === versionId);
 
 function renderLinkCheck(item, heading) {
   const card = element("div", "item");
@@ -390,7 +392,7 @@ function renderCardCheck(heading, lines, repos) {
   card.append(element("div", "title", heading));
   lines.forEach((line) => card.append(element("div", "meta", line)));
   const leave = element("button", "primary", "Leave these cards");
-  leave.onclick = () => answerCheck("/api/dismiss", { repos });
+  leave.onclick = () => answerCheck("/api/dismiss", { repos }, ["duplicates", "mixed"], (item) => item.repos === repos);
   const actions = element("div", "actions");
   actions.append(leave);
   card.append(actions);
@@ -412,13 +414,13 @@ function renderChecks() {
   document.getElementById("count").textContent = "showing " + Math.min(cards.length, 100) + " of " + cards.length + " (from " + checksState.source + ")";
 }
 
-async function loadChecks(message = "") {
+async function loadChecks() {
   const status = document.getElementById("status");
   status.textContent = "loading checks...";
   const response = await fetch("/api/checks");
   if (!response.ok) { status.textContent = "server has no /api/checks: restart review.py"; return; }
   checksState = await response.json();
-  status.textContent = message;
+  status.textContent = "";
   if (activeTab === "checks") renderChecks();
 }
 
