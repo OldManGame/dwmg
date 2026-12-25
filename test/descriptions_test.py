@@ -64,6 +64,8 @@ class LinkTest(unittest.TestCase):
         matches = {"cover": {"igdb_id": 9, "image_id": "x", "status": "auto"}, "gap": {"igdb_id": 2, "image_id": "y", "status": "auto"},
                    "decided": {"igdb_id": 3, "image_id": "z", "status": "decided"}, "none": {"image_id": None, "status": "decided"}}
         self.assertEqual(link_games(versions, {"cover": 1, "decided": 8, "none": 7}, matches), {"cover": 1, "gap": 2, "decided": 3})
+        corrected = {"cover": {"igdb_id": 4, "image_id": "w", "status": "corrected"}}
+        self.assertEqual(link_games(versions[:1], {"cover": 1}, corrected), {"cover": 4})
 
 
 if __name__ == "__main__":

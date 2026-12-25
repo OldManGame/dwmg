@@ -5,6 +5,7 @@ import re
 import shutil
 import subprocess
 import sys
+import tempfile
 from http.server import BaseHTTPRequestHandler, HTTPServer
 from pathlib import Path
 
@@ -21,6 +22,8 @@ WEB_DATA_PATH = ROOT / "web" / "data.js"
 DUAL_SCREEN_KINDS = ["companion", "emulator", "port", "tool"]
 PUBLISHED_FILES = ["overrides.json", "igdb_decisions.json", "dual_screen_decisions.json"]
 WORKFLOW_FILE = "refresh.yml"
+CHECKS_PATH = ROOT / "data" / "match_checks.json"
+CHECKS_ARTIFACT = "match-checks"
 PORT = 8765
 PLATFORMS = [
     "pc", "mobile", "dos", "switch", "switch2", "wii", "wiiu", "gc", "n64", "snes", "nes", "gb", "gbc", "gba", "nds", "3ds",
@@ -173,6 +176,34 @@ def publish():
     return True, "\n".join(log)
 
 
+def latest_checks():
+    """match_checks.json from the newest workflow run that uploaded one, else the one a local run wrote."""
+    code, output = run_command([find_gh(), "run", "list", "--workflow", WORKFLOW_FILE, "--limit", "5", "--json", "databaseId"])
+    for run in json.loads(output) if code == 0 else []:
+        with tempfile.TemporaryDirectory() as folder:
+            code, _ = run_command([find_gh(), "run", "download", str(run["databaseId"]), "--name", CHECKS_ARTIFACT, "--dir", folder])
+            downloaded = Path(folder) / CHECKS_PATH.name
+            if code == 0 and downloaded.exists():
+                return json.loads(downloaded.read_text(encoding="utf-8")), f"workflow run {run['databaseId']}"
+    if CHECKS_PATH.exists():
+        return json.loads(CHECKS_PATH.read_text(encoding="utf-8")), "last local run"
+    return {}, "no checks yet"
+
+
+def open_checks(checks, decisions, overrides):
+    """Drop what was answered here since the run that wrote the list."""
+    dismissed = [set(override["repos"]) for override in overrides if override["type"] == "dismiss" and "repos" in override]
+    return {
+        **{kind: [item for item in checks.get(kind, []) if item["id"] not in decisions] for kind in ("questions", "corrections")},
+        **{kind: [item for item in checks.get(kind, []) if set(item["repos"]) not in dismissed] for kind in ("duplicates", "mixed")},
+    }
+
+
+def add_dismissal(overrides, repos):
+    override = {"type": "dismiss", "repos": sorted(repos)}
+    return overrides if override in overrides else overrides + [override]
+
+
 def run_script(*script_args):
     result = subprocess.run([sys.executable, "-I", *script_args], capture_output=True, text=True, encoding="utf-8", cwd=ROOT)
     return result.returncode == 0, (result.stdout + result.stderr)[-1500:]
@@ -202,6 +233,9 @@ class ReviewHandler(BaseHTTPRequestHandler):
         elif self.path == "/api/igdb-queue":
             queue = json.loads(IGDB_QUEUE_PATH.read_text(encoding="utf-8")) if IGDB_QUEUE_PATH.exists() else []
             self.send_json({"items": queue, "decisions": read_igdb_decisions()})
+        elif self.path == "/api/checks":
+            checks, source = latest_checks()
+            self.send_json({"checks": open_checks(checks, read_igdb_decisions(), read_overrides()), "source": source})
         elif self.path == "/api/dual-items":
             items = json.loads(DUAL_SCREEN_QUEUE_PATH.read_text(encoding="utf-8")) if DUAL_SCREEN_QUEUE_PATH.exists() else []
             self.send_json({"items": items, "decisions": read_dual_decisions(), "platforms": PLATFORMS, "games": known_games()})
@@ -218,6 +252,13 @@ class ReviewHandler(BaseHTTPRequestHandler):
                 return
             write_overrides(apply_decision(read_overrides(), request))
             self.send_json({"decisions": decisions_by_repo(read_overrides())})
+        elif self.path == "/api/dismiss":
+            repos = request.get("repos")
+            if not repos or not all(isinstance(repo, int) for repo in repos):
+                self.send_json({"error": "repos must be numeric ids"}, 400)
+                return
+            write_overrides(add_dismissal(read_overrides(), repos))
+            self.send_json({})
         elif self.path == "/api/igdb-decide":
             decisions, error = apply_igdb_decision(read_igdb_decisions(), request)
             if error:

@@ -249,6 +249,11 @@ def option_keys(option):
     return [(normalize_title(title), platform) for title in titles for platform in platforms]
 
 
+def only_pixel_navigator(version):
+    options = version.get("options", [])
+    return not version["repos"] and bool(options) and all(option.get("app") == "Pixel Navigator" for option in options)
+
+
 def mark_rom_hacks(game_versions, curated):
     """Hand-listed hacks, those a source calls hacks, plus Pixel Navigator games that no other source lists and IGDB does not know as a regular game."""
     matches = json.loads(IGDB_MATCHES_PATH.read_text(encoding="utf-8")) if IGDB_MATCHES_PATH.exists() else {}
@@ -261,13 +266,12 @@ def mark_rom_hacks(game_versions, curated):
         if version["repos"] or any(option["kind"] == "port" for option in options):
             continue
         title = normalize_title(version["title"])
-        only_pixel_navigator = all(option["app"] == "Pixel Navigator" for option in options if "app" in option) and any("app" in option for option in options)
         known = title in official or matches.get(version["id"], {}).get("status") == "auto"
         line = f"{version['title']} ({version['platform']})"
         if title in hacks or (listed_as_hack and title not in official):
             version["romHack"] = True
             known_hacks.append(line)
-        elif only_pixel_navigator:
+        elif only_pixel_navigator(version):
             if not known:
                 version["romHack"] = True
             (assumed_official if known else guessed).append(line)
@@ -998,7 +1002,7 @@ IGDB_COVER_URL = "https://images.igdb.com/igdb/image/upload/t_cover_big/{}.jpg"
 
 
 def apply_igdb_matches(game_versions):
-    """Covers found by igdb_lookup.py (keyed by version id) replace non-IGDB art; hand decisions replace any art, and a "no art" decision drops an IGDB cover."""
+    """Covers found by igdb_lookup.py (keyed by version id) replace non-IGDB art; hand decisions and corrections replace any art, and a "no art" decision drops an IGDB cover."""
     if not IGDB_MATCHES_PATH.exists():
         return
     matches = json.loads(IGDB_MATCHES_PATH.read_text(encoding="utf-8"))
@@ -1009,7 +1013,7 @@ def apply_igdb_matches(game_versions):
         if match and not match["image_id"]:
             if has_igdb_art:
                 del version["art"]
-        elif match and (match["status"] == "decided" or not has_igdb_art):
+        elif match and (match["status"] in ("decided", "corrected") or not has_igdb_art):
             version["art"] = IGDB_COVER_URL.format(match["image_id"])
             applied += 1
     print("igdb lookup covers applied:", applied, "| art coverage now:", sum("art" in version for version in game_versions), "of", len(game_versions))

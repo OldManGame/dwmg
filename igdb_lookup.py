@@ -7,26 +7,42 @@ import unicodedata
 import urllib.error
 import urllib.parse
 import urllib.request
+from datetime import date
 from pathlib import Path
 
 sys.stdout.reconfigure(encoding="utf-8")
 
 ROOT = Path(__file__).parent
 WEB_DATA_PATH = ROOT / "web" / "data.js"
-CACHE_PATH = ROOT / "data" / "cache" / "igdb_lookup.json"
+CACHE_PATH = ROOT / "data" / "cache" / "igdb_matcher.json"
 MATCHES_PATH = ROOT / "data" / "igdb_matches.json"
 DECISIONS_PATH = ROOT / "igdb_decisions.json"
 QUEUE_PATH = ROOT / "data" / "igdb_queue.json"
 
 SECONDS_BETWEEN_REQUESTS = 0.3
-CANDIDATE_LIMIT = 10
+CANDIDATE_LIMIT = 30
+NAME_ONLY_POOL = 10  # the name-only fallback stays as strict about "exactly one" as when this was the whole search
 SHOWN_CANDIDATES = 6
+QUERY_BATCH = 40
+ID_BATCH = 200
+REASK_DAYS = 7
 WRONG_COVERS = {"1277354501"}  # Pokémon Emerald: Recompa supplies a ROM hack's cover
 IGDB_IMAGE = re.compile(r"images\.igdb\.com/.*/([A-Za-z0-9_-]+)\.\w+$")
-QUEUE_ORDER = ["check", "review", "none", "auto", "decided"]
+QUEUE_ORDER = ["check", "review", "none", "corrected", "auto", "decided", "kept"]
 ALLOWED_GAME_TYPES = {0, 8, 9, 10, 11}  # main game, remake, remaster, expanded game, port
-SEARCH_FIELDS = "name,slug,game_type,first_release_date,version_parent,platforms.name,cover.image_id"
+SEARCH_FIELDS = "name,slug,game_type,first_release_date,version_parent,platforms.name,platforms.abbreviation,cover.image_id,alternative_names.name"
 PARENTHESES = re.compile(r"\s*[\(\[][^)\]]*[\)\]]")
+ROMAN = {"ii": "2", "iii": "3", "iv": "4", "v": "5", "vi": "6", "vii": "7", "viii": "8", "ix": "9", "x": "10", "xi": "11", "xii": "12", "xiii": "13"}
+SYSTEMS = {  # our platform code -> IGDB platform abbreviations; a code not listed here accepts any
+    "pc": {"PC", "DOS", "Mac", "Linux"}, "dos": {"DOS", "PC"}, "switch": {"Switch"}, "switch2": {"Switch 2"}, "x360": {"X360"}, "xbox": {"XBOX"},
+    "psp": {"PSP"}, "vita": {"Vita"}, "ps1": {"PS1"}, "ps2": {"PS2"}, "ps3": {"PS3"}, "ps4": {"PS4"}, "ps5": {"PS5"}, "n64": {"N64"},
+    "snes": {"SNES", "SFAM"}, "nes": {"NES", "Famicom", "FDS"}, "gba": {"GBA"}, "gbc": {"GBC"}, "gb": {"Game Boy"}, "nds": {"NDS", "DSi"},
+    "3ds": {"3DS", "New 3DS"}, "gc": {"NGC"}, "wii": {"Wii"}, "wiiu": {"WiiU"}, "genesis": {"Genesis/MegaDrive", "Sega32", "segacd"},
+    "saturn": {"Saturn"}, "dc": {"DC"}, "sms": {"SMS"}, "gg": {"Game Gear"}, "arcade": {"Arcade"}, "amiga": {"Amiga"},
+    "mobile": {"Android", "iOS", "Mobile", "Legacy Cellphone"},
+}
+SEVERAL_FIT = "several games of this name on this system"
+OTHER_NAME = "the linked game has another name"
 
 
 def load_web_data():
@@ -43,6 +59,21 @@ def normalize_name(name):
     folded = unicodedata.normalize("NFKD", name).encode("ascii", "ignore").decode().lower()
     folded = re.sub(r"^the\s+", "", folded)
     return re.sub(r"[^a-z0-9]", "", folded)
+
+
+def comparable(name):
+    name = PARENTHESES.sub("", name).replace("&", " and ").replace("'", "").replace("’", "")
+    folded = unicodedata.normalize("NFKD", name).encode("ascii", "ignore").decode().lower()
+    return "".join(ROMAN.get(word, word) for word in re.findall(r"[a-z0-9]+", folded) if word != "the")
+
+
+def has_name(title, game):
+    return comparable(title) in {comparable(name) for name in [game["name"], *game["alt"]]}
+
+
+def on_system(platform, game):
+    wanted = SYSTEMS.get(platform)
+    return not wanted or bool(wanted & set(game["systems"]))
 
 
 def get_token():
@@ -67,9 +98,36 @@ def igdb_request(client_id, token, body, endpoint="games"):
     raise RuntimeError("rate limited: " + body)
 
 
-def search_igdb(client_id, token, query):
-    escaped = query.replace('"', "")
-    return igdb_request(client_id, token, f'search "{escaped}"; fields {SEARCH_FIELDS}; limit {CANDIDATE_LIMIT};')
+def ask(auth, body, endpoint="games"):
+    time.sleep(SECONDS_BETWEEN_REQUESTS)
+    return igdb_request(auth[0], auth[1], body, endpoint)
+
+
+def search_batch(auth, queries):
+    """Query -> search results, plus exact-name games the search left out (one request for the whole batch)."""
+    escaped = {query: query.replace('"', "") for query in queries}
+    found = {query: ask(auth, f'search "{escaped[query]}"; fields {SEARCH_FIELDS}; limit {CANDIDATE_LIMIT};') for query in queries}
+    condition = " | ".join(f'name ~ "{name}"' for name in escaped.values())
+    named = ask(auth, f"fields {SEARCH_FIELDS}; where {condition}; limit 500;")
+    for query, games in found.items():
+        seen = {game["id"] for game in games}
+        games += [game for game in named if game["id"] not in seen and comparable(game.get("name", "")) == comparable(query)]
+    return {query: [slim_candidate(game) for game in games] for query, games in found.items()}
+
+
+def fetch_cover_games(auth, images):
+    """Image id -> the games that show it as their cover."""
+    covers = []
+    for start in range(0, len(images), ID_BATCH):
+        quoted = ",".join(f'"{image}"' for image in images[start:start + ID_BATCH])
+        covers += ask(auth, f"fields game,image_id; where image_id = ({quoted}); limit 500;", "covers")
+    ids = sorted({cover["game"] for cover in covers if "game" in cover})
+    games = {}
+    for start in range(0, len(ids), ID_BATCH):
+        group = ",".join(map(str, ids[start:start + ID_BATCH]))
+        for game in ask(auth, f"fields {SEARCH_FIELDS}; where id = ({group}); limit 500;"):
+            games[game["id"]] = slim_candidate(game)
+    return {image: [games[cover["game"]] for cover in covers if cover["image_id"] == image and cover.get("game") in games] for image in images}
 
 
 def fetch_decided(client_id, token, decision):
@@ -95,6 +153,8 @@ def slim_candidate(game):
         "game_type": game.get("game_type"), "is_edition": bool(game.get("version_parent")),
         "image_id": (game.get("cover") or {}).get("image_id"),
         "platforms": [platform["name"] for platform in game.get("platforms", [])][:5],
+        "systems": [platform.get("abbreviation", "") for platform in game.get("platforms", [])],
+        "alt": [alternative["name"] for alternative in game.get("alternative_names", [])],
     }
 
 
@@ -109,6 +169,50 @@ def choose_match(title, candidates):
     if len(exact) == 1:
         return "auto", exact[0], with_cover[:SHOWN_CANDIDATES]
     return ("review" if covered else "none"), None, with_cover[:SHOWN_CANDIDATES]
+
+
+def clear_matches(title, platform, candidates):
+    """Covered games with our name (or an alternative one) on our system, narrowed to main games when there are several."""
+    fitting = [game for game in candidates if game["image_id"] and game["game_type"] in ALLOWED_GAME_TYPES
+               and has_name(title, game) and on_system(platform, game)]
+    main_games = [game for game in fitting if game["game_type"] == 0 and not game["is_edition"]]
+    return main_games if len(fitting) > 1 and main_games else fitting
+
+
+def match_version(title, platform, image_id, linked_games, candidates):
+    """Return (status, game or None, question or None) for a version nobody decided by hand.
+
+    image_id is the IGDB cover the feeds give the version and linked_games the games showing it.
+    Status is "kept" (leave the link alone), "auto" (fill a missing one), "corrected" (replace a wrong one) or None.
+    """
+    fitting = clear_matches(title, platform, candidates)
+    several = SEVERAL_FIT if len(fitting) > 1 else None
+    good = [game for game in linked_games if has_name(title, game) and on_system(platform, game)]
+    if good and image_id not in WRONG_COVERS:
+        # an alternative name is enough to keep a link, but only a game actually called this makes it doubtful
+        namesake = any(game["id"] != good[0]["id"] and comparable(game["name"]) == comparable(title) for game in fitting)
+        return "kept", good[0], SEVERAL_FIT if namesake else None
+    if len(fitting) == 1:
+        if not image_id:
+            return "auto", fitting[0], None
+        return ("kept" if fitting[0]["image_id"] == image_id else "corrected"), fitting[0], None
+    if not image_id:
+        _status, named, _shown = choose_match(title, candidates[:NAME_ONLY_POOL])
+        return ("auto" if named else None), named, several
+    renamed = linked_games and not any(has_name(title, game) for game in linked_games)
+    return "kept", linked_games[0] if linked_games else None, several or (OTHER_NAME if renamed else None)
+
+
+def feed_image(version, previous):
+    """The version's cover as the feeds give it: a local build already shows the cover an earlier run put there."""
+    image_id = current_image(version)
+    if previous and previous.get("image_id") == image_id:
+        return previous.get("replaced")
+    return image_id
+
+
+def is_stale(entry):
+    return (date.today() - date.fromisoformat(entry["asked"])).days >= REASK_DAYS
 
 
 def load_json(path, default):
@@ -131,9 +235,10 @@ def versions_to_check(web_data):
 
 
 def versions_needing_lookup(web_data, previous_matches, decisions, to_check):
-    """Versions with no IGDB art, plus those already matched (so reruns keep them), decided by hand, or needing a check."""
+    """Every version except a ROM hack that already has IGDB art, unless it was matched before, decided by hand or needs a check."""
     kept = set(previous_matches) | set(decisions) | to_check
-    return [version for version in web_data["gameVersions"] if not current_image(version) or version["id"] in kept]
+    return [version for version in web_data["gameVersions"]
+            if not current_image(version) or not version.get("romHack") or version["id"] in kept]
 
 
 def cover_cache_key(image_id):
@@ -144,61 +249,69 @@ def main():
     web_data = load_web_data()
     cache = load_json(CACHE_PATH, {})
     decisions = load_json(DECISIONS_PATH, {})
+    previous_matches = load_json(MATCHES_PATH, {})
     to_check = versions_to_check(web_data)
-    versions = versions_needing_lookup(web_data, load_json(MATCHES_PATH, {}), decisions, to_check)
-    queries = sorted({search_query(version["title"]) for version in versions if search_query(version["title"])})
-    pending = [query for query in queries if query not in cache]
-    print("versions to look up:", len(versions), "| distinct queries:", len(queries), "| to fetch:", len(pending))
+    versions = versions_needing_lookup(web_data, previous_matches, decisions, to_check)
+    feed_images = {version["id"]: feed_image(version, previous_matches.get(version["id"])) for version in versions}
+    auth = None
+
+    def connect():
+        nonlocal auth
+        auth = auth or get_token()
+        return auth
 
     def save_cache():
         CACHE_PATH.parent.mkdir(parents=True, exist_ok=True)
         CACHE_PATH.write_text(json.dumps(cache, ensure_ascii=False), encoding="utf-8")
 
-    if pending:
-        client_id, token = get_token()
-        for number, query in enumerate(pending, 1):
-            cache[query] = [slim_candidate(game) for game in search_igdb(client_id, token, query)]
-            time.sleep(SECONDS_BETWEEN_REQUESTS)
-            if number % 50 == 0:
-                save_cache()
-                print("  fetched", number, "of", len(pending))
+    pending_covers = sorted({image_id for image_id in feed_images.values() if image_id and cover_cache_key(image_id) not in cache})
+    if pending_covers:
+        for image_id, games in fetch_cover_games(connect(), pending_covers).items():
+            cache[cover_cache_key(image_id)] = games
         save_cache()
+        print("fetched games behind current covers:", len(pending_covers))
+
+    pending = set()
+    for version in versions:
+        query = search_query(version["title"])
+        if not query:
+            continue
+        if query not in cache:
+            pending.add(query)
+        elif not feed_images[version["id"]] and version["id"] not in decisions and is_stale(cache[query]):
+            if not match_version(version["title"], version["platform"], None, [], cache[query]["games"])[1]:
+                pending.add(query)
+    pending = sorted(pending)
+    print("versions to look up:", len(versions), "| queries to fetch:", len(pending), flush=True)
+    for start in range(0, len(pending), QUERY_BATCH):
+        for query, games in search_batch(connect(), pending[start:start + QUERY_BATCH]).items():
+            cache[query] = {"asked": date.today().isoformat(), "games": games}
+        save_cache()
+        print("  fetched", min(start + QUERY_BATCH, len(pending)), "of", len(pending), flush=True)
+
+    def candidates_for(version):
+        return cache.get(search_query(version["title"]), {}).get("games", [])
 
     pending_decisions = sorted({decisions[version["id"]] for version in versions
                                 if decisions.get(version["id"]) is not None
-                                and not find_decided(decisions[version["id"]], cache.get(search_query(version["title"]), []), cache)
+                                and not find_decided(decisions[version["id"]], candidates_for(version), cache)
                                 and decision_cache_key(decisions[version["id"]]) not in cache}, key=str)
     if pending_decisions:
-        client_id, token = get_token()
         for decision in pending_decisions:
-            cache[decision_cache_key(decision)] = [slim_candidate(game) for game in fetch_decided(client_id, token, decision)]
+            cache[decision_cache_key(decision)] = [slim_candidate(game) for game in fetch_decided(*connect(), decision)]
             time.sleep(SECONDS_BETWEEN_REQUESTS)
         save_cache()
         print("fetched decided games:", len(pending_decisions))
 
-    pending_covers = sorted({current_image(version) for version in versions if version["id"] in to_check and current_image(version)
-                             and cover_cache_key(current_image(version)) not in cache})
-    if pending_covers:
-        client_id, token = get_token()
-        for image_id in pending_covers:
-            found = igdb_request(client_id, token, f'fields {SEARCH_FIELDS}; where cover.image_id = "{image_id}"; limit 1;')
-            cache[cover_cache_key(image_id)] = [slim_candidate(game) for game in found]
-            time.sleep(SECONDS_BETWEEN_REQUESTS)
-        save_cache()
-        print("fetched games behind current covers:", len(pending_covers))
-
     matches, queue = {}, []
-    counts = {"check": 0, "auto": 0, "decided": 0, "review": 0, "none": 0}
+    counts = dict.fromkeys(QUEUE_ORDER, 0)
     repos_by_version = {version["id"]: version["repos"] for version in web_data["gameVersions"]}
     for version in versions:
-        candidates = cache.get(search_query(version["title"]), [])
-        status, chosen, shown = choose_match(version["title"], candidates)
-        problem = None
-        image_id = current_image(version)
-        needs_check = version["id"] in to_check and version["id"] not in decisions
-        if needs_check:
-            current = cache.get(cover_cache_key(image_id), []) if image_id else []
-            shown = current + [candidate for candidate in shown if candidate not in current]
+        candidates = candidates_for(version)
+        image_id = feed_images[version["id"]]
+        linked_games = cache.get(cover_cache_key(image_id), []) if image_id else []
+        name_status, _named, shown = choose_match(version["title"], candidates)
+        problem = question = replaced_name = None
         if version["id"] in decisions:
             decision = decisions[version["id"]]
             chosen = find_decided(decision, candidates, cache) if decision is not None else None
@@ -209,20 +322,36 @@ def main():
                 problem, chosen, status = f"IGDB game {decision} has no cover", None, "none"
             if chosen and chosen not in shown:
                 shown = [chosen] + shown
-        if status in ("auto", "decided"):
+        else:
+            status, chosen, question = match_version(version["title"], version["platform"], image_id, linked_games, candidates)
+            if version.get("romHack"):
+                question = None
+                if status == "corrected":
+                    status, chosen = "kept", linked_games[0] if linked_games else None
+            fitting = clear_matches(version["title"], version["platform"], candidates)
+            likely = linked_games + [game for game in fitting if game not in linked_games]
+            shown = (likely + [game for game in shown if game not in likely])[:max(SHOWN_CANDIDATES, len(likely))]
+            status = status or ("none" if name_status == "none" else "review")
+            if status == "corrected":
+                replaced_name = linked_games[0]["name"] if linked_games else None
+        if status in ("auto", "decided", "corrected"):
             matches[version["id"]] = {"title": version["title"], "igdb_id": chosen["id"], "name": chosen["name"],
                                       "image_id": chosen["image_id"], "status": status}
+            if status == "corrected":
+                matches[version["id"]].update(replaced=image_id, replaced_name=replaced_name)
         elif version["id"] in decisions and decisions[version["id"]] is None:
             matches[version["id"]] = {"title": version["title"], "image_id": None, "status": "decided"}
-        if needs_check:
+        fits_ours = chosen and has_name(version["title"], chosen) and on_system(version["platform"], chosen)
+        if version["id"] in to_check and version["id"] not in decisions and status != "corrected" and not fits_ours:
             status = "check"
         counts[status] += 1
         queue.append({"id": version["id"], "title": version["title"], "platform": version["platform"], "repos": repos_by_version[version["id"]],
-                      "status": status, "chosen": chosen["id"] if chosen else None, "problem": problem, "current": image_id, "candidates": shown})
+                      "status": status, "chosen": chosen["id"] if chosen and status != "check" else None, "linked": chosen["id"] if chosen else None,
+                      "question": question, "problem": problem, "current": current_image(version), "candidates": shown})
     MATCHES_PATH.write_text(json.dumps(matches, ensure_ascii=False, indent=1, sort_keys=True), encoding="utf-8")
     queue.sort(key=lambda item: (QUEUE_ORDER.index(item["status"]), item["title"].lower()))
     QUEUE_PATH.write_text(json.dumps(queue, ensure_ascii=False), encoding="utf-8")
-    print("matches:", counts, "| wrote", MATCHES_PATH.name, "and", QUEUE_PATH.name)
+    print("matches:", counts, "| questions:", sum(bool(item["question"]) for item in queue), "| wrote", MATCHES_PATH.name, "and", QUEUE_PATH.name)
 
 
 if __name__ == "__main__":

@@ -9,6 +9,7 @@ permissions:
   contents: read
   pages: write
   id-token: write
+  issues: write
 
 concurrency:
   group: pages
@@ -39,12 +40,24 @@ jobs:
       - run: python -I test/compat_test.py
       - run: python -I test/added_test.py
       - run: python -I test/descriptions_test.py
+      - run: python -I test/match_test.py
+      - run: python -I test/checks_test.py
       - run: python -I fetch.py
       - run: python -I build.py
       - run: python -I fetch_readmes.py
       - run: python -I igdb_lookup.py
       - run: python -I igdb_meta.py
       - run: python -I igdb_descriptions.py
+        continue-on-error: true
+      - run: python -I checks.py
+        continue-on-error: true
+      - uses: actions/upload-artifact@v4
+        continue-on-error: true
+        with:
+          name: match-checks
+          path: data/match_checks.json
+          retention-days: 7
+      - run: python -I checks.py --issue
         continue-on-error: true
       - run: python -I build.py --public
       - run: python -I mirror_art.py
