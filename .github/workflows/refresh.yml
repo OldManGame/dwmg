@@ -42,6 +42,7 @@ jobs:
       - run: python -I test/descriptions_test.py
       - run: python -I test/match_test.py
       - run: python -I test/checks_test.py
+      - run: python -I test/app_data_test.py
       - run: python -I fetch.py
       - run: python -I build.py
       - run: python -I fetch_readmes.py
@@ -66,7 +67,7 @@ jobs:
           cp web/app.js web/nav.js web/style.css web/platforms.js web/search.js web/suggest.js web/compat.js web/sort.js site/
           cp web/igdb_meta.js site/ || echo "no igdb_meta.js"
           cp web/descriptions.js site/ || echo "no descriptions.js"
-          sed '/installed.js/d' web/index.html > site/index.html
+          sed -e '/installed.js/d' -e '/update.js/d' web/index.html > site/index.html
       - uses: actions/upload-pages-artifact@v3
         with:
           path: site

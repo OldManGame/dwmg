@@ -12,6 +12,7 @@ from datetime import date
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent))  # -I leaves the script folder off the path
+import app_data
 from added import attach_added_dates, collect_catalog_dates, read_live_games
 from compat import attach_compat
 from dual_screen import all_options, load_curated
@@ -1020,6 +1021,8 @@ def apply_igdb_matches(game_versions):
 
 
 SITE_DATA_PATH = ROOT / "site" / "data.js"
+SITE_APP_DIR = ROOT / "site" / "app"
+MIN_SHARE_OF_LIVE_GAMES = 0.9  # fewer games than this and the public build stops: installed apps would download the loss
 IGDB_COVER_PATTERN = re.compile(r"^https://images\.igdb\.com/igdb/image/upload/t_cover_big(?:_2x)?/([A-Za-z0-9_-]+)\.(?:jpg|webp|png)$")
 
 
@@ -1036,6 +1039,11 @@ def make_public_art(game_versions):
     print("public art: IGDB covers kept", kept, "of", len(game_versions), "game-versions; others dropped")
 
 
+def app_art_versions(game_versions):
+    """The downloaded app keeps IGDB covers as direct links; it gets no other art."""
+    return [{key: value for key, value in version.items() if key != "art" or IGDB_COVER_PATTERN.match(value)} for version in game_versions]
+
+
 def write_web_data(umbrellas, game_versions, records, compat, path=WEB_DATA_PATH):
     payload = {"umbrellas": umbrellas, "gameVersions": game_versions, "repos": records, **compat}
     text = "window.DWMG = " + json.dumps(payload, sort_keys=True, separators=(",", ":")) + ";\n"
@@ -1044,10 +1052,20 @@ def write_web_data(umbrellas, game_versions, records, compat, path=WEB_DATA_PATH
     print(path.relative_to(ROOT).as_posix() + ":", f"{path.stat().st_size:,} bytes")
 
 
+def write_site(umbrellas, game_versions, records, compat, feeds, repo_ids, entry):
+    """The public page's data, then the app's copy, which also has package ids."""
+    app_versions = app_art_versions(game_versions)
+    make_public_art(game_versions)
+    write_web_data(umbrellas, game_versions, records, compat, SITE_DATA_PATH)
+    attach_packages(records, feeds, repo_ids)
+    write_web_data(umbrellas, app_versions, records, compat, SITE_APP_DIR / "data.js")
+    app_data.publish(ROOT / "web", SITE_APP_DIR, entry)
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--offline", action="store_true", help="read the 2026-12-16 snapshot and the cached repo ids")
-    parser.add_argument("--public", action="store_true", help="write site/data.js for hosting: IGDB covers only, as art/<image id>.jpg")
+    parser.add_argument("--public", action="store_true", help="write site/ for hosting: the page's data (IGDB covers only) and the app's download")
     args = parser.parse_args()
     data_dir = SNAPSHOT_DIR if args.offline else sorted((ROOT / "data" / "raw").iterdir())[-1]
     print("data:", data_dir)
@@ -1121,13 +1139,15 @@ def main():
     attach_art(game_versions, art_by_repo, multi_game)
     attach_second_screens(records, game_versions, collect_second_screens(feeds), repo_ids)
     assign_ids(game_versions, umbrellas, repo_ids, multi_game)
-    attach_added_dates(game_versions, read_live_games(args.offline), collect_catalog_dates(feeds), date.today().isoformat(), normalize_title)
+    live_games = read_live_games(args.offline)
+    if args.public and len(game_versions) < len(live_games) * MIN_SHARE_OF_LIVE_GAMES:
+        sys.exit(f"stopped: {len(game_versions)} games, the live site has {len(live_games)}")
+    attach_added_dates(game_versions, live_games, collect_catalog_dates(feeds), date.today().isoformat(), normalize_title)
     apply_igdb_matches(game_versions)
     mark_rom_hacks(game_versions, curated)
     compat = attach_compat(records, game_versions, feeds["recompa_ports"], releases, repo_names)
     if args.public:
-        make_public_art(game_versions)
-        write_web_data(umbrellas, game_versions, records, compat, SITE_DATA_PATH)
+        write_site(umbrellas, game_versions, records, compat, feeds, repo_ids, None if args.offline else app_data.app_entry())
         return
     attach_packages(records, feeds, repo_ids)
     without_package = sum(not any("packages" in records[repo] for repo in version["repos"]) for version in game_versions if version["repos"])

@@ -8,8 +8,11 @@ header.compact { position: fixed; }
 #search:focus { outline: none; border-color: #8ab4ff; }
 .compact #search { order: 0; flex: 1 1 160px; height: auto; margin: 0; font-size: 0.9rem; padding: 4px 6px; border: 1px solid #444; border-radius: 4px; }
 #tagline { order: 2; flex: 1 1 100%; margin: max(10px, calc(46vh - 155px)) 0 8px; text-align: center; font-size: 0.95rem; color: #aaa; }
-.compact h1, .compact #tagline, .compact #hero, .compact #artNotice, header:not(.compact) #count { display: none; }
+.compact #appUpdate, .compact #listAge, .compact h1, .compact #tagline, .compact #hero, .compact #artNotice, header:not(.compact) #count { display: none; }
 @media (max-width: 600px) { #count { display: none; } }
+#appUpdate, #listAge { order: 2; flex: 1 1 100%; justify-content: center; margin: 0 0 8px; text-align: center; font-size: 0.85rem; }
+#appUpdate[hidden] { display: none; }
+#listAge { color: #e0b13c; }
 #filters, #pills, #hero { flex: 1 1 100%; min-width: 0; }
 #filters { order: 1; }
 #hero { order: 4; box-sizing: border-box; padding: 0 max(5vw, calc(50% - 320px)); }

@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="script-src 'self'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Dude, Where's My Game?</title>
 <link rel="stylesheet" href="style.css">
@@ -24,6 +25,8 @@
     <div id="sort"></div>
   </div>
   <p id="tagline"></p>
+  <div id="appUpdate" class="hero-row" hidden><span id="appUpdateText"></span><button id="getUpdate" class="chip-button">Get it</button><button id="skipUpdate" class="chip-button">Not now</button></div>
+  <p id="listAge" hidden></p>
   <section id="hero" hidden></section>
   <div id="pills" hidden></div>
   <p id="artNotice">Cover art<span id="descriptionNotice" hidden> and descriptions</span> from <a href="https://www.igdb.com" target="_blank" rel="noopener">IGDB.com</a><span id="steamGridNotice" hidden> and <a href="https://www.steamgriddb.com" target="_blank" rel="noopener">SteamGridDB</a></span>, owned by its respective owners. Takedown requests or corrections: <a href="https://github.com/OldManGame/dwmg/issues" target="_blank" rel="noopener">open an issue</a>.</p>
@@ -41,6 +44,7 @@
 <script src="suggest.js"></script>
 <script src="compat.js"></script>
 <script src="sort.js"></script>
+<script src="update.js"></script>
 <script src="app.js"></script>
 <script src="nav.js"></script>
 </body>
