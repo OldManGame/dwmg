@@ -3,6 +3,7 @@ const TIER_C_NOTE = "unverified Android claim";
 const OPTION_KINDS = { emulator: "emulator", companion: "companion app" };
 const MAX_PLATFORM_CHIPS = 2;
 const appBridge = window.DWMGApp || null;
+const catalogBridge = window.DWMGCatalog || null;
 const packagesBridge = window.DWMGPackages || null;
 const installedIndex = packagesBridge ? DWMGInstalled.buildIndex(data) : null;
 let installedPackagesJson = null;
@@ -15,6 +16,7 @@ const RECENT_OFF_KEY = "dwmg.recentOff";
 const DESCRIPTIONS_KEY = "dwmg.descriptions";
 const DEVICE_KEY = "dwmg.device";
 const SORT_KEY = "dwmg.sort";
+const SKIPPED_VERSION_KEY = "dwmg.updateSkipped";
 const SORT_ORDERS = { "": "A–Z", added: "Added to DWMG", release: "Latest release" };
 let sortOrder = "";
 const releaseDateOf = DWMGSort.buildReleaseLookup(data);
@@ -22,6 +24,11 @@ const deviceBridge = window.DWMGDevice || null;
 let cachedArt = {};
 let activeView = "search";
 let artStatusNode = null;
+let catalogInfo = null;
+let catalogNodes = null; // the open Settings section, updated in place so controller focus stays
+let catalogResult = "";
+let offersNewList = false;
+let updateDismissed = false;
 
 function loadCachedArt() {
   cachedArt = appBridge ? JSON.parse(appBridge.cachedArt()) : {};
@@ -546,13 +553,100 @@ function compatSetting() {
   return settingSection("Compatibility", toggleLabel, pickerLabel, note);
 }
 
+const CATALOG_RESULTS = {
+  CHECKING: "Checking...",
+  CURRENT: "No newer list.",
+  DOWNLOADED: "A newer list is ready.",
+  UNREACHABLE: "No connection. Try again later.",
+  FAILED: "The download failed. The current list is kept.",
+};
+
+function readCatalogInfo() {
+  catalogInfo = JSON.parse(catalogBridge.info());
+}
+
+function openRelease(version) {
+  window.location.href = DWMGUpdate.releaseUrl(version);
+}
+
+function renderUpdateNotice() {
+  const notice = DWMGUpdate.notice(catalogInfo, deviceBridge.appVersion(), readSetting(SKIPPED_VERSION_KEY), updateDismissed);
+  document.getElementById("appUpdate").hidden = !notice;
+  const age = document.getElementById("listAge");
+  age.hidden = !DWMGUpdate.isOldList(catalogInfo.listDate, new Date());
+  age.textContent = "The game list is from " + shortDate(catalogInfo.listDate) + ", over two weeks old. Refresh it in Settings.";
+  if (!notice) return;
+  document.getElementById("appUpdateText").textContent = notice.text;
+  const get = document.getElementById("getUpdate");
+  get.hidden = !notice.version;
+  get.onclick = () => openRelease(notice.version);
+  document.getElementById("skipUpdate").onclick = () => {
+    if (catalogInfo.appTooOld) updateDismissed = true;
+    else writeSetting(SKIPPED_VERSION_KEY, notice.version);
+    renderUpdateNotice();
+    document.getElementById("search").focus({ preventScroll: true });
+  };
+}
+
+function fillCatalogSetting() {
+  if (!catalogNodes) return;
+  const checkedDay = new Date(catalogInfo.checked).toLocaleDateString("sv-SE"); // YYYY-MM-DD, local time
+  const checkedToday = checkedDay === new Date().toLocaleDateString("sv-SE");
+  const checked = catalogInfo.checked ? ", checked " + (checkedToday ? "today" : shortDate(checkedDay)) : "";
+  catalogNodes.list.textContent = "Game list from " + shortDate(catalogInfo.listDate) + checked;
+  catalogNodes.status.textContent = catalogInfo.appTooOld ? "Update the app for newer data." : CATALOG_RESULTS[catalogResult] || "";
+  catalogNodes.showNewList.hidden = !(offersNewList && catalogInfo.newerList);
+  const installed = deviceBridge.appVersion();
+  const release = DWMGUpdate.newerRelease(catalogInfo, installed);
+  const upToDate = catalogInfo.app ? ", up to date" : "";
+  catalogNodes.version.textContent = "Version " + installed + (release ? ". Version " + release.version + " is available." : upToDate);
+  catalogNodes.get.hidden = !release;
+  catalogNodes.get.onclick = () => openRelease(release.version);
+}
+
+function catalogSetting() {
+  const actionButton = (label, onClick) => {
+    const button = element("button", "action", label);
+    button.onclick = onClick;
+    return button;
+  };
+  const refresh = actionButton("Refresh", () => {
+    catalogResult = "CHECKING";
+    fillCatalogSetting();
+    catalogBridge.refresh();
+  });
+  const showNewList = actionButton("Show new list", () => {
+    window.location.hash = "";
+    window.location.reload();
+  });
+  catalogNodes = { list: element("div"), status: element("div", "art-status"), showNewList, version: element("p"), get: actionButton("Get it") };
+  readCatalogInfo();
+  fillCatalogSetting();
+  return settingSection("Updates", catalogNodes.list, catalogNodes.status, refresh, showNewList, catalogNodes.version, catalogNodes.get);
+}
+
+function setUpCatalog() {
+  if (!catalogBridge) return;
+  window.DWMG_onCatalog = (result, asked) => {
+    readCatalogInfo();
+    if (asked) {
+      catalogResult = result;
+      offersNewList = true;
+    }
+    renderUpdateNotice();
+    fillCatalogSetting();
+  };
+  readCatalogInfo(); // a check may have finished before the page could hear about it
+  renderUpdateNotice();
+}
+
 function renderSettings(panel) {
   const closeButton = (className) => {
     const close = element("button", className, "Close");
     close.onclick = () => { window.location.hash = ""; };
     return close;
   };
-  panel.replaceChildren(closeButton("close"), element("h2", "", "Settings"), browsingSetting(), gameSetting(), compatSetting(), ...(appBridge ? [artSetting()] : []), closeButton("close close-bottom"));
+  panel.replaceChildren(closeButton("close"), element("h2", "", "Settings"), browsingSetting(), gameSetting(), compatSetting(), ...(catalogBridge ? [catalogSetting()] : []), ...(appBridge ? [artSetting()] : []), closeButton("close close-bottom"));
 }
 
 function artSetting() {
@@ -595,6 +689,7 @@ function artSetting() {
 function renderPanel() {
   const panel = document.getElementById("panel");
   artStatusNode = null;
+  catalogNodes = null;
   if (window.location.hash.slice(1) === SETTINGS_HASH) {
     renderSettings(panel);
     panel.hidden = false;
@@ -875,6 +970,7 @@ if (typeof document !== "undefined") {
   loadDescriptions();
   loadCachedArt();
   setUpSettings();
+  setUpCatalog();
   fillPlatforms();
   renderTagline();
   setUpTabs();
@@ -899,4 +995,5 @@ if (typeof document !== "undefined") {
   window.addEventListener("hashchange", renderPanel);
   render();
   renderPanel();
+  if (catalogBridge) catalogBridge.pageLoaded(); // tells the app this downloaded list works
 }
