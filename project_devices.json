@@ -14,6 +14,7 @@
  "iosue-iulianus/retro-ds": {"devices": {"Retroid Pocket Duo": "Made on it", "AYN Thor": "Works"}},
  "mkaflowski/ppsspp-duo": {"devices": {"AYN Thor": "Made for handhelds like it"}},
  "mkaflowski/padport": {"requires": "Android 8+"},
+ "mdcompanion/md-companion": {"requires": "Android 11+, 64-bit ARM"},
  "cmapex/dolphin-duo": {"devices": {"AYN Thor": "Made for it"}},
  "kilroy94/dolphin-thor-portal": {"devices": {"AYN Thor": "Made for it"}}
 }

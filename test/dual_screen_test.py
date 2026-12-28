@@ -4,7 +4,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent.parent))
 from build import apply_dual_screen_list, attach_options, find_new_dual_screen, option_keys
-from dual_screen import all_options, merge_decisions, parse_listed, parse_banana, parse_eden_duo, parse_emulnk, parse_gba_ds, parse_gba_duo, parse_peanuts, parse_pixel_navigator, parse_pocket_native, parse_pokedaisy
+from dual_screen import all_options, merge_decisions, parse_listed, parse_banana, parse_eden_duo, parse_emulnk, parse_gba_ds, parse_gba_duo, parse_md_companion, parse_peanuts, parse_pixel_navigator, parse_pocket_native, parse_pokedaisy
 
 
 class ParserTest(unittest.TestCase):
@@ -22,6 +22,14 @@ class ParserTest(unittest.TestCase):
     def test_gba_ds_skips_header_and_regional_names(self):
         table = "| Game | Codes | Second screen | Hacks |\n|---|---|---|---|\n| Golden Sun (Ougon no Taiyou in Japan) | `AGSE` | the map | |"
         self.assertEqual([found["title"] for found in parse_gba_ds(table)], ["Golden Sun"])
+
+    def test_md_companion_panel_text_and_preliminary_note(self):
+        document = ("# Supported Games\n\n## Enhanced\n\n| Game | Extras | Widescreen |\n| --- | --- | :---: |\n"
+                    "| Buster’s Treasure | • Use the right stick to fire.<br>• **Map** the level.<br>• **Tweaks:** lives.<br>US version only. | Yes |\n"
+                    "| Greendog | • Spot water. No second-screen pages. | Yes |\n| Tweaked | • **Tweaks:** lives. | Yes |\n\n## New in 0.71\n\n| Game | Extras | Widescreen |\n| --- | --- | :---: |\n"
+                    "| Vectorman | • Tap the map. | Yes |\n")
+        self.assertEqual([(found["title"], found["platform"], found["screen"], found["note"]) for found in parse_md_companion(document)], [
+            ("Buster's Treasure", "genesis", "Map the level.", ""), ("Vectorman", "genesis", "Tap the map.", "Preliminary")])
 
     def test_emulnk_ignores_overlay_only_games(self):
         index = ('{"games":[{"name":"MH4U","console":"3DS","themes":[{"type":"overlay","description":"x"}]},'

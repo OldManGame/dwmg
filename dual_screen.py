@@ -7,6 +7,7 @@ CURATED_PATH = Path(__file__).parent / "dual_screen.json"
 DECISIONS_PATH = Path(__file__).parent / "dual_screen_decisions.json"
 RAW_URL = "https://raw.githubusercontent.com/"
 CONSOLE_PLATFORMS = {"GCN": "gc", "WII": "wii", "Genesis": "genesis"}
+CONTROL_BULLET = re.compile(r"\bsticks?\b|Dedicated buttons|with one button|\*\*[LR][12]\*\*|original small play window")
 
 
 def load_curated():
@@ -95,6 +96,25 @@ def parse_padport(readme):
     url = "https://github.com/mkaflowski/PadPort#two-screens"
     table = readme.split("| Game | RPG Maker | On the second screen |", 1)[1].split("\n\n", 1)[0]
     return [option("mkaflowski/padport", "PadPort", plain(row[0]), "pc", plain(row[2]), url) for row in table_rows(table)]
+
+
+def parse_md_companion(document):
+    """Extras are bullets, mixed with Tweaks and ROM-version lines. The first bullet about a panel rather than the buttons is shown."""
+    url = "https://github.com/MDCompanion/md-companion/blob/HEAD/docs/SUPPORTED-GAMES.md"
+    options = []
+    for section in document.split("\n## ")[1:]:
+        note = "Preliminary" if section.startswith(("Preliminary", "New in")) else ""
+        for row in table_rows(section):
+            if len(row) < 3 or not row[1].startswith("•") or "No second-screen" in row[1]:
+                continue
+            bullets = [part.lstrip("• ") for part in row[1].split("<br>") if part.startswith("•") and "**Tweaks:**" not in part]
+            if not bullets:
+                continue
+            panels = [bullet for bullet in bullets if not CONTROL_BULLET.search(bullet)]
+            screen = plain((panels or bullets)[0])
+            title = plain(row[0]).replace("’", "'")
+            options.append(option("mdcompanion/md-companion", "MD Companion", title, "genesis", screen, url, note))
+    return options
 
 
 def parse_emulnk(index_text):
@@ -220,6 +240,7 @@ SOURCES = [
     ("PPSSPP Duo", "mkaflowski/PPSSPP-Duo/HEAD/README.md", parse_ppsspp_duo),
     ("PadPort", "mkaflowski/PadPort/HEAD/README.md", parse_padport),
     ("EmuLnk", "EmuLnk/emulnk-repo/HEAD/index.json", parse_emulnk),
+    ("MD Companion", "MDCompanion/md-companion/HEAD/docs/SUPPORTED-GAMES.md", parse_md_companion),
     ("PokeDaisy", "https://gitlab.com/pokedaisy/pokedaisy/-/raw/HEAD/README.md", parse_pokedaisy),
     ("Pocket Native", "whovian64/pocket-native/HEAD/docs/compatibility.md", parse_pocket_native),
     ("Apricot Native", "MicheleYin/apricot-native/HEAD/docs/compatibility.md", parse_apricot),
